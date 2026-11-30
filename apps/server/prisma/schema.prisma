@@ -1,0 +1,229 @@
+// HomeFix database schema
+// Users own or share homes; each home has appliances, maintenance tasks,
+// reminders and a repair history. A shared knowledge base holds
+// troubleshooting guides and manuals by appliance model.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Users & homes ----------
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  language     String   @default("en") // en | ar | he
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  memberships    HomeMember[]
+  reminders      Reminder[]
+  completedTasks MaintenanceLog[]
+}
+
+model Home {
+  id        String   @id @default(cuid())
+  name      String
+  address   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members    HomeMember[]
+  appliances Appliance[]
+  tasks      MaintenanceTask[]
+}
+
+enum HomeRole {
+  OWNER
+  MEMBER
+}
+
+// Sharing a home with other residents
+model HomeMember {
+  homeId   String
+  userId   String
+  role     HomeRole @default(MEMBER)
+  joinedAt DateTime @default(now())
+
+  home Home @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([homeId, userId])
+}
+
+// ---------- Appliances (asset management) ----------
+
+enum ApplianceCategory {
+  AIR_CONDITIONER
+  WATER_HEATER
+  OVEN
+  REFRIGERATOR
+  WASHING_MACHINE
+  DRYER
+  DISHWASHER
+  SMOKE_DETECTOR
+  KETTLE
+  PLUMBING
+  ELECTRICAL
+  OTHER
+}
+
+model Appliance {
+  id            String            @id @default(cuid())
+  homeId        String
+  category      ApplianceCategory
+  name          String
+  brand         String?
+  model         String?
+  serialNumber  String?
+  room          String?
+  purchaseDate  DateTime?
+  warrantyUntil DateTime?
+  notes         String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  home      Home              @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  tasks     MaintenanceTask[]
+  repairs   Repair[]
+  documents Document[]
+
+  @@index([homeId])
+}
+
+// ---------- Preventive maintenance ----------
+
+enum TriggerType {
+  TIME  // every N days
+  USAGE // every N units of use (hours, cycles...)
+}
+
+model MaintenanceTask {
+  id            String      @id @default(cuid())
+  homeId        String
+  applianceId   String?
+  title         String
+  description   String?
+  triggerType   TriggerType @default(TIME)
+  intervalDays  Int?        // for TIME
+  usageUnit     String?     // for USAGE, e.g. "hours", "cycles"
+  usageInterval Int?        // for USAGE
+  currentUsage  Int         @default(0)
+  lastDoneAt    DateTime?
+  nextDueAt     DateTime?
+  isActive      Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  home      Home             @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  appliance Appliance?       @relation(fields: [applianceId], references: [id], onDelete: SetNull)
+  logs      MaintenanceLog[]
+  reminders Reminder[]
+
+  @@index([homeId, nextDueAt])
+}
+
+// One row each time a task is done
+model MaintenanceLog {
+  id       String   @id @default(cuid())
+  taskId   String
+  doneById String?
+  doneAt   DateTime @default(now())
+  notes    String?
+
+  task   MaintenanceTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  doneBy User?           @relation(fields: [doneById], references: [id], onDelete: SetNull)
+}
+
+enum ReminderChannel {
+  PUSH
+  EMAIL
+}
+
+model Reminder {
+  id       String          @id @default(cuid())
+  taskId   String
+  userId   String
+  remindAt DateTime
+  channel  ReminderChannel @default(PUSH)
+  sentAt   DateTime?
+
+  task MaintenanceTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([remindAt, sentAt])
+}
+
+// ---------- Faults & repairs ----------
+
+enum RepairStatus {
+  OPEN
+  IN_PROGRESS
+  FIXED
+}
+
+model Repair {
+  id              String       @id @default(cuid())
+  applianceId     String
+  title           String
+  description     String?
+  status          RepairStatus @default(OPEN)
+  reportedAt      DateTime     @default(now())
+  fixedAt         DateTime?
+  cost            Decimal?     @db.Decimal(10, 2)
+  technicianName  String?
+  technicianPhone String?
+  company         String?
+
+  appliance Appliance  @relation(fields: [applianceId], references: [id], onDelete: Cascade)
+  documents Document[]
+
+  @@index([applianceId])
+}
+
+// ---------- Files (warranty, receipts, photos, manuals) ----------
+
+enum DocumentType {
+  WARRANTY
+  RECEIPT
+  INVOICE
+  MANUAL
+  PHOTO
+  OTHER
+}
+
+model Document {
+  id          String       @id @default(cuid())
+  type        DocumentType
+  fileName    String
+  url         String
+  applianceId String?
+  repairId    String?
+  uploadedAt  DateTime     @default(now())
+
+  appliance Appliance? @relation(fields: [applianceId], references: [id], onDelete: Cascade)
+  repair    Repair?    @relation(fields: [repairId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Knowledge base (common faults by model) ----------
+
+model TroubleshootingGuide {
+  id        String            @id @default(cuid())
+  category  ApplianceCategory
+  brand     String?
+  model     String?
+  problem   String
+  solution  String
+  manualUrl String?
+  language  String            @default("en")
+  createdAt DateTime          @default(now())
+
+  @@index([category, brand, model])
+}

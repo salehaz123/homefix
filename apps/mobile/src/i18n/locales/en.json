@@ -1,0 +1,15 @@
+{
+  "app": { "name": "HomeFix", "tagline": "Home maintenance & fault prevention" },
+  "home": {
+    "welcome": "Welcome to HomeFix",
+    "subtitle": "Track your home appliances, plan preventive maintenance, and avoid costly breakdowns."
+  },
+  "nav": {
+    "appliances": "My Appliances",
+    "maintenance": "Maintenance Calendar",
+    "reminders": "Reminders",
+    "repairs": "Repair Log",
+    "knowledge": "Troubleshooting & Manuals"
+  },
+  "language": { "label": "Language" }
+}

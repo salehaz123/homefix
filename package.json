@@ -1,0 +1,10 @@
+{
+  "name": "homefix",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix apps/server install && npm --prefix apps/mobile install",
+    "server": "npm --prefix apps/server run dev",
+    "web": "npm --prefix apps/mobile run web",
+    "mobile": "npm --prefix apps/mobile start"
+  }
+}
