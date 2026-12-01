@@ -22,30 +22,37 @@ One codebase for a mobile app (Android / iOS) and a website, plus a backend serv
 ```
 homefix/
 ├── apps/
-│   ├── mobile/          # Expo app → Android, iOS and Web
-│   │   ├── App.tsx
-│   │   └── src/
-│   │       ├── components/
-│   │       └── i18n/    # en / ar / he translations
-│   └── server/          # Express API
-│       ├── prisma/schema.prisma
-│       └── src/index.ts
-└── docker-compose.yml   # local PostgreSQL
+│   ├── mobile/                 # Expo app → Android, iOS and Web
+│   │   ├── src/app/            # pages (Expo Router): login, home, appliances...
+│   │   ├── src/components/     # reusable pieces (forms, badges, date picker)
+│   │   ├── src/lib/            # talking to the server, helpers
+│   │   ├── src/i18n/           # en / ar / he translations
+│   │   └── tests/              # unit tests
+│   └── server/                 # Express API
+│       ├── prisma/             # database schema + migrations
+│       ├── src/routes/         # auth, appliances, documents
+│       └── tests/              # API tests
+├── .github/workflows/ci.yml    # runs all tests on every push
+└── docker-compose.yml          # optional local PostgreSQL
 ```
 
 ## Getting started
-Requirements: Node.js 20+, and Docker (or any PostgreSQL).
+Requirements: Node.js 20+ and a PostgreSQL database (we use Neon).
 
 ```bash
 npm run install:all
 
-# Database
-docker compose up -d
-cp apps/server/.env.example apps/server/.env
-cd apps/server && npx prisma migrate dev --name init && cd ../..
+cp apps/server/.env.example apps/server/.env   # then fill in DATABASE_URL and JWT_SECRET
+cd apps/server && npx prisma migrate dev && cd ../..
 
-# Run
 npm run server   # API on http://localhost:4000/api/health
 npm run web      # website in the browser
 npm run mobile   # scan the QR code with Expo Go on your phone
 ```
+
+## Tests (QA)
+```bash
+cd apps/server && npm test   # API tests: auth, appliances, documents, access control
+cd apps/mobile && npm test   # unit tests: warranty status, dates
+```
+The same tests run automatically on GitHub (Actions) for every push and pull request.

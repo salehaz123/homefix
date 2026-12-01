@@ -16,15 +16,18 @@ export async function api<T>(
   path: string,
   options: { method?: string; body?: unknown; token?: string | null } = {},
 ): Promise<T> {
+  // Files are sent as FormData (the browser/phone sets the right headers itself).
+  const isForm = typeof FormData !== 'undefined' && options.body instanceof FormData;
+
   let response: Response;
   try {
     response = await fetch(`${API_URL}/api${path}`, {
       method: options.method ?? 'GET',
       headers: {
-        'Content-Type': 'application/json',
+        ...(isForm ? {} : { 'Content-Type': 'application/json' }),
         ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
       },
-      body: options.body ? JSON.stringify(options.body) : undefined,
+      body: isForm ? (options.body as FormData) : options.body ? JSON.stringify(options.body) : undefined,
     });
   } catch {
     throw new ApiError('NETWORK_ERROR', 0);
