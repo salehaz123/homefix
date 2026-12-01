@@ -2,6 +2,7 @@
   "app": { "name": "HomeFix", "tagline": "Home maintenance & fault prevention" },
   "home": {
     "welcome": "Welcome to HomeFix",
+    "hello": "Hello, {{name}} 👋",
     "subtitle": "Track your home appliances, plan preventive maintenance, and avoid costly breakdowns."
   },
   "nav": {
@@ -10,6 +11,29 @@
     "reminders": "Reminders",
     "repairs": "Repair Log",
     "knowledge": "Troubleshooting & Manuals"
+  },
+  "auth": {
+    "loginTitle": "Log in",
+    "registerTitle": "Create an account",
+    "name": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "loginButton": "Log in",
+    "registerButton": "Sign up",
+    "noAccount": "No account yet? Sign up",
+    "haveAccount": "Already have an account? Log in",
+    "logout": "Log out",
+    "errors": {
+      "NAME_SHORT": "Please enter your name (at least 2 letters).",
+      "EMAIL_INVALID": "Please enter a valid email.",
+      "PASSWORD_SHORT": "Password must be at least 8 characters.",
+      "PASSWORD_REQUIRED": "Please enter your password.",
+      "EMAIL_TAKEN": "This email is already registered.",
+      "INVALID_CREDENTIALS": "Wrong email or password.",
+      "INVALID_INPUT": "Please check the details you entered.",
+      "NETWORK_ERROR": "Can't reach the server. Is it running?",
+      "SERVER_ERROR": "Something went wrong. Please try again."
+    }
   },
   "language": { "label": "Language" }
 }

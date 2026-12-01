@@ -2,6 +2,7 @@
   "app": { "name": "HomeFix", "tagline": "صيانة البيت ومنع الأعطال" },
   "home": {
     "welcome": "أهلاً بك في HomeFix",
+    "hello": "أهلاً، {{name}} 👋",
     "subtitle": "تابع أجهزة بيتك، خطّط للصيانة الوقائية، وتجنّب الأعطال المكلفة."
   },
   "nav": {
@@ -10,6 +11,29 @@
     "reminders": "التذكيرات",
     "repairs": "سجل التصليحات",
     "knowledge": "حلول الأعطال والكتيّبات"
+  },
+  "auth": {
+    "loginTitle": "تسجيل الدخول",
+    "registerTitle": "إنشاء حساب",
+    "name": "الاسم الكامل",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة السر",
+    "loginButton": "دخول",
+    "registerButton": "إنشاء حساب",
+    "noAccount": "ما عندك حساب؟ أنشئ حساب",
+    "haveAccount": "عندك حساب؟ سجّل دخول",
+    "logout": "تسجيل خروج",
+    "errors": {
+      "NAME_SHORT": "اكتب اسمك (حرفين على الأقل).",
+      "EMAIL_INVALID": "اكتب بريد إلكتروني صحيح.",
+      "PASSWORD_SHORT": "كلمة السر لازم تكون 8 أحرف على الأقل.",
+      "PASSWORD_REQUIRED": "اكتب كلمة السر.",
+      "EMAIL_TAKEN": "هذا البريد مسجّل من قبل.",
+      "INVALID_CREDENTIALS": "البريد أو كلمة السر غلط.",
+      "INVALID_INPUT": "افحص المعلومات اللي كتبتها.",
+      "NETWORK_ERROR": "ما في اتصال مع السيرفر. هل هو شغّال؟",
+      "SERVER_ERROR": "صار خطأ، حاول مرة ثانية."
+    }
   },
   "language": { "label": "اللغة" }
 }

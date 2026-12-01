@@ -2,6 +2,7 @@
   "app": { "name": "HomeFix", "tagline": "תחזוקת הבית ומניעת תקלות" },
   "home": {
     "welcome": "ברוכים הבאים ל-HomeFix",
+    "hello": "שלום, {{name}} 👋",
     "subtitle": "עקבו אחרי מכשירי הבית, תכננו תחזוקה מונעת והימנעו מתקלות יקרות."
   },
   "nav": {
@@ -10,6 +11,29 @@
     "reminders": "תזכורות",
     "repairs": "יומן תקלות ותיקונים",
     "knowledge": "פתרון תקלות ומדריכים"
+  },
+  "auth": {
+    "loginTitle": "התחברות",
+    "registerTitle": "יצירת חשבון",
+    "name": "שם מלא",
+    "email": "אימייל",
+    "password": "סיסמה",
+    "loginButton": "התחברות",
+    "registerButton": "הרשמה",
+    "noAccount": "אין לך חשבון? הירשם",
+    "haveAccount": "יש לך חשבון? התחבר",
+    "logout": "התנתקות",
+    "errors": {
+      "NAME_SHORT": "נא להזין שם (לפחות 2 אותיות).",
+      "EMAIL_INVALID": "נא להזין אימייל תקין.",
+      "PASSWORD_SHORT": "הסיסמה חייבת להכיל לפחות 8 תווים.",
+      "PASSWORD_REQUIRED": "נא להזין סיסמה.",
+      "EMAIL_TAKEN": "האימייל הזה כבר רשום.",
+      "INVALID_CREDENTIALS": "אימייל או סיסמה שגויים.",
+      "INVALID_INPUT": "נא לבדוק את הפרטים שהוזנו.",
+      "NETWORK_ERROR": "אין חיבור לשרת. האם הוא פועל?",
+      "SERVER_ERROR": "משהו השתבש, נסו שוב."
+    }
   },
   "language": { "label": "שפה" }
 }
