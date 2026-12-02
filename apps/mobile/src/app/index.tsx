@@ -7,6 +7,7 @@ import { useAuth } from '../auth/AuthContext';
 import Screen from '../components/Screen';
 import { listAppliances, type Appliance } from '../lib/appliances';
 import { dueStatus } from '../lib/schedule';
+import { listRepairs, type Repair } from '../lib/repairs';
 import { listTasks, taskTitle, type Task } from '../lib/tasks';
 import { warrantyStatus } from '../lib/warranty';
 
@@ -15,7 +16,7 @@ const SECTIONS: { key: string; icon: string; href?: Href }[] = [
   { key: 'appliances', icon: '🔌', href: '/appliances' },
   { key: 'maintenance', icon: '🗓️', href: '/maintenance' },
   { key: 'reminders', icon: '🔔' },
-  { key: 'repairs', icon: '🛠️' },
+  { key: 'repairs', icon: '🛠️', href: '/repairs' },
   { key: 'knowledge', icon: '📘' },
 ];
 
@@ -25,6 +26,7 @@ export default function HomePage() {
   const { user, token, logout } = useAuth();
   const [appliances, setAppliances] = useState<Appliance[] | null>(null);
   const [tasks, setTasks] = useState<Task[] | null>(null);
+  const [repairs, setRepairs] = useState<Repair[] | null>(null);
 
   // Reload the summary every time the page is shown (e.g. after adding an appliance).
   useFocusEffect(
@@ -35,12 +37,16 @@ export default function HomePage() {
       listTasks(token!)
         .then(setTasks)
         .catch(() => setTasks(null));
+      listRepairs(token!)
+        .then(setRepairs)
+        .catch(() => setRepairs(null));
     }, [token]),
   );
 
   const expiring = (appliances ?? []).filter((a) => warrantyStatus(a.warrantyUntil).status === 'expiring');
   const expired = (appliances ?? []).filter((a) => warrantyStatus(a.warrantyUntil).status === 'expired');
   const overdueTasks = (tasks ?? []).filter((task) => dueStatus(task.nextDueAt).status === 'overdue');
+  const openRepairs = (repairs ?? []).filter((r) => r.status !== 'FIXED');
   const weekTasks = (tasks ?? []).filter((task) => ['today', 'soon'].includes(dueStatus(task.nextDueAt).status));
 
   return (
@@ -69,6 +75,14 @@ export default function HomePage() {
           <Pressable style={styles.alertRed} onPress={() => router.push('/maintenance')} accessibilityRole="button">
             <Text style={styles.alertRedText}>
               🔧 {t('dashboard.overdueAlert', { names: overdueTasks.map((task) => taskTitle(task, t)).join(', ') })}
+            </Text>
+          </Pressable>
+        )}
+
+        {openRepairs.length > 0 && (
+          <Pressable style={styles.alertRed} onPress={() => router.push('/repairs')} accessibilityRole="button">
+            <Text style={styles.alertRedText}>
+              🛠️ {t('dashboard.openRepairsAlert', { names: openRepairs.map((r) => r.title).join(', ') })}
             </Text>
           </Pressable>
         )}

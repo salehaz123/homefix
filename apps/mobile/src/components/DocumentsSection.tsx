@@ -8,36 +8,42 @@ import { ApiError } from '../lib/api';
 import {
   deleteDocument,
   DOCUMENT_ICONS,
-  DOCUMENT_TYPES,
   formatSize,
   fullFileUrl,
   listDocuments,
   uploadDocument,
+  type DocumentTarget,
   type DocumentType,
   type HomeDocument,
 } from '../lib/documents';
 
-/** Warranty certificate, receipts and photos of one appliance: list, open, upload, delete. */
-export default function DocumentsSection({ applianceId }: { applianceId: string }) {
+type Props = {
+  target: DocumentTarget;
+  /** Which kinds of document can be uploaded here (the first one is chosen by default). */
+  types?: DocumentType[];
+};
+
+/** Files of an appliance (warranty, receipt) or a repair (invoice, photos): list, open, upload, delete. */
+export default function DocumentsSection({ target, types = ['WARRANTY', 'RECEIPT', 'PHOTO', 'OTHER'] }: Props) {
   const { t } = useTranslation();
   const { token } = useAuth();
 
   const [docs, setDocs] = useState<HomeDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
-  const [type, setType] = useState<DocumentType>('WARRANTY');
+  const [type, setType] = useState<DocumentType>(types[0]);
   const [error, setError] = useState('');
   const [confirmId, setConfirmId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      setDocs(await listDocuments(token!, applianceId));
+      setDocs(await listDocuments(token!, target));
     } catch {
       setError(t('appliances.loadError'));
     } finally {
       setLoading(false);
     }
-  }, [token, applianceId, t]);
+  }, [token, target.kind, target.id, t]); // reload only when the target really changes
 
   useEffect(() => {
     load();
@@ -53,7 +59,7 @@ export default function DocumentsSection({ applianceId }: { applianceId: string 
 
     setUploading(true);
     try {
-      const doc = await uploadDocument(token!, applianceId, result.assets[0], type);
+      const doc = await uploadDocument(token!, target, result.assets[0], type);
       setDocs((d) => [doc, ...d]);
     } catch (e) {
       const code = e instanceof ApiError ? e.code : 'SERVER_ERROR';
@@ -109,7 +115,7 @@ export default function DocumentsSection({ applianceId }: { applianceId: string 
 
       <Text style={styles.label}>{t('documents.typeLabel')}</Text>
       <View style={styles.chips}>
-        {DOCUMENT_TYPES.map((dt) => (
+        {types.map((dt) => (
           <Pressable
             key={dt}
             onPress={() => setType(dt)}
