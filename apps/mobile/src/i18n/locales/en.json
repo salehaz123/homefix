@@ -1,9 +1,13 @@
 {
-  "app": { "name": "HomeFix", "tagline": "Home maintenance & fault prevention" },
+  "app": {
+    "name": "HomeFix",
+    "tagline": "Home maintenance & fault prevention"
+  },
   "home": {
     "welcome": "Welcome to HomeFix",
     "hello": "Hello, {{name}} 👋",
-    "subtitle": "Track your home appliances, plan preventive maintenance, and avoid costly breakdowns."
+    "subtitle": "Track your home appliances, plan preventive maintenance, and avoid costly breakdowns.",
+    "soon": "Coming soon"
   },
   "nav": {
     "appliances": "My Appliances",
@@ -35,5 +39,92 @@
       "SERVER_ERROR": "Something went wrong. Please try again."
     }
   },
-  "language": { "label": "Language" }
+  "common": {
+    "back": "Back",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "pickDate": "Pick a date",
+    "clear": "Clear"
+  },
+  "appliances": {
+    "add": "Add",
+    "addTitle": "Add appliance",
+    "editTitle": "Edit appliance",
+    "empty": "No appliances yet. Tap \"+ Add\" to add your first one.",
+    "loadError": "Couldn't load. Tap to try again.",
+    "confirmDelete": "Tap again to delete",
+    "fields": {
+      "category": "Type",
+      "name": "Name",
+      "brand": "Brand",
+      "model": "Model",
+      "room": "Room",
+      "serialNumber": "Serial number",
+      "purchaseDate": "Purchase date",
+      "warrantyUntil": "Warranty until",
+      "notes": "Notes"
+    },
+    "placeholders": {
+      "name": "e.g. Living room AC"
+    },
+    "errors": {
+      "NAME_REQUIRED": "Please enter a name.",
+      "DATE_INVALID": "Dates must look like 2026-05-31.",
+      "WARRANTY_BEFORE_PURCHASE": "Warranty must end after the purchase date."
+    },
+    "search": "Search by name, brand or room",
+    "filterAll": "All",
+    "noResults": "Nothing matches your search.",
+    "notFound": "This appliance was not found."
+  },
+  "categories": {
+    "AIR_CONDITIONER": "Air conditioner",
+    "WATER_HEATER": "Water heater",
+    "OVEN": "Oven",
+    "REFRIGERATOR": "Refrigerator",
+    "WASHING_MACHINE": "Washing machine",
+    "DRYER": "Dryer",
+    "DISHWASHER": "Dishwasher",
+    "SMOKE_DETECTOR": "Smoke detector",
+    "KETTLE": "Kettle",
+    "PLUMBING": "Plumbing",
+    "ELECTRICAL": "Electrical",
+    "OTHER": "Other"
+  },
+  "warranty": {
+    "active": "Warranty until {{date}}",
+    "expiring": "Warranty ends in {{days}} days",
+    "endsToday": "Warranty ends today",
+    "expired": "Warranty expired",
+    "none": "No warranty info"
+  },
+  "dashboard": {
+    "appliances": "Appliances",
+    "expiringSoon": "Warranty ending soon",
+    "expired": "Warranty expired",
+    "expiringAlert": "Check these while still under warranty: {{names}}"
+  },
+  "documents": {
+    "title": "Documents",
+    "empty": "No documents yet. Add the warranty certificate or the receipt.",
+    "typeLabel": "Document type",
+    "upload": "Upload file",
+    "hint": "Photos (JPG, PNG) or PDF, up to 10 MB",
+    "confirmDelete": "Delete?",
+    "types": {
+      "WARRANTY": "Warranty",
+      "RECEIPT": "Receipt",
+      "PHOTO": "Photo",
+      "OTHER": "Other"
+    },
+    "errors": {
+      "FILE_TOO_LARGE": "The file is too large (max 10 MB).",
+      "UNSUPPORTED_FILE_TYPE": "Only photos and PDF files are allowed.",
+      "FILE_REQUIRED": "Please choose a file."
+    }
+  },
+  "language": {
+    "label": "Language"
+  }
 }

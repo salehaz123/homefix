@@ -1,0 +1,44 @@
+import cors from 'cors';
+import express, { type NextFunction, type Request, type Response } from 'express';
+import multer from 'multer';
+
+import { appliancesRouter } from './routes/appliances.js';
+import { authRouter } from './routes/auth.js';
+import { documentsRouter } from './routes/documents.js';
+
+/** Builds the Express app (kept separate from listen() so tests can use it). */
+export function createApp() {
+  const app = express();
+  app.use(cors());
+  app.use(express.json());
+
+  // Health check — confirms the server is running.
+  app.get('/api/health', (_req, res) => {
+    res.json({ status: 'ok', service: 'homefix-server' });
+  });
+
+  app.use('/api/auth', authRouter);
+  app.use('/api/appliances', appliancesRouter);
+  app.use('/api', documentsRouter);
+
+  // Unknown routes
+  app.use((_req, res) => {
+    res.status(404).json({ error: 'NOT_FOUND' });
+  });
+
+  // Errors — known upload errors get a clear code, everything else is logged.
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    if (err instanceof multer.MulterError) {
+      res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'FILE_TOO_LARGE' : 'INVALID_FILE' });
+      return;
+    }
+    if (err instanceof Error && err.message === 'UNSUPPORTED_FILE_TYPE') {
+      res.status(400).json({ error: 'UNSUPPORTED_FILE_TYPE' });
+      return;
+    }
+    console.error(err);
+    res.status(500).json({ error: 'SERVER_ERROR' });
+  });
+
+  return app;
+}

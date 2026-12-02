@@ -202,8 +202,10 @@ enum DocumentType {
 model Document {
   id          String       @id @default(cuid())
   type        DocumentType
-  fileName    String
-  url         String
+  fileName    String // original name shown to the user
+  url         String // where the file is stored (storage key)
+  mimeType    String       @default("application/octet-stream")
+  size        Int          @default(0) // bytes
   applianceId String?
   repairId    String?
   uploadedAt  DateTime     @default(now())

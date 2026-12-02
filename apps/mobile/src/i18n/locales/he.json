@@ -1,9 +1,13 @@
 {
-  "app": { "name": "HomeFix", "tagline": "תחזוקת הבית ומניעת תקלות" },
+  "app": {
+    "name": "HomeFix",
+    "tagline": "תחזוקת הבית ומניעת תקלות"
+  },
   "home": {
     "welcome": "ברוכים הבאים ל-HomeFix",
     "hello": "שלום, {{name}} 👋",
-    "subtitle": "עקבו אחרי מכשירי הבית, תכננו תחזוקה מונעת והימנעו מתקלות יקרות."
+    "subtitle": "עקבו אחרי מכשירי הבית, תכננו תחזוקה מונעת והימנעו מתקלות יקרות.",
+    "soon": "בקרוב"
   },
   "nav": {
     "appliances": "המכשירים שלי",
@@ -35,5 +39,92 @@
       "SERVER_ERROR": "משהו השתבש, נסו שוב."
     }
   },
-  "language": { "label": "שפה" }
+  "common": {
+    "back": "חזרה",
+    "save": "שמירה",
+    "delete": "מחיקה",
+    "edit": "עריכה",
+    "pickDate": "בחירת תאריך",
+    "clear": "ניקוי"
+  },
+  "appliances": {
+    "add": "הוספה",
+    "addTitle": "הוספת מכשיר",
+    "editTitle": "עריכת מכשיר",
+    "empty": "אין מכשירים עדיין. לחצו \"+ הוספה\" כדי להוסיף את הראשון.",
+    "loadError": "הטעינה נכשלה. לחצו לנסות שוב.",
+    "confirmDelete": "לחצו שוב למחיקה",
+    "fields": {
+      "category": "סוג",
+      "name": "שם",
+      "brand": "יצרן",
+      "model": "דגם",
+      "room": "חדר",
+      "serialNumber": "מספר סידורי",
+      "purchaseDate": "תאריך רכישה",
+      "warrantyUntil": "אחריות עד",
+      "notes": "הערות"
+    },
+    "placeholders": {
+      "name": "למשל: מזגן סלון"
+    },
+    "errors": {
+      "NAME_REQUIRED": "נא להזין שם.",
+      "DATE_INVALID": "התאריך צריך להיות בפורמט 2026-05-31.",
+      "WARRANTY_BEFORE_PURCHASE": "האחריות חייבת להסתיים אחרי תאריך הרכישה."
+    },
+    "search": "חיפוש לפי שם, יצרן או חדר",
+    "filterAll": "הכול",
+    "noResults": "אין תוצאות לחיפוש.",
+    "notFound": "המכשיר לא נמצא."
+  },
+  "categories": {
+    "AIR_CONDITIONER": "מזגן",
+    "WATER_HEATER": "דוד מים",
+    "OVEN": "תנור",
+    "REFRIGERATOR": "מקרר",
+    "WASHING_MACHINE": "מכונת כביסה",
+    "DRYER": "מייבש",
+    "DISHWASHER": "מדיח כלים",
+    "SMOKE_DETECTOR": "גלאי עשן",
+    "KETTLE": "קומקום",
+    "PLUMBING": "אינסטלציה",
+    "ELECTRICAL": "חשמל",
+    "OTHER": "אחר"
+  },
+  "warranty": {
+    "active": "אחריות עד {{date}}",
+    "expiring": "האחריות מסתיימת בעוד {{days}} ימים",
+    "endsToday": "האחריות מסתיימת היום",
+    "expired": "האחריות הסתיימה",
+    "none": "אין מידע על אחריות"
+  },
+  "dashboard": {
+    "appliances": "מכשירים",
+    "expiringSoon": "אחריות מסתיימת בקרוב",
+    "expired": "אחריות הסתיימה",
+    "expiringAlert": "כדאי לבדוק כל עוד יש אחריות: {{names}}"
+  },
+  "documents": {
+    "title": "מסמכים",
+    "empty": "אין מסמכים עדיין. הוסיפו תעודת אחריות או קבלה.",
+    "typeLabel": "סוג מסמך",
+    "upload": "העלאת קובץ",
+    "hint": "תמונות (JPG, PNG) או PDF, עד 10MB",
+    "confirmDelete": "למחוק?",
+    "types": {
+      "WARRANTY": "אחריות",
+      "RECEIPT": "קבלה",
+      "PHOTO": "תמונה",
+      "OTHER": "אחר"
+    },
+    "errors": {
+      "FILE_TOO_LARGE": "הקובץ גדול מדי (עד 10MB).",
+      "UNSUPPORTED_FILE_TYPE": "מותר להעלות רק תמונות וקובצי PDF.",
+      "FILE_REQUIRED": "נא לבחור קובץ."
+    }
+  },
+  "language": {
+    "label": "שפה"
+  }
 }

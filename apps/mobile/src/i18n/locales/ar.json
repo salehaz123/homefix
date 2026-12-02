@@ -1,9 +1,13 @@
 {
-  "app": { "name": "HomeFix", "tagline": "صيانة البيت ومنع الأعطال" },
+  "app": {
+    "name": "HomeFix",
+    "tagline": "صيانة البيت ومنع الأعطال"
+  },
   "home": {
     "welcome": "أهلاً بك في HomeFix",
     "hello": "أهلاً، {{name}} 👋",
-    "subtitle": "تابع أجهزة بيتك، خطّط للصيانة الوقائية، وتجنّب الأعطال المكلفة."
+    "subtitle": "تابع أجهزة بيتك، خطّط للصيانة الوقائية، وتجنّب الأعطال المكلفة.",
+    "soon": "قريباً"
   },
   "nav": {
     "appliances": "أجهزتي",
@@ -35,5 +39,92 @@
       "SERVER_ERROR": "صار خطأ، حاول مرة ثانية."
     }
   },
-  "language": { "label": "اللغة" }
+  "common": {
+    "back": "رجوع",
+    "save": "حفظ",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "pickDate": "اختر تاريخ",
+    "clear": "مسح"
+  },
+  "appliances": {
+    "add": "إضافة",
+    "addTitle": "إضافة جهاز",
+    "editTitle": "تعديل جهاز",
+    "empty": "ما في أجهزة لسا. اكبس \"+ إضافة\" لتضيف أول جهاز.",
+    "loadError": "ما قدرنا نحمّل. اكبس لتحاول مرة ثانية.",
+    "confirmDelete": "اكبس مرة ثانية للحذف",
+    "fields": {
+      "category": "النوع",
+      "name": "الاسم",
+      "brand": "الماركة",
+      "model": "الموديل",
+      "room": "الغرفة",
+      "serialNumber": "الرقم التسلسلي",
+      "purchaseDate": "تاريخ الشراء",
+      "warrantyUntil": "الكفالة لغاية",
+      "notes": "ملاحظات"
+    },
+    "placeholders": {
+      "name": "مثلاً: مكيف الصالون"
+    },
+    "errors": {
+      "NAME_REQUIRED": "اكتب اسم للجهاز.",
+      "DATE_INVALID": "التاريخ لازم يكون هيك: 2026-05-31.",
+      "WARRANTY_BEFORE_PURCHASE": "الكفالة لازم تخلص بعد تاريخ الشراء."
+    },
+    "search": "ابحث بالاسم أو الماركة أو الغرفة",
+    "filterAll": "الكل",
+    "noResults": "ما في نتائج لبحثك.",
+    "notFound": "الجهاز مش موجود."
+  },
+  "categories": {
+    "AIR_CONDITIONER": "مكيف",
+    "WATER_HEATER": "دود / سخان مي",
+    "OVEN": "فرن",
+    "REFRIGERATOR": "ثلاجة",
+    "WASHING_MACHINE": "غسالة",
+    "DRYER": "نشافة",
+    "DISHWASHER": "جلاية",
+    "SMOKE_DETECTOR": "كاشف دخان",
+    "KETTLE": "غلاية",
+    "PLUMBING": "سباكة",
+    "ELECTRICAL": "كهربا",
+    "OTHER": "غير ذلك"
+  },
+  "warranty": {
+    "active": "كفالة لغاية {{date}}",
+    "expiring": "الكفالة بتخلص بعد {{days}} يوم",
+    "endsToday": "الكفالة بتخلص اليوم",
+    "expired": "الكفالة انتهت",
+    "none": "ما في معلومات كفالة"
+  },
+  "dashboard": {
+    "appliances": "أجهزة",
+    "expiringSoon": "كفالة بتخلص قريب",
+    "expired": "كفالة منتهية",
+    "expiringAlert": "افحص هدول وهم لسا بالكفالة: {{names}}"
+  },
+  "documents": {
+    "title": "المستندات",
+    "empty": "ما في مستندات لسا. ضيف شهادة الكفالة أو الفاتورة.",
+    "typeLabel": "نوع المستند",
+    "upload": "رفع ملف",
+    "hint": "صور (JPG, PNG) أو PDF، لحد 10 ميغا",
+    "confirmDelete": "حذف؟",
+    "types": {
+      "WARRANTY": "كفالة",
+      "RECEIPT": "فاتورة",
+      "PHOTO": "صورة",
+      "OTHER": "غير ذلك"
+    },
+    "errors": {
+      "FILE_TOO_LARGE": "الملف كبير كثير (الحد 10 ميغا).",
+      "UNSUPPORTED_FILE_TYPE": "مسموح بس صور وملفات PDF.",
+      "FILE_REQUIRED": "اختار ملف."
+    }
+  },
+  "language": {
+    "label": "اللغة"
+  }
 }
