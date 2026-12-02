@@ -3,15 +3,19 @@ import type { DocumentPickerAsset } from 'expo-document-picker';
 
 import { api, API_URL } from './api';
 
-export const DOCUMENT_TYPES = ['WARRANTY', 'RECEIPT', 'PHOTO', 'OTHER'] as const;
+export const DOCUMENT_TYPES = ['WARRANTY', 'RECEIPT', 'INVOICE', 'PHOTO', 'OTHER'] as const;
 export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 
 export const DOCUMENT_ICONS: Record<DocumentType, string> = {
   WARRANTY: '🛡️',
   RECEIPT: '🧾',
+  INVOICE: '📑',
   PHOTO: '📷',
   OTHER: '📄',
 };
+
+/** Documents belong to an appliance (warranty, receipt) or to a repair (invoice, photos). */
+export type DocumentTarget = { kind: 'appliances' | 'repairs'; id: string };
 
 export type HomeDocument = {
   id: string;
@@ -23,11 +27,11 @@ export type HomeDocument = {
   fileUrl: string; // signed link, valid for about an hour
 };
 
-export const listDocuments = (token: string, applianceId: string) =>
-  api<{ documents: HomeDocument[] }>(`/appliances/${applianceId}/documents`, { token }).then((r) => r.documents);
+export const listDocuments = (token: string, target: DocumentTarget) =>
+  api<{ documents: HomeDocument[] }>(`/${target.kind}/${target.id}/documents`, { token }).then((r) => r.documents);
 
 /** Uploads a picked file. The web gives us a real File; phones give a file path (uri). */
-export function uploadDocument(token: string, applianceId: string, file: DocumentPickerAsset, type: DocumentType) {
+export function uploadDocument(token: string, target: DocumentTarget, file: DocumentPickerAsset, type: DocumentType) {
   const form = new FormData();
   form.append('type', type);
   if (Platform.OS === 'web' && file.file) {
@@ -35,7 +39,7 @@ export function uploadDocument(token: string, applianceId: string, file: Documen
   } else {
     form.append('file', { uri: file.uri, name: file.name, type: file.mimeType ?? 'application/octet-stream' } as never);
   }
-  return api<{ document: HomeDocument }>(`/appliances/${applianceId}/documents`, {
+  return api<{ document: HomeDocument }>(`/${target.kind}/${target.id}/documents`, {
     method: 'POST',
     body: form,
     token,

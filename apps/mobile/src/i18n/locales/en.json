@@ -107,7 +107,8 @@
     "tasksOverdue": "Tasks overdue",
     "tasksThisWeek": "Due this week",
     "tasksTotal": "Maintenance tasks",
-    "overdueAlert": "Overdue maintenance: {{names}}"
+    "overdueAlert": "Overdue maintenance: {{names}}",
+    "openRepairsAlert": "Open faults: {{names}}"
   },
   "documents": {
     "title": "Documents",
@@ -120,7 +121,8 @@
       "WARRANTY": "Warranty",
       "RECEIPT": "Receipt",
       "PHOTO": "Photo",
-      "OTHER": "Other"
+      "OTHER": "Other",
+      "INVOICE": "Invoice"
     },
     "errors": {
       "FILE_TOO_LARGE": "The file is too large (max 10 MB).",
@@ -262,6 +264,58 @@
       "title": "Safe room (Mamad) check",
       "tip": "Check the steel door and window close tightly, the air filter system works, and there is water, a flashlight, batteries and a radio."
     }
+  },
+  "repairs": {
+    "sectionTitle": "Repair Log",
+    "report": "Report a fault",
+    "reportTitle": "Report a fault",
+    "editTitle": "Edit repair",
+    "empty": "No faults or repairs yet. When something breaks, tap \"+ Report a fault\" to keep a record.",
+    "noneForAppliance": "No repairs for this appliance yet.",
+    "totalSpent": "Spent: {{amount}}",
+    "openCount": "Open faults",
+    "spentThisYear": "Spent in {{year}}",
+    "spentTotal": "Spent in total",
+    "filters": {
+      "ALL": "All",
+      "NOT_FIXED": "Not fixed yet",
+      "FIXED": "Fixed"
+    },
+    "status": {
+      "OPEN": "Open",
+      "IN_PROGRESS": "In progress",
+      "FIXED": "Fixed"
+    },
+    "technician": "Technician",
+    "call": "Call",
+    "markFixed": "Mark as fixed",
+    "noCost": "No cost recorded",
+    "needAppliance": "Add an appliance first, then you can log its repairs.",
+    "notFound": "This repair was not found.",
+    "fields": {
+      "appliance": "Appliance",
+      "title": "What happened?",
+      "description": "Details",
+      "status": "Status",
+      "reportedAt": "Reported on",
+      "fixedAt": "Fixed on",
+      "cost": "Cost",
+      "technicianName": "Name",
+      "technicianPhone": "Phone",
+      "company": "Company"
+    },
+    "placeholders": {
+      "title": "e.g. Not cooling",
+      "description": "What did you notice? What did the technician do?"
+    },
+    "errors": {
+      "APPLIANCE_REQUIRED": "Please choose the appliance.",
+      "TITLE_REQUIRED": "Please write what happened.",
+      "FIXED_BEFORE_REPORTED": "The fix date must be on or after the report date.",
+      "COST_INVALID": "Cost must be a number like 350 or 349.90.",
+      "PHONE_INVALID": "Please enter a valid phone number."
+    },
+    "reportShort": "Report"
   },
   "language": {
     "label": "Language"

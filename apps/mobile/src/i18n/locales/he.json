@@ -107,7 +107,8 @@
     "tasksOverdue": "משימות באיחור",
     "tasksThisWeek": "השבוע",
     "tasksTotal": "משימות תחזוקה",
-    "overdueAlert": "תחזוקה באיחור: {{names}}"
+    "overdueAlert": "תחזוקה באיחור: {{names}}",
+    "openRepairsAlert": "תקלות פתוחות: {{names}}"
   },
   "documents": {
     "title": "מסמכים",
@@ -120,7 +121,8 @@
       "WARRANTY": "אחריות",
       "RECEIPT": "קבלה",
       "PHOTO": "תמונה",
-      "OTHER": "אחר"
+      "OTHER": "אחר",
+      "INVOICE": "חשבונית"
     },
     "errors": {
       "FILE_TOO_LARGE": "הקובץ גדול מדי (עד 10MB).",
@@ -262,6 +264,58 @@
       "title": "בדיקת ממ\"ד",
       "tip": "לוודא שדלת וחלון הפלדה נסגרים היטב, מערכת סינון האוויר עובדת, ויש מים, פנס, סוללות ורדיו."
     }
+  },
+  "repairs": {
+    "sectionTitle": "יומן תקלות",
+    "report": "דיווח על תקלה",
+    "reportTitle": "דיווח על תקלה",
+    "editTitle": "עריכת תיקון",
+    "empty": "אין עדיין תקלות או תיקונים. כשמשהו מתקלקל, לחצו \"+ דיווח על תקלה\" כדי לשמור תיעוד.",
+    "noneForAppliance": "אין עדיין תיקונים למכשיר הזה.",
+    "totalSpent": "הוצאה: {{amount}}",
+    "openCount": "תקלות פתוחות",
+    "spentThisYear": "הוצאה ב-{{year}}",
+    "spentTotal": "סה\"כ הוצאה",
+    "filters": {
+      "ALL": "הכול",
+      "NOT_FIXED": "עדיין לא תוקן",
+      "FIXED": "תוקן"
+    },
+    "status": {
+      "OPEN": "פתוחה",
+      "IN_PROGRESS": "בטיפול",
+      "FIXED": "תוקן"
+    },
+    "technician": "איש מקצוע",
+    "call": "חיוג",
+    "markFixed": "סימון כתוקן",
+    "noCost": "לא נרשמה עלות",
+    "needAppliance": "הוסיפו קודם מכשיר, ואז אפשר לתעד את התיקונים שלו.",
+    "notFound": "התיקון לא נמצא.",
+    "fields": {
+      "appliance": "מכשיר",
+      "title": "מה קרה?",
+      "description": "פרטים",
+      "status": "סטטוס",
+      "reportedAt": "תאריך התקלה",
+      "fixedAt": "תאריך התיקון",
+      "cost": "עלות",
+      "technicianName": "שם",
+      "technicianPhone": "טלפון",
+      "company": "חברה"
+    },
+    "placeholders": {
+      "title": "למשל: לא מקרר",
+      "description": "מה שמתם לב? מה הטכנאי עשה?"
+    },
+    "errors": {
+      "APPLIANCE_REQUIRED": "נא לבחור מכשיר.",
+      "TITLE_REQUIRED": "נא לכתוב מה קרה.",
+      "FIXED_BEFORE_REPORTED": "תאריך התיקון צריך להיות ביום התקלה או אחריו.",
+      "COST_INVALID": "העלות צריכה להיות מספר כמו 350 או 349.90.",
+      "PHONE_INVALID": "נא להזין מספר טלפון תקין."
+    },
+    "reportShort": "דיווח"
   },
   "language": {
     "label": "שפה"

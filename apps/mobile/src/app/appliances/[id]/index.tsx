@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../auth/AuthContext';
 import DocumentsSection from '../../../components/DocumentsSection';
 import MaintenanceSection from '../../../components/MaintenanceSection';
+import RepairsSection from '../../../components/RepairsSection';
 import Screen from '../../../components/Screen';
 import ScreenHeader from '../../../components/ScreenHeader';
 import WarrantyBadge from '../../../components/WarrantyBadge';
@@ -108,7 +109,9 @@ export default function AppliancePage() {
 
         <MaintenanceSection appliance={appliance} />
 
-        <DocumentsSection applianceId={id} />
+        <RepairsSection applianceId={id} />
+
+        <DocumentsSection target={{ kind: 'appliances', id }} />
 
         <Pressable style={styles.deleteButton} onPress={remove} disabled={busy} accessibilityRole="button">
           <Text style={styles.deleteText}>{confirmDelete ? t('appliances.confirmDelete') : t('common.delete')}</Text>

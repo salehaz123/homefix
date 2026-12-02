@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type Request, type Response } from 'express';
 import jwt from 'jsonwebtoken';
 import multer from 'multer';
 import { z } from 'zod';
@@ -58,17 +58,19 @@ documentsRouter.get('/appliances/:id/documents', requireAuth, async (req, res) =
     res.status(404).json({ error: 'NOT_FOUND' });
     return;
   }
-  const docs = await prisma.document.findMany({ where: { applianceId: appliance.id }, orderBy: { uploadedAt: 'desc' } });
+  const docs = await prisma.document.findMany({
+    where: { applianceId: appliance.id, repairId: null }, // repair invoices are listed on the repair itself
+    orderBy: { uploadedAt: 'desc' },
+  });
   res.json({ documents: docs.map(toPublic) });
 });
 
-// POST /api/appliances/:id/documents — upload a file (form field "file", optional "type")
-documentsRouter.post('/appliances/:id/documents', requireAuth, upload.single('file'), async (req, res) => {
-  const appliance = await ownAppliance(req.userId!, req.params.id as string);
-  if (!appliance) {
-    res.status(404).json({ error: 'NOT_FOUND' });
-    return;
-  }
+/** Saves an uploaded file as a document of an appliance (and optionally of one of its repairs). */
+async function saveUpload(
+  req: Request,
+  res: Response,
+  target: { applianceId: string; repairId?: string },
+) {
   if (!req.file) {
     res.status(400).json({ error: 'FILE_REQUIRED' });
     return;
@@ -78,7 +80,6 @@ documentsRouter.post('/appliances/:id/documents', requireAuth, upload.single('fi
     res.status(400).json({ error: 'INVALID_INPUT' });
     return;
   }
-
   const key = await saveFile(req.file.buffer, req.file.mimetype);
   const doc = await prisma.document.create({
     data: {
@@ -87,10 +88,47 @@ documentsRouter.post('/appliances/:id/documents', requireAuth, upload.single('fi
       url: key,
       mimeType: req.file.mimetype,
       size: req.file.size,
-      applianceId: appliance.id,
+      applianceId: target.applianceId,
+      repairId: target.repairId,
     },
   });
   res.status(201).json({ document: toPublic(doc) });
+}
+
+// POST /api/appliances/:id/documents — upload a file (form field "file", optional "type")
+documentsRouter.post('/appliances/:id/documents', requireAuth, upload.single('file'), async (req, res) => {
+  const appliance = await ownAppliance(req.userId!, req.params.id as string);
+  if (!appliance) {
+    res.status(404).json({ error: 'NOT_FOUND' });
+    return;
+  }
+  await saveUpload(req, res, { applianceId: appliance.id });
+});
+
+async function ownRepair(userId: string, repairId: string) {
+  const homeIds = await homeIdsOf(userId);
+  return prisma.repair.findFirst({ where: { id: repairId, appliance: { homeId: { in: homeIds } } } });
+}
+
+// GET /api/repairs/:id/documents — invoices and photos of one repair
+documentsRouter.get('/repairs/:id/documents', requireAuth, async (req, res) => {
+  const repair = await ownRepair(req.userId!, req.params.id as string);
+  if (!repair) {
+    res.status(404).json({ error: 'NOT_FOUND' });
+    return;
+  }
+  const docs = await prisma.document.findMany({ where: { repairId: repair.id }, orderBy: { uploadedAt: 'desc' } });
+  res.json({ documents: docs.map(toPublic) });
+});
+
+// POST /api/repairs/:id/documents — upload an invoice or photo for a repair
+documentsRouter.post('/repairs/:id/documents', requireAuth, upload.single('file'), async (req, res) => {
+  const repair = await ownRepair(req.userId!, req.params.id as string);
+  if (!repair) {
+    res.status(404).json({ error: 'NOT_FOUND' });
+    return;
+  }
+  await saveUpload(req, res, { applianceId: repair.applianceId, repairId: repair.id });
 });
 
 // GET /api/documents/:id/file?sig=... — the file itself (signed link, no login header needed)

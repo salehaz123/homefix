@@ -58,6 +58,10 @@ function Shell() {
             <Stack.Screen name="maintenance/new" />
             <Stack.Screen name="maintenance/[id]/index" />
             <Stack.Screen name="maintenance/[id]/edit" />
+            <Stack.Screen name="repairs/index" />
+            <Stack.Screen name="repairs/new" />
+            <Stack.Screen name="repairs/[id]/index" />
+            <Stack.Screen name="repairs/[id]/edit" />
           </Stack.Protected>
           <Stack.Protected guard={!user}>
             <Stack.Screen name="login" />

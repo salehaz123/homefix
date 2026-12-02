@@ -107,7 +107,8 @@
     "tasksOverdue": "مهام متأخرة",
     "tasksThisWeek": "هالأسبوع",
     "tasksTotal": "مهام صيانة",
-    "overdueAlert": "صيانة متأخرة: {{names}}"
+    "overdueAlert": "صيانة متأخرة: {{names}}",
+    "openRepairsAlert": "أعطال مفتوحة: {{names}}"
   },
   "documents": {
     "title": "المستندات",
@@ -120,7 +121,8 @@
       "WARRANTY": "كفالة",
       "RECEIPT": "فاتورة",
       "PHOTO": "صورة",
-      "OTHER": "غير ذلك"
+      "OTHER": "غير ذلك",
+      "INVOICE": "فاتورة تصليح"
     },
     "errors": {
       "FILE_TOO_LARGE": "الملف كبير كثير (الحد 10 ميغا).",
@@ -262,6 +264,58 @@
       "title": "فحص الممّاد (غرفة الأمان)",
       "tip": "تأكد إنه باب وشباك الحديد بيسكروا منيح، ونظام فلتر الهوا شغّال، وفي مي وضو وبطاريات وراديو."
     }
+  },
+  "repairs": {
+    "sectionTitle": "سجل التصليحات",
+    "report": "بلّغ عن عطل",
+    "reportTitle": "تبليغ عن عطل",
+    "editTitle": "تعديل التصليح",
+    "empty": "ما في أعطال أو تصليحات لسا. لما يخرب إشي، اكبس \"+ بلّغ عن عطل\" عشان تحفظ سجل.",
+    "noneForAppliance": "ما في تصليحات لهالجهاز لسا.",
+    "totalSpent": "المصروف: {{amount}}",
+    "openCount": "أعطال مفتوحة",
+    "spentThisYear": "مصروف {{year}}",
+    "spentTotal": "المصروف الكلي",
+    "filters": {
+      "ALL": "الكل",
+      "NOT_FIXED": "لسا ما تصلّح",
+      "FIXED": "تصلّح"
+    },
+    "status": {
+      "OPEN": "مفتوح",
+      "IN_PROGRESS": "قيد التصليح",
+      "FIXED": "تصلّح"
+    },
+    "technician": "الفني",
+    "call": "اتصل",
+    "markFixed": "تصلّح",
+    "noCost": "ما في تكلفة مسجّلة",
+    "needAppliance": "ضيف جهاز أول، وبعدين بتقدر تسجّل تصليحاته.",
+    "notFound": "التصليح مش موجود.",
+    "fields": {
+      "appliance": "الجهاز",
+      "title": "شو صار؟",
+      "description": "تفاصيل",
+      "status": "الحالة",
+      "reportedAt": "تاريخ العطل",
+      "fixedAt": "تاريخ التصليح",
+      "cost": "التكلفة",
+      "technicianName": "الاسم",
+      "technicianPhone": "التلفون",
+      "company": "الشركة"
+    },
+    "placeholders": {
+      "title": "مثلاً: ما بيبرّد",
+      "description": "شو لاحظت؟ شو عمل الفني؟"
+    },
+    "errors": {
+      "APPLIANCE_REQUIRED": "اختار الجهاز.",
+      "TITLE_REQUIRED": "اكتب شو صار.",
+      "FIXED_BEFORE_REPORTED": "تاريخ التصليح لازم يكون بنفس يوم العطل أو بعده.",
+      "COST_INVALID": "التكلفة لازم تكون رقم مثل 350 أو 349.90.",
+      "PHONE_INVALID": "اكتب رقم تلفون صحيح."
+    },
+    "reportShort": "بلّغ"
   },
   "language": {
     "label": "اللغة"
