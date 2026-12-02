@@ -6,12 +6,14 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthContext';
 import Screen from '../components/Screen';
 import { listAppliances, type Appliance } from '../lib/appliances';
+import { dueStatus } from '../lib/schedule';
+import { listTasks, taskTitle, type Task } from '../lib/tasks';
 import { warrantyStatus } from '../lib/warranty';
 
 // Each section opens a page. Sections without a page yet show "Coming soon".
 const SECTIONS: { key: string; icon: string; href?: Href }[] = [
   { key: 'appliances', icon: '🔌', href: '/appliances' },
-  { key: 'maintenance', icon: '🗓️' },
+  { key: 'maintenance', icon: '🗓️', href: '/maintenance' },
   { key: 'reminders', icon: '🔔' },
   { key: 'repairs', icon: '🛠️' },
   { key: 'knowledge', icon: '📘' },
@@ -22,6 +24,7 @@ export default function HomePage() {
   const { t } = useTranslation();
   const { user, token, logout } = useAuth();
   const [appliances, setAppliances] = useState<Appliance[] | null>(null);
+  const [tasks, setTasks] = useState<Task[] | null>(null);
 
   // Reload the summary every time the page is shown (e.g. after adding an appliance).
   useFocusEffect(
@@ -29,11 +32,16 @@ export default function HomePage() {
       listAppliances(token!)
         .then(setAppliances)
         .catch(() => setAppliances(null));
+      listTasks(token!)
+        .then(setTasks)
+        .catch(() => setTasks(null));
     }, [token]),
   );
 
   const expiring = (appliances ?? []).filter((a) => warrantyStatus(a.warrantyUntil).status === 'expiring');
   const expired = (appliances ?? []).filter((a) => warrantyStatus(a.warrantyUntil).status === 'expired');
+  const overdueTasks = (tasks ?? []).filter((task) => dueStatus(task.nextDueAt).status === 'overdue');
+  const weekTasks = (tasks ?? []).filter((task) => ['today', 'soon'].includes(dueStatus(task.nextDueAt).status));
 
   return (
     <Screen>
@@ -47,6 +55,22 @@ export default function HomePage() {
             <Stat value={expiring.length} label={t('dashboard.expiringSoon')} color="#B45309" />
             <Stat value={expired.length} label={t('dashboard.expired')} color="#B91C1C" />
           </View>
+        )}
+
+        {tasks && (
+          <View style={styles.stats}>
+            <Stat value={overdueTasks.length} label={t('dashboard.tasksOverdue')} color="#B91C1C" />
+            <Stat value={weekTasks.length} label={t('dashboard.tasksThisWeek')} color="#B45309" />
+            <Stat value={tasks.length} label={t('dashboard.tasksTotal')} color="#1E40AF" />
+          </View>
+        )}
+
+        {overdueTasks.length > 0 && (
+          <Pressable style={styles.alertRed} onPress={() => router.push('/maintenance')} accessibilityRole="button">
+            <Text style={styles.alertRedText}>
+              🔧 {t('dashboard.overdueAlert', { names: overdueTasks.map((task) => taskTitle(task, t)).join(', ') })}
+            </Text>
+          </Pressable>
         )}
 
         {expiring.length > 0 && (
@@ -107,6 +131,8 @@ const styles = StyleSheet.create({
   statLabel: { fontSize: 12, color: '#64748B', textAlign: 'center', marginTop: 2 },
   alert: { backgroundColor: '#FEF3C7', borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#FCD34D' },
   alertText: { color: '#92400E', fontSize: 14, fontWeight: '600', textAlign: 'auto' },
+  alertRed: { backgroundColor: '#FEE2E2', borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#FCA5A5' },
+  alertRedText: { color: '#991B1B', fontSize: 14, fontWeight: '600', textAlign: 'auto' },
   card: {
     flexDirection: 'row',
     justifyContent: 'space-between',

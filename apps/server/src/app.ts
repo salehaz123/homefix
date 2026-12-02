@@ -5,6 +5,7 @@ import multer from 'multer';
 import { appliancesRouter } from './routes/appliances.js';
 import { authRouter } from './routes/auth.js';
 import { documentsRouter } from './routes/documents.js';
+import { tasksRouter } from './routes/tasks.js';
 
 /** Builds the Express app (kept separate from listen() so tests can use it). */
 export function createApp() {
@@ -19,6 +20,7 @@ export function createApp() {
 
   app.use('/api/auth', authRouter);
   app.use('/api/appliances', appliancesRouter);
+  app.use('/api/tasks', tasksRouter);
   app.use('/api', documentsRouter);
 
   // Unknown routes

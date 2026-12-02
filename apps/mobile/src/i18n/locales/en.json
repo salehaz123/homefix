@@ -103,7 +103,11 @@
     "appliances": "Appliances",
     "expiringSoon": "Warranty ending soon",
     "expired": "Warranty expired",
-    "expiringAlert": "Check these while still under warranty: {{names}}"
+    "expiringAlert": "Check these while still under warranty: {{names}}",
+    "tasksOverdue": "Tasks overdue",
+    "tasksThisWeek": "Due this week",
+    "tasksTotal": "Maintenance tasks",
+    "overdueAlert": "Overdue maintenance: {{names}}"
   },
   "documents": {
     "title": "Documents",
@@ -122,6 +126,141 @@
       "FILE_TOO_LARGE": "The file is too large (max 10 MB).",
       "UNSUPPORTED_FILE_TYPE": "Only photos and PDF files are allowed.",
       "FILE_REQUIRED": "Please choose a file."
+    }
+  },
+  "maintenance": {
+    "empty": "No maintenance tasks yet. Tap \"+ Add\" or open an appliance and add its recommended tasks.",
+    "groups": {
+      "overdue": "Overdue",
+      "thisWeek": "This week",
+      "later": "Later"
+    },
+    "due": {
+      "overdue": "{{days}} days overdue",
+      "today": "Due today",
+      "soon": "In {{days}} days",
+      "later": "On {{date}}"
+    },
+    "every": "Every {{days}} days",
+    "everyPrefix": "Every",
+    "daysSuffix": "days",
+    "wholeHome": "Whole home",
+    "markDone": "Mark as done",
+    "doneHint": "Tap ✓ when you finish a task — the next date is set automatically.",
+    "addTitle": "Add maintenance task",
+    "editTitle": "Edit task",
+    "addTask": "Add task",
+    "sectionTitle": "Maintenance",
+    "noTasksForAppliance": "No maintenance tasks for this appliance yet.",
+    "addRecommended": "Add {{n}} recommended tasks",
+    "recommended": "Recommended",
+    "custom": "Custom",
+    "fields": {
+      "appliance": "For",
+      "title": "Task",
+      "interval": "How often",
+      "nextDue": "Next date",
+      "description": "Notes"
+    },
+    "placeholders": {
+      "title": "e.g. Check the roof for leaks"
+    },
+    "intervals": {
+      "7": "Weekly",
+      "30": "Monthly",
+      "90": "Every 3 months",
+      "180": "Every 6 months",
+      "365": "Yearly"
+    },
+    "lastDone": "Last done",
+    "never": "Not yet",
+    "doneOn": "Done on",
+    "notesPlaceholder": "Notes (optional)",
+    "savedDone": "Saved ✓ The next date was updated.",
+    "history": "History",
+    "noHistory": "Not done yet.",
+    "notFound": "This task was not found.",
+    "errors": {
+      "TITLE_REQUIRED": "Please write what needs to be done.",
+      "INTERVAL_INVALID": "How often must be between 1 and 3650 days."
+    }
+  },
+  "templates": {
+    "AC_FILTER": {
+      "title": "Clean AC filters",
+      "tip": "Slide out the filters, rinse with lukewarm water, let them dry fully before putting back. Saves electricity and keeps the air clean."
+    },
+    "AC_PRE_SUMMER": {
+      "title": "AC check before summer",
+      "tip": "Before the heat: clean filters, test cooling, check the drain pipe for drips. Book a technician early — they get busy in June."
+    },
+    "BOILER_TIMER": {
+      "title": "Check boiler timer",
+      "tip": "Make sure the water heater timer and thermostat are set right. A boiler left on all day wastes a lot of electricity."
+    },
+    "BOILER_INSPECTION": {
+      "title": "Yearly water heater inspection",
+      "tip": "A technician checks the heating element, the anode rod and the safety valve. Prevents leaks and limescale damage."
+    },
+    "OVEN_CLEAN": {
+      "title": "Deep-clean the oven",
+      "tip": "Clean racks and door glass, and check the door seal. A clean oven heats evenly and uses less power."
+    },
+    "FRIDGE_COILS": {
+      "title": "Clean fridge coils",
+      "tip": "Unplug, then vacuum the coils at the back or bottom. Dusty coils make the fridge work harder."
+    },
+    "FRIDGE_SEAL": {
+      "title": "Check fridge door seal",
+      "tip": "Close the door on a sheet of paper — if it slides out easily, the seal is worn and cold air escapes."
+    },
+    "WASHER_DRUM": {
+      "title": "Washing machine drum clean",
+      "tip": "Run an empty hot cycle (90°) with vinegar or a drum cleaner. Prevents bad smells and mold."
+    },
+    "WASHER_FILTER": {
+      "title": "Clean washing machine filter",
+      "tip": "The small door at the bottom front. Put a towel down first — some water will come out."
+    },
+    "DRYER_LINT": {
+      "title": "Clean dryer lint and vent",
+      "tip": "Empty the lint filter after every use, and clean the vent hose regularly. Lint build-up is a fire risk."
+    },
+    "DISHWASHER_FILTER": {
+      "title": "Clean dishwasher filter",
+      "tip": "Twist out the filter at the bottom and rinse it. Dishes come out cleaner."
+    },
+    "SMOKE_TEST": {
+      "title": "Test smoke detector",
+      "tip": "Press the test button until it beeps. If it is quiet, replace the battery now."
+    },
+    "SMOKE_BATTERY": {
+      "title": "Replace smoke detector battery",
+      "tip": "Replace once a year even if it still works. Write the date on the battery."
+    },
+    "KETTLE_DESCALE": {
+      "title": "Descale the kettle",
+      "tip": "Boil water with a spoon of citric acid or vinegar, leave for 30 minutes, then rinse well."
+    },
+    "PLUMBING_LEAKS": {
+      "title": "Check for water leaks",
+      "tip": "Look under sinks and around the toilet and water heater. Check the water meter with all taps closed — if it moves, there is a leak."
+    },
+    "ELECTRICAL_RCD": {
+      "title": "Test the safety switch (RCD)",
+      "tip": "Press the \"T\" test button on the RCD in the electrical panel — power should cut. Then switch it back on."
+    },
+    "HOME_RAIN_PREP": {
+      "title": "Prepare the home for the rainy season",
+      "tip": "Before the first rain: clear gutters and roof drains, check window seals and the roof for cracks."
+    },
+    "HOME_SEALING": {
+      "title": "Check walls and roof sealing",
+      "tip": "Look for damp spots, bubbling paint or mold on walls and ceilings — early signs of a sealing problem."
+    },
+    "MAMAD_CHECK": {
+      "title": "Safe room (Mamad) check",
+      "tip": "Check the steel door and window close tightly, the air filter system works, and there is water, a flashlight, batteries and a radio."
     }
   },
   "language": {

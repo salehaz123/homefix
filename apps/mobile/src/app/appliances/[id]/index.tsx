@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../../../auth/AuthContext';
 import DocumentsSection from '../../../components/DocumentsSection';
+import MaintenanceSection from '../../../components/MaintenanceSection';
 import Screen from '../../../components/Screen';
 import ScreenHeader from '../../../components/ScreenHeader';
 import WarrantyBadge from '../../../components/WarrantyBadge';
@@ -104,6 +105,8 @@ export default function AppliancePage() {
             ))}
           {appliance.notes ? <Text style={styles.notes}>{appliance.notes}</Text> : null}
         </View>
+
+        <MaintenanceSection appliance={appliance} />
 
         <DocumentsSection applianceId={id} />
 
