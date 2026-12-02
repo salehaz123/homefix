@@ -109,6 +109,7 @@ model MaintenanceTask {
   id            String      @id @default(cuid())
   homeId        String
   applianceId   String?
+  templateKey   String? // set when created from a recommended task (title is then translated in the app)
   title         String
   description   String?
   triggerType   TriggerType @default(TIME)

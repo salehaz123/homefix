@@ -5,30 +5,11 @@ import { ApplianceCategory } from '../generated/prisma/enums.js';
 import { getOrCreateHome, homeIdsOf } from '../lib/homes.js';
 import { prisma } from '../lib/prisma.js';
 import { deleteStoredFile } from '../lib/storage.js';
+import { optionalDate, optionalText } from '../lib/validation.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 
 export const appliancesRouter = Router();
 appliancesRouter.use(requireAuth); // every route here needs a logged-in user
-
-// Dates come from the app as "YYYY-MM-DD" (or empty = no date).
-const optionalDate = z
-  .string()
-  .trim()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .refine((s) => !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s)) // rejects e.g. Feb 30
-  .transform((s) => new Date(`${s}T00:00:00.000Z`))
-  .nullable()
-  .optional();
-
-// Empty text becomes null, so we don't store "" in the database.
-const optionalText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .transform((s) => (s === '' ? null : s))
-    .nullable()
-    .optional();
 
 const applianceSchema = z
   .object({
