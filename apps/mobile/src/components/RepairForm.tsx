@@ -12,18 +12,19 @@ import DateField from './DateField';
 type Props = {
   initial?: Repair; // given when editing
   applianceId?: string; // pre-selected appliance
+  title?: string; // pre-filled "what happened" (e.g. from a troubleshooting guide)
   onSubmit: (data: RepairInput) => Promise<void>;
 };
 
 /** Report a fault or log a repair: what happened, status, dates, cost and the technician. */
-export default function RepairForm({ initial, applianceId: preset, onSubmit }: Props) {
+export default function RepairForm({ initial, applianceId: preset, title: presetTitle, onSubmit }: Props) {
   const { t } = useTranslation();
   const { token } = useAuth();
   const start = initial ? toInput(initial) : null;
 
   const [appliances, setAppliances] = useState<Appliance[] | null>(null);
   const [applianceId, setApplianceId] = useState(start?.applianceId ?? preset ?? '');
-  const [title, setTitle] = useState(start?.title ?? '');
+  const [title, setTitle] = useState(start?.title ?? presetTitle ?? '');
   const [description, setDescription] = useState(start?.description ?? '');
   const [status, setStatus] = useState<RepairStatus>(start?.status ?? 'OPEN');
   const [reportedAt, setReportedAt] = useState(start?.reportedAt ?? todayYmd());

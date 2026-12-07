@@ -5,6 +5,7 @@ import multer from 'multer';
 import { appliancesRouter } from './routes/appliances.js';
 import { authRouter } from './routes/auth.js';
 import { documentsRouter } from './routes/documents.js';
+import { knowledgeRouter } from './routes/knowledge.js';
 import { nightCheckRouter } from './routes/nightCheck.js';
 import { notificationsRouter } from './routes/notifications.js';
 import { repairsRouter } from './routes/repairs.js';
@@ -27,6 +28,7 @@ export function createApp() {
   app.use('/api/repairs', repairsRouter);
   app.use('/api/notifications', notificationsRouter);
   app.use('/api/night-check', nightCheckRouter);
+  app.use('/api/knowledge', knowledgeRouter);
   app.use('/api', documentsRouter);
 
   // Unknown routes

@@ -36,7 +36,7 @@ function signedFileUrl(documentId: string): string {
   return `/api/documents/${documentId}/file?sig=${sig}`;
 }
 
-function toPublic(doc: { id: string; type: string; fileName: string; mimeType: string; size: number; uploadedAt: Date }) {
+export function toPublic(doc: { id: string; type: string; fileName: string; mimeType: string; size: number; uploadedAt: Date }) {
   const { id, type, fileName, mimeType, size, uploadedAt } = doc;
   return { id, type, fileName, mimeType, size, uploadedAt, fileUrl: signedFileUrl(id) };
 }

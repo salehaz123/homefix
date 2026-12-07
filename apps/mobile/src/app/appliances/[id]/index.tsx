@@ -7,6 +7,7 @@ import { useAuth } from '../../../auth/AuthContext';
 import DocumentsSection from '../../../components/DocumentsSection';
 import MaintenanceSection from '../../../components/MaintenanceSection';
 import RepairsSection from '../../../components/RepairsSection';
+import TroubleshootSection from '../../../components/TroubleshootSection';
 import Screen from '../../../components/Screen';
 import ScreenHeader from '../../../components/ScreenHeader';
 import WarrantyBadge from '../../../components/WarrantyBadge';
@@ -113,6 +114,8 @@ export default function AppliancePage() {
         <MaintenanceSection appliance={appliance} />
 
         <RepairsSection applianceId={id} />
+
+        <TroubleshootSection appliance={appliance} />
 
         <DocumentsSection target={{ kind: 'appliances', id }} />
 

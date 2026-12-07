@@ -34,6 +34,7 @@ describe('notification words', () => {
     expect(d.icon).toBe('🛡️');
     expect(d.body).toContain('"days":5');
     expect(d.href).toBe('/appliances/a1');
+    expect(describeNotification(base, t, '2026-12-11').body).toContain('warrantyTomorrowBody'); // not "1 days"
     expect(describeNotification({ ...base, kind: 'WARRANTY_TODAY' }, t, '2026-12-12').title).toBe(
       'notifications.warrantyTodayTitle',
     );
@@ -54,6 +55,7 @@ describe('notification words', () => {
     const late = describeNotification({ ...task, kind: 'TASK_OVERDUE' }, t, '2026-12-11');
     expect(late.body).toContain('"days":3');
     expect(late.href).toBe('/maintenance/t1');
+    expect(describeNotification({ ...task, kind: 'TASK_OVERDUE' }, t, '2026-12-09').body).toContain('taskOverdueOneBody');
   });
 
   it('night check opens its page', () => {

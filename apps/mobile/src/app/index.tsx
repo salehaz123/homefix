@@ -19,7 +19,7 @@ const SECTIONS: { key: string; icon: string; href?: Href }[] = [
   { key: 'reminders', icon: '🔔', href: '/notifications' },
   { key: 'nightCheck', icon: '🌙', href: '/night-check' },
   { key: 'repairs', icon: '🛠️', href: '/repairs' },
-  { key: 'knowledge', icon: '📘' },
+  { key: 'knowledge', icon: '📘', href: '/knowledge' },
 ];
 
 /** Home page: a short summary of the home, then the sections. */

@@ -21,7 +21,12 @@ export default function WarrantyBadge({ warrantyUntil }: { warrantyUntil: string
 
   let label: string;
   if (status === 'expiring') {
-    label = daysLeft === 0 ? t('warranty.endsToday') : t('warranty.expiring', { days: daysLeft });
+    label =
+      daysLeft === 0
+        ? t('warranty.endsToday')
+        : daysLeft === 1
+          ? t('warranty.endsTomorrow')
+          : t('warranty.expiring', { days: daysLeft });
   } else if (status === 'active') {
     label = t('warranty.active', { date: ltr(warrantyUntil!.slice(0, 10)) });
   } else {

@@ -3,13 +3,14 @@ import type { DocumentPickerAsset } from 'expo-document-picker';
 
 import { api, API_URL } from './api';
 
-export const DOCUMENT_TYPES = ['WARRANTY', 'RECEIPT', 'INVOICE', 'PHOTO', 'OTHER'] as const;
+export const DOCUMENT_TYPES = ['WARRANTY', 'RECEIPT', 'INVOICE', 'MANUAL', 'PHOTO', 'OTHER'] as const;
 export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 
 export const DOCUMENT_ICONS: Record<DocumentType, string> = {
   WARRANTY: '🛡️',
   RECEIPT: '🧾',
   INVOICE: '📑',
+  MANUAL: '📘',
   PHOTO: '📷',
   OTHER: '📄',
 };
