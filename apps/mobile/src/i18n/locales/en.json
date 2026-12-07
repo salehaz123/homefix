@@ -14,7 +14,8 @@
     "maintenance": "Maintenance Calendar",
     "reminders": "Reminders",
     "repairs": "Repair Log",
-    "knowledge": "Troubleshooting & Manuals"
+    "knowledge": "Troubleshooting & Manuals",
+    "nightCheck": "Night Safety Check"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -128,7 +129,8 @@
       "FILE_TOO_LARGE": "The file is too large (max 10 MB).",
       "UNSUPPORTED_FILE_TYPE": "Only photos and PDF files are allowed.",
       "FILE_REQUIRED": "Please choose a file."
-    }
+    },
+    "emptyRepair": "No files yet. Add the invoice or photos of the repair."
   },
   "maintenance": {
     "empty": "No maintenance tasks yet. Tap \"+ Add\" or open an appliance and add its recommended tasks.",
@@ -319,5 +321,112 @@
   },
   "language": {
     "label": "Language"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "settings": "Notification settings",
+    "bellUnread": "{{count}} unread notifications",
+    "loadError": "Could not load. Check your connection and try again.",
+    "saveError": "Could not save. Try again.",
+    "emptyTitle": "You're all caught up",
+    "emptyText": "We'll let you know before a warranty ends, when maintenance is due, and at night-check time.",
+    "markAllRead": "Mark all as read",
+    "new": "New",
+    "dismiss": "Dismiss",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "tomorrow": "Tomorrow",
+    "warrantySoonTitle": "Warranty ending soon",
+    "warrantySoonBody": "{{name}}: warranty ends in {{days}} days ({{date}}). Check it now while repairs are still free.",
+    "warrantyTodayTitle": "Warranty ends today",
+    "warrantyTodayBody": "{{name}}: last day of warranty. Report any problem today.",
+    "warrantyEndedTitle": "Warranty ended",
+    "warrantyEndedBody": "{{name}}: warranty ended on {{date}}.",
+    "taskDueTitle": "Maintenance due",
+    "taskTodayBody": "{{title}} is due today.",
+    "taskTomorrowBody": "{{title}} is due tomorrow.",
+    "taskOverdueTitle": "Maintenance overdue",
+    "taskOverdueBody": "{{title}} is {{days}} days late.",
+    "nightTitle": "Night safety check",
+    "nightBody": "Before bed: fridge door, gas, water heater, front door…",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "remindMe": "Remind me about",
+    "warrantyToggle": "Warranty ending",
+    "warrantyToggleHint": "30 days before, 7 days before, and on the last day",
+    "maintenanceToggle": "Maintenance",
+    "maintenanceToggleHint": "The day before, on the day, and when it is late",
+    "nightToggle": "Night safety check",
+    "nightToggleHint": "Every evening at the time you choose",
+    "nightTime": "Night check time",
+    "nightItems": "What to check every night",
+    "thisDevice": "Alerts on this device",
+    "webHint": "On the website, notifications show in the 🔔 bell. Install the HomeFix app on your phone to get alerts even when it is closed.",
+    "deviceOn": "Alerts are on for this phone.",
+    "deviceDenied": "Alerts are blocked. Turn them on for HomeFix in the phone settings.",
+    "deviceAsk": "Get alerts on this phone, even when the app is closed.",
+    "allow": "Allow alerts",
+    "settingsShort": "Settings"
+  },
+  "nightCheck": {
+    "title": "Night Check",
+    "progress": "{{checked}} of {{total}} checked",
+    "intro": "A quick walk around the house before bed.",
+    "allDone": "All checked. Good night!",
+    "allDoneText": "Your home is safe for the night.",
+    "streak": "🔥 Nights in a row: {{count}}",
+    "noStreak": "Start your streak tonight 🌱",
+    "lastTwoWeeks": "Last 2 weeks",
+    "items": {
+      "FRIDGE_DOOR": {
+        "name": "Fridge & freezer doors",
+        "tip": "Closed all the way, seal not stuck on anything"
+      },
+      "STOVE_GAS": {
+        "name": "Stove & gas",
+        "tip": "All burners off, gas tap closed"
+      },
+      "WATER_HEATER": {
+        "name": "Water heater (boiler)",
+        "tip": "Off, unless it is on a timer"
+      },
+      "IRON_HEATER": {
+        "name": "Iron & heaters",
+        "tip": "Unplugged and away from curtains"
+      },
+      "WASHING_MACHINE": {
+        "name": "Washing machine & dryer",
+        "tip": "Not running while everyone sleeps"
+      },
+      "FRONT_DOOR": {
+        "name": "Front door",
+        "tip": "Locked, keys in their place"
+      },
+      "WINDOWS": {
+        "name": "Windows",
+        "tip": "Closed, especially on rainy or windy nights"
+      }
+    }
+  },
+  "warrantyCheck": {
+    "title": "Warranty ends in {{days}} days: check it now",
+    "titleToday": "Warranty ends today: check it now",
+    "intro": "A problem found before the warranty ends is usually fixed for free.",
+    "items": {
+      "FULL_RUN": "Run it fully and listen for strange noises",
+      "LEAKS": "Look for leaks, rust or burn marks",
+      "CONTROLS": "Try every button, light and display",
+      "PHOTOS": "Take photos of its condition and the serial number",
+      "PAPERS": "Keep the receipt and warranty certificate in Documents",
+      "AC_COOLING": "Cooling and heating both work, no water dripping inside",
+      "FRIDGE_COLD": "Fridge and freezer are cold enough, door seal closes tight",
+      "WASHER_SPIN": "Fills, drains and spins without shaking too much",
+      "DRYER_HEAT": "Heats up and dries a full load",
+      "DISHWASHER_CLEAN": "Dishes come out clean, no water left at the bottom",
+      "OVEN_HEAT": "Reaches the set temperature, door seal is fine",
+      "HEATER_HOT": "Water gets hot in the usual time"
+    },
+    "count": "{{done}} of {{total}} done",
+    "report": "Found a problem? Report it now"
   }
 }

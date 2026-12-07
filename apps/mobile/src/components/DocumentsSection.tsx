@@ -91,7 +91,7 @@ export default function DocumentsSection({ target, types = ['WARRANTY', 'RECEIPT
       {loading ? (
         <ActivityIndicator color="#1E40AF" />
       ) : docs.length === 0 ? (
-        <Text style={styles.muted}>{t('documents.empty')}</Text>
+        <Text style={styles.muted}>{t(target.kind === 'repairs' ? 'documents.emptyRepair' : 'documents.empty')}</Text>
       ) : (
         docs.map((doc) => (
           <View key={doc.id} style={styles.docRow}>

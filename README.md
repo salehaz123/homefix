@@ -5,7 +5,7 @@ One codebase for a mobile app (Android / iOS) and a website, plus a backend serv
 ## Features (planned)
 - **Appliances:** a card per appliance (AC, water heater, oven, fridge…) with purchase date and warranty.
 - **Preventive maintenance calendar:** recurring tasks (AC filters, kettle descaling, smoke detector test).
-- **Smart reminders:** time-based or usage-based.
+- **Smart reminders:** warranty ending (30 days, 7 days, last day) with a before-it-ends checklist, maintenance due or late, and a nightly safety check (fridge door, gas, water heater, front door…). In-app 🔔 on web and phone, plus phone alerts that arrive even when the app is closed.
 - **Repair log:** past faults, repair costs, technician details.
 - **Troubleshooting & manuals:** common fixes and PDF manuals by appliance model.
 - **Extras:** data backup, maintenance history report (PDF), sharing a home with other residents.

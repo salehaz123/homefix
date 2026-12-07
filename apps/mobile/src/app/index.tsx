@@ -8,6 +8,7 @@ import Screen from '../components/Screen';
 import { listAppliances, type Appliance } from '../lib/appliances';
 import { dueStatus } from '../lib/schedule';
 import { listRepairs, type Repair } from '../lib/repairs';
+import { syncDeviceAlerts } from '../lib/syncDeviceAlerts';
 import { listTasks, taskTitle, type Task } from '../lib/tasks';
 import { warrantyStatus } from '../lib/warranty';
 
@@ -15,7 +16,8 @@ import { warrantyStatus } from '../lib/warranty';
 const SECTIONS: { key: string; icon: string; href?: Href }[] = [
   { key: 'appliances', icon: '🔌', href: '/appliances' },
   { key: 'maintenance', icon: '🗓️', href: '/maintenance' },
-  { key: 'reminders', icon: '🔔' },
+  { key: 'reminders', icon: '🔔', href: '/notifications' },
+  { key: 'nightCheck', icon: '🌙', href: '/night-check' },
   { key: 'repairs', icon: '🛠️', href: '/repairs' },
   { key: 'knowledge', icon: '📘' },
 ];
@@ -40,7 +42,8 @@ export default function HomePage() {
       listRepairs(token!)
         .then(setRepairs)
         .catch(() => setRepairs(null));
-    }, [token]),
+      syncDeviceAlerts(token!, t); // keep phone alerts in step with any changes
+    }, [token, t]),
   );
 
   const expiring = (appliances ?? []).filter((a) => warrantyStatus(a.warrantyUntil).status === 'expiring');
