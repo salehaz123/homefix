@@ -10,6 +10,7 @@ import RepairsSection from '../../../components/RepairsSection';
 import Screen from '../../../components/Screen';
 import ScreenHeader from '../../../components/ScreenHeader';
 import WarrantyBadge from '../../../components/WarrantyBadge';
+import WarrantyCheckCard from '../../../components/WarrantyCheckCard';
 import { CATEGORY_ICONS, deleteAppliance, getAppliance, type Appliance } from '../../../lib/appliances';
 import { toDateInput } from '../../../lib/warranty';
 
@@ -106,6 +107,8 @@ export default function AppliancePage() {
             ))}
           {appliance.notes ? <Text style={styles.notes}>{appliance.notes}</Text> : null}
         </View>
+
+        <WarrantyCheckCard appliance={appliance} />
 
         <MaintenanceSection appliance={appliance} />
 

@@ -9,7 +9,10 @@ import { useTranslation } from 'react-i18next';
 
 import { AuthProvider, useAuth } from '../auth/AuthContext';
 import LanguageSwitcher from '../components/LanguageSwitcher';
+import NotificationBell from '../components/NotificationBell';
 import { isRTL } from '../i18n';
+import { useAlertTaps } from '../lib/deviceAlerts';
+import { syncDeviceAlerts } from '../lib/syncDeviceAlerts';
 
 /** The frame around every page: login state, top bar, language direction. */
 export default function RootLayout() {
@@ -24,8 +27,14 @@ export default function RootLayout() {
 
 function Shell() {
   const { t, i18n } = useTranslation();
-  const { user, loading } = useAuth();
+  const { user, token, loading } = useAuth();
   const rtl = isRTL(i18n.language);
+
+  // Phone alerts: tapping one opens its page; the planned alerts follow the data and the language.
+  useAlertTaps();
+  useEffect(() => {
+    if (token) syncDeviceAlerts(token, t);
+  }, [token, t]);
 
   // On the web, also set the page direction and language for the browser.
   useEffect(() => {
@@ -40,7 +49,10 @@ function Shell() {
     <SafeAreaView style={[styles.root, { direction: rtl ? 'rtl' : 'ltr' }]} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
         <Text style={styles.logo}>{t('app.name')}</Text>
-        <LanguageSwitcher />
+        <View style={styles.headerEnd}>
+          {user && <NotificationBell />}
+          <LanguageSwitcher />
+        </View>
       </View>
 
       {loading ? (
@@ -62,6 +74,9 @@ function Shell() {
             <Stack.Screen name="repairs/new" />
             <Stack.Screen name="repairs/[id]/index" />
             <Stack.Screen name="repairs/[id]/edit" />
+            <Stack.Screen name="notifications/index" />
+            <Stack.Screen name="notifications/settings" />
+            <Stack.Screen name="night-check" />
           </Stack.Protected>
           <Stack.Protected guard={!user}>
             <Stack.Screen name="login" />
@@ -87,6 +102,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E2E8F0',
   },
   logo: { fontSize: 20, fontWeight: '700', color: '#1E40AF' },
+  headerEnd: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   loader: { marginTop: 48 },
   page: { backgroundColor: '#F8FAFC' },
 });

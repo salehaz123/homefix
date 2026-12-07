@@ -23,9 +23,12 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  memberships    HomeMember[]
-  reminders      Reminder[]
-  completedTasks MaintenanceLog[]
+  memberships          HomeMember[]
+  reminders            Reminder[]
+  completedTasks       MaintenanceLog[]
+  notifications        Notification[]
+  notificationSettings NotificationSettings?
+  nightChecks          NightCheck[]
 }
 
 model Home {
@@ -90,10 +93,11 @@ model Appliance {
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
 
-  home      Home              @relation(fields: [homeId], references: [id], onDelete: Cascade)
-  tasks     MaintenanceTask[]
-  repairs   Repair[]
-  documents Document[]
+  home          Home              @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  tasks         MaintenanceTask[]
+  repairs       Repair[]
+  documents     Document[]
+  notifications Notification[]
 
   @@index([homeId])
 }
@@ -123,10 +127,11 @@ model MaintenanceTask {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
-  home      Home             @relation(fields: [homeId], references: [id], onDelete: Cascade)
-  appliance Appliance?       @relation(fields: [applianceId], references: [id], onDelete: SetNull)
-  logs      MaintenanceLog[]
-  reminders Reminder[]
+  home          Home             @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  appliance     Appliance?       @relation(fields: [applianceId], references: [id], onDelete: SetNull)
+  logs          MaintenanceLog[]
+  reminders     Reminder[]
+  notifications Notification[]
 
   @@index([homeId, nextDueAt])
 }
@@ -160,6 +165,64 @@ model Reminder {
   user User            @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([remindAt, sentAt])
+}
+
+// ---------- Notifications (in-app alerts, later also push) ----------
+
+enum NotificationKind {
+  WARRANTY_30    // warranty ends within 30 days
+  WARRANTY_7     // warranty ends within 7 days
+  WARRANTY_TODAY // warranty ends today (or ended in the last week)
+  TASK_DUE       // maintenance due today or tomorrow
+  TASK_OVERDUE   // maintenance date has passed
+  NIGHT_CHECK    // evening safety checklist not done yet
+}
+
+// One row per event. The text is not stored: the app writes it in the user's language.
+model Notification {
+  id          String           @id @default(cuid())
+  userId      String
+  kind        NotificationKind
+  key         String // what the event is about, e.g. "warranty:<applianceId>:2027-01-01:7"
+  dueDate     DateTime // the day the event happens
+  applianceId String?
+  taskId      String?
+  readAt      DateTime?
+  dismissedAt DateTime?
+  sentAt      DateTime? // when it was sent as a push message (later)
+  createdAt   DateTime         @default(now())
+
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appliance Appliance?       @relation(fields: [applianceId], references: [id], onDelete: Cascade)
+  task      MaintenanceTask? @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+  @@index([userId, dismissedAt])
+}
+
+model NotificationSettings {
+  userId         String   @id
+  warranty       Boolean  @default(true)
+  maintenance    Boolean  @default(true)
+  nightCheck     Boolean  @default(true)
+  nightCheckTime String   @default("22:00") // "HH:MM" in the user's own time
+  nightItems     String[] @default(["FRIDGE_DOOR", "STOVE_GAS", "WATER_HEATER", "IRON_HEATER", "WASHING_MACHINE", "FRONT_DOOR", "WINDOWS"])
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// The evening safety check: which items were checked on which day.
+model NightCheck {
+  id        String   @id @default(cuid())
+  userId    String
+  date      DateTime // the day (midnight UTC), in the user's own calendar
+  items     String[] // the items that were checked
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
 }
 
 // ---------- Faults & repairs ----------
