@@ -98,7 +98,8 @@
     "expiring": "Warranty ends in {{days}} days",
     "endsToday": "Warranty ends today",
     "expired": "Warranty expired",
-    "none": "No warranty info"
+    "none": "No warranty info",
+    "endsTomorrow": "Warranty ends tomorrow"
   },
   "dashboard": {
     "appliances": "Appliances",
@@ -123,7 +124,8 @@
       "RECEIPT": "Receipt",
       "PHOTO": "Photo",
       "OTHER": "Other",
-      "INVOICE": "Invoice"
+      "INVOICE": "Invoice",
+      "MANUAL": "Manual"
     },
     "errors": {
       "FILE_TOO_LARGE": "The file is too large (max 10 MB).",
@@ -143,7 +145,9 @@
       "overdue": "{{days}} days overdue",
       "today": "Due today",
       "soon": "In {{days}} days",
-      "later": "On {{date}}"
+      "later": "On {{date}}",
+      "tomorrow": "Tomorrow",
+      "overdueOne": "1 day overdue"
     },
     "every": "Every {{days}} days",
     "everyPrefix": "Every",
@@ -366,7 +370,9 @@
     "deviceDenied": "Alerts are blocked. Turn them on for HomeFix in the phone settings.",
     "deviceAsk": "Get alerts on this phone, even when the app is closed.",
     "allow": "Allow alerts",
-    "settingsShort": "Settings"
+    "settingsShort": "Settings",
+    "warrantyTomorrowBody": "{{name}}: warranty ends tomorrow ({{date}}). Check it now while repairs are still free.",
+    "taskOverdueOneBody": "{{title}} is 1 day late."
   },
   "nightCheck": {
     "title": "Night Check",
@@ -427,6 +433,194 @@
       "HEATER_HOT": "Water gets hot in the usual time"
     },
     "count": "{{done}} of {{total}} done",
-    "report": "Found a problem? Report it now"
+    "report": "Found a problem? Report it now",
+    "titleTomorrow": "Warranty ends tomorrow: check it now"
+  },
+  "guides": {
+    "AC_NOT_COOLING": {
+      "title": "AC is on but not cooling",
+      "s1": "Check the remote: Cool mode (❄️), a low temperature, and a fresh battery.",
+      "s2": "Turn the AC off, open the front cover and wash the two filters with water. Let them dry before putting them back.",
+      "s3": "Go outside and make sure nothing blocks the outdoor unit (boxes, leaves, laundry).",
+      "callIf": "it still blows warm air after 30 minutes with clean filters, or the outdoor unit makes no sound."
+    },
+    "AC_DRIPPING": {
+      "title": "Water dripping from the indoor AC",
+      "s1": "Switch it off and clean the filters: dirty filters can freeze the coil and make it drip.",
+      "s2": "Find the drain hose outside and check that water comes out and the hose is not bent or blocked.",
+      "s3": "Make sure the indoor unit hangs level (not tilted forward).",
+      "callIf": "it keeps dripping after cleaning, or water drips near electrical sockets."
+    },
+    "AC_BAD_SMELL": {
+      "title": "Bad smell when the AC runs",
+      "s1": "Wash the filters with warm water and a little dish soap.",
+      "s2": "After each use in summer, run Fan mode for 10 minutes to dry the inside.",
+      "s3": "Use an AC cleaning spray on the coil, following the can's instructions.",
+      "callIf": "there is a burning smell. Turn it off at the breaker right away."
+    },
+    "HEATER_NO_HOT_WATER": {
+      "title": "No hot water",
+      "s1": "Check that the water heater switch (and its timer) is on, and its light is lit.",
+      "s2": "Check the electrical panel: the water heater breaker may have tripped.",
+      "s3": "With a solar heater on a cloudy day, turn on the electric switch for about an hour.",
+      "callIf": "the breaker keeps tripping, or there is still no hot water after 2 hours on."
+    },
+    "HEATER_LEAK": {
+      "title": "Water heater is leaking",
+      "s1": "Turn off the water heater switch at once.",
+      "s2": "Close the cold water inlet tap to the heater, if you can reach it safely.",
+      "s3": "Put a bucket under the drip and take a photo for the technician.",
+      "callIf": "you see any leak. A leaking heater is a job for a licensed technician."
+    },
+    "OVEN_NOT_HEATING": {
+      "title": "Oven does not heat",
+      "s1": "Check that a cooking mode is selected, not only the timer or the light.",
+      "s2": "Many ovens with a clock need the clock set before they heat: set the time.",
+      "s3": "Check the breaker for the oven in the electrical panel.",
+      "callIf": "the oven light works but nothing heats. A heating element is probably burnt."
+    },
+    "OVEN_UNEVEN": {
+      "title": "Food cooks unevenly",
+      "s1": "Bake on the middle rack and don't cover the racks with foil.",
+      "s2": "Let the oven preheat fully before putting food in.",
+      "s3": "Check the door seal: if heat escapes, the seal may need replacing.",
+      "callIf": "the temperature is far from the setting (check with an oven thermometer)."
+    },
+    "FRIDGE_NOT_COLD": {
+      "title": "Fridge is not cold enough",
+      "s1": "Set the thermostat to the middle setting (about 4°C in the fridge) and wait a few hours.",
+      "s2": "Check the door seal: close the door on a sheet of paper, it should be hard to pull out.",
+      "s3": "Leave 5–10 cm of space behind the fridge and gently vacuum the coils at the back.",
+      "callIf": "it is still warm after 24 hours, or the motor runs nonstop."
+    },
+    "FRIDGE_WATER_LEAK": {
+      "title": "Water inside or under the fridge",
+      "s1": "Clear the small drain hole at the back of the fridge with a cotton bud and warm water.",
+      "s2": "Check that the fridge is level and tilted slightly back.",
+      "s3": "Empty and clean the drip tray under the fridge (behind the bottom grille).",
+      "callIf": "water keeps coming after cleaning the drain."
+    },
+    "FRIDGE_NOISY": {
+      "title": "Fridge is noisy",
+      "s1": "Check that it stands level and doesn't touch the wall or cabinets.",
+      "s2": "Remove things on top of the fridge that may rattle.",
+      "s3": "Clean dust from the coils and the fan at the back.",
+      "callIf": "you hear loud clicking, grinding, or it stops cooling."
+    },
+    "WASHER_NOT_DRAINING": {
+      "title": "Washing machine does not drain",
+      "s1": "Turn it off and unplug it. Put a tray and towels under the small filter door at the front bottom.",
+      "s2": "Slowly open the drain filter, let the water out, and remove coins, hair or socks.",
+      "s3": "Check that the drain hose is not bent or blocked.",
+      "callIf": "the filter is clean and the pump only hums."
+    },
+    "WASHER_SHAKING": {
+      "title": "Washer shakes or jumps when spinning",
+      "s1": "Make sure it stands level: adjust the feet and check with a level or a phone app.",
+      "s2": "Don't wash just one heavy item: add a few towels to balance the drum.",
+      "s3": "On a new machine, make sure the transport bolts at the back were removed.",
+      "callIf": "it bangs loudly even when level and balanced."
+    },
+    "WASHER_NOT_STARTING": {
+      "title": "Washing machine won't start",
+      "s1": "Make sure the door is fully closed (you should hear a click).",
+      "s2": "Check that the water tap is open and the child lock is off.",
+      "s3": "Unplug it for 5 minutes, then try again.",
+      "callIf": "the screen shows an error code. Write it down and look it up in the manual."
+    },
+    "DRYER_NOT_DRYING": {
+      "title": "Dryer does not dry well",
+      "s1": "Clean the lint filter before every load.",
+      "s2": "In a condenser dryer, empty the water tank and clean the condenser.",
+      "s3": "Don't overload: the drum should be no more than about two-thirds full.",
+      "callIf": "it does not get hot at all."
+    },
+    "DISHWASHER_NOT_CLEAN": {
+      "title": "Dishes come out dirty",
+      "s1": "Take out the filter at the bottom and wash it under the tap.",
+      "s2": "Check the spray arms turn freely and their small holes are not blocked.",
+      "s3": "Use dishwasher salt and rinse aid, and don't overload.",
+      "callIf": "there is still no improvement after cleaning."
+    },
+    "DISHWASHER_NOT_DRAINING": {
+      "title": "Water stays at the bottom of the dishwasher",
+      "s1": "Clean the filter at the bottom.",
+      "s2": "Check the drain hose under the sink is not bent.",
+      "s3": "If it shares a drain with the sink, make sure the sink drains well.",
+      "callIf": "the filter is clean and the water still stays."
+    },
+    "SMOKE_BEEPING": {
+      "title": "Smoke detector beeps every minute",
+      "s1": "A short beep every minute usually means a weak battery: replace it.",
+      "s2": "Gently vacuum dust from the openings.",
+      "s3": "Press the test button: you should hear a loud alarm.",
+      "callIf": "it still beeps with a new battery, or it is more than 10 years old (replace it)."
+    },
+    "KETTLE_SWITCHES_OFF": {
+      "title": "Kettle switches off before boiling",
+      "s1": "Descale it: boil water with a spoon of citric acid or vinegar, then rinse well.",
+      "s2": "Make sure the base is dry and clean.",
+      "s3": "Don't fill above the MAX mark.",
+      "callIf": "it trips the electricity or smells of burning. Stop using it."
+    },
+    "DRAIN_CLOGGED": {
+      "title": "Sink or shower drain is clogged",
+      "s1": "Remove hair and dirt from the drain cover.",
+      "s2": "Use a plunger: cover the overflow hole with a wet cloth and push firmly 10–15 times.",
+      "s3": "Pour half a cup of baking soda, then a cup of vinegar. After 15 minutes, pour hot water.",
+      "callIf": "several drains are blocked at once or there is a bad smell from the drain line."
+    },
+    "TAP_DRIPPING": {
+      "title": "Tap keeps dripping",
+      "s1": "Close the tap fully without forcing it.",
+      "s2": "Close the small valve under the sink and clean the aerator at the end of the tap.",
+      "s3": "A drip usually means a worn washer or cartridge: note the tap brand for the replacement part.",
+      "callIf": "water leaks from the base of the tap or under the sink."
+    },
+    "BREAKER_TRIPS": {
+      "title": "The electricity keeps tripping",
+      "s1": "Unplug the appliances on that circuit, turn the breaker back on, then plug them in one by one to find which one trips it.",
+      "s2": "If the main safety switch trips after rain, a wet outdoor outlet or light may be the cause: don't touch it.",
+      "s3": "Don't run many strong appliances (heater, oven, kettle) on the same circuit at once.",
+      "callIf": "it trips with everything unplugged, or you smell burning or see sparks. Use only a licensed electrician."
+    },
+    "OUTLET_DEAD": {
+      "title": "An outlet is not working",
+      "s1": "Try another appliance in the outlet to make sure the outlet is the problem.",
+      "s2": "Check the electrical panel for a tripped breaker.",
+      "s3": "Check if the outlet is controlled by a wall switch.",
+      "callIf": "the outlet is warm, scorched or loose. Don't use it and call an electrician."
+    },
+    "GENERIC_NOT_WORKING": {
+      "title": "Appliance won't turn on",
+      "s1": "Check the plug, try another outlet, and check the breaker.",
+      "s2": "Unplug it for 5 minutes to reset it, then try again.",
+      "s3": "Look for an error code on the screen and search for it in the manual.",
+      "callIf": "there is a burning smell, sparks, or the cable is damaged. Don't use it."
+    }
+  },
+  "knowledge": {
+    "short": "Troubleshooting",
+    "tabProblems": "Common problems",
+    "tabManuals": "My manuals",
+    "searchPlaceholder": "Search a problem (e.g. dripping, noise)",
+    "all": "All",
+    "noResults": "No guide matches. Try other words, or report the fault.",
+    "callIfLabel": "Call a technician if",
+    "safety": "Safety first: unplug it or turn off the power before you check anything.",
+    "proBadge": "Needs a technician",
+    "notHelped": "Didn't help? Report a fault",
+    "manualsSearch": "Search by brand, model or name",
+    "noManuals": "No manuals yet. Open an appliance and upload its PDF manual under Documents (type: Manual).",
+    "findOnline": "Find the manual online",
+    "missingManuals": "Appliances without a manual",
+    "sectionTitle": "Troubleshooting",
+    "manual": "Manual",
+    "noManualForAppliance": "No manual yet. Find the PDF online, download it, then add it below under Documents as \"Manual\".",
+    "needBrandModel": "Add the brand and model to find its manual online.",
+    "pastFixes": "What fixed it before",
+    "commonProblems": "Common problems",
+    "seeAll": "All guides",
+    "loadError": "Could not load. Check your connection and try again."
   }
 }

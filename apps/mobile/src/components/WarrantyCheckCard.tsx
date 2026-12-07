@@ -37,7 +37,12 @@ export default function WarrantyCheckCard({ appliance }: { appliance: Appliance 
   return (
     <View style={styles.card}>
       <Text style={styles.title}>
-        🛡️ {daysLeft === 0 ? t('warrantyCheck.titleToday') : t('warrantyCheck.title', { days: daysLeft })}
+        🛡️{' '}
+        {daysLeft === 0
+          ? t('warrantyCheck.titleToday')
+          : daysLeft === 1
+            ? t('warrantyCheck.titleTomorrow')
+            : t('warrantyCheck.title', { days: daysLeft })}
       </Text>
       <Text style={styles.intro}>{t('warrantyCheck.intro')}</Text>
 

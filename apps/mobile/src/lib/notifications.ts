@@ -128,7 +128,11 @@ export function describeNotification(
         return {
           icon: '🛡️',
           title: t('notifications.warrantySoonTitle'),
-          body: t('notifications.warrantySoonBody', { name, days, date: end }),
+          body: t(days === 1 ? 'notifications.warrantyTomorrowBody' : 'notifications.warrantySoonBody', {
+            name,
+            days,
+            date: end,
+          }),
           href,
         };
       }
@@ -150,7 +154,9 @@ export function describeNotification(
         return {
           icon: '🔧',
           title: t('notifications.taskOverdueTitle'),
-          body: t('notifications.taskOverdueBody', { title, days: -days }) + where,
+          body:
+            t(days === -1 ? 'notifications.taskOverdueOneBody' : 'notifications.taskOverdueBody', { title, days: -days }) +
+            where,
           href,
         };
       }

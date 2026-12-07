@@ -77,6 +77,7 @@ function Shell() {
             <Stack.Screen name="notifications/index" />
             <Stack.Screen name="notifications/settings" />
             <Stack.Screen name="night-check" />
+            <Stack.Screen name="knowledge/index" />
           </Stack.Protected>
           <Stack.Protected guard={!user}>
             <Stack.Screen name="login" />

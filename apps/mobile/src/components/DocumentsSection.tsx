@@ -24,7 +24,7 @@ type Props = {
 };
 
 /** Files of an appliance (warranty, receipt) or a repair (invoice, photos): list, open, upload, delete. */
-export default function DocumentsSection({ target, types = ['WARRANTY', 'RECEIPT', 'PHOTO', 'OTHER'] }: Props) {
+export default function DocumentsSection({ target, types = ['WARRANTY', 'RECEIPT', 'MANUAL', 'PHOTO', 'OTHER'] }: Props) {
   const { t } = useTranslation();
   const { token } = useAuth();
 

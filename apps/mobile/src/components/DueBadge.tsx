@@ -20,11 +20,15 @@ export default function DueBadge({ nextDueAt }: { nextDueAt: string }) {
 
   const label =
     status === 'overdue'
-      ? t('maintenance.due.overdue', { days })
+      ? days === 1
+        ? t('maintenance.due.overdueOne')
+        : t('maintenance.due.overdue', { days })
       : status === 'today'
         ? t('maintenance.due.today')
         : status === 'soon'
-          ? t('maintenance.due.soon', { days })
+          ? days === 1
+            ? t('maintenance.due.tomorrow')
+            : t('maintenance.due.soon', { days })
           : t('maintenance.due.later', { date: ltr(nextDueAt.slice(0, 10)) });
 
   return (
