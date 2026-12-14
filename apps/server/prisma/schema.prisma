@@ -29,6 +29,7 @@ model User {
   notifications        Notification[]
   notificationSettings NotificationSettings?
   nightChecks          NightCheck[]
+  chatMessages         ChatMessage[]
 }
 
 model Home {
@@ -223,6 +224,28 @@ model NightCheck {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, date])
+}
+
+// ---------- AI home assistant (chat) ----------
+
+enum ChatRole {
+  USER
+  ASSISTANT
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  role      ChatRole
+  text      String
+  imageKey  String? // photo the user sent (stored file)
+  level     String? // assistant's verdict: DIY, CAREFUL, PRO or EMERGENCY
+  actions   Json? // buttons the assistant suggested (report a fault, add a reminder, open a page)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 // ---------- Faults & repairs ----------

@@ -58,6 +58,14 @@ export default function HomePage() {
         <Text style={styles.title}>{t('home.hello', { name: user?.name ?? '' })}</Text>
         <Text style={styles.subtitle}>{t('home.subtitle')}</Text>
 
+        <Pressable style={styles.assistant} onPress={() => router.push('/assistant')} accessibilityRole="button">
+          <Text style={styles.assistantIcon}>🤖</Text>
+          <View style={styles.assistantTexts}>
+            <Text style={styles.assistantTitle}>{t('assistant.banner.title')}</Text>
+            <Text style={styles.assistantText}>{t('assistant.banner.text')}</Text>
+          </View>
+        </Pressable>
+
         {appliances && (
           <View style={styles.stats}>
             <Stat value={appliances.length} label={t('dashboard.appliances')} color="#1E40AF" />
@@ -132,6 +140,18 @@ function Stat({ value, label, color }: { value: number; label: string; color: st
 
 const styles = StyleSheet.create({
   container: { gap: 12 },
+  assistant: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: '#1E40AF',
+    borderRadius: 16,
+    padding: 16,
+  },
+  assistantIcon: { fontSize: 34 },
+  assistantTexts: { flex: 1, gap: 2 },
+  assistantTitle: { fontSize: 17, fontWeight: '700', color: '#FFFFFF', textAlign: 'auto' },
+  assistantText: { fontSize: 13, color: '#DBEAFE', textAlign: 'auto' },
   title: { fontSize: 24, fontWeight: '700', color: '#0F172A', textAlign: 'auto' },
   subtitle: { fontSize: 15, color: '#475569', marginBottom: 4, textAlign: 'auto' },
   stats: { flexDirection: 'row', gap: 10 },

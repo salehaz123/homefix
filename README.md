@@ -7,6 +7,7 @@ One codebase for a mobile app (Android / iOS) and a website, plus a backend serv
 - **Preventive maintenance calendar:** recurring tasks (AC filters, kettle descaling, smoke detector test).
 - **Smart reminders:** warranty ending (30 days, 7 days, last day) with a before-it-ends checklist, maintenance due or late, and a nightly safety check (fridge door, gas, water heater, front door…). In-app 🔔 on web and phone, plus phone alerts that arrive even when the app is closed.
 - **Repair log:** past faults, repair costs, technician details.
+- **AI home assistant:** describe a problem or send a photo; it says if you can fix it yourself (step by step) or need a technician, knows your appliances and warranties, follows strict safety rules (gas, electricity, water), and suggests buttons to report the fault, add a reminder, or open a page. Needs `ANTHROPIC_API_KEY` in `apps/server/.env`; without it the chat shows "not set up yet".
 - **Troubleshooting & manuals:** 23 step-by-step guides for common faults (with when to call a technician), PDF manuals for every appliance with search by brand/model and a "find it online" button, and what fixed the same model before.
 - **Extras:** data backup, maintenance history report (PDF), sharing a home with other residents.
 - **Languages:** English (default), Arabic, Hebrew — with right-to-left support.

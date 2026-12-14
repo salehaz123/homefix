@@ -13,11 +13,12 @@ type Props = {
   initial?: Repair; // given when editing
   applianceId?: string; // pre-selected appliance
   title?: string; // pre-filled "what happened" (e.g. from a troubleshooting guide)
+  details?: string; // pre-filled details (e.g. from the assistant)
   onSubmit: (data: RepairInput) => Promise<void>;
 };
 
 /** Report a fault or log a repair: what happened, status, dates, cost and the technician. */
-export default function RepairForm({ initial, applianceId: preset, title: presetTitle, onSubmit }: Props) {
+export default function RepairForm({ initial, applianceId: preset, title: presetTitle, details: presetDetails, onSubmit }: Props) {
   const { t } = useTranslation();
   const { token } = useAuth();
   const start = initial ? toInput(initial) : null;
@@ -25,7 +26,7 @@ export default function RepairForm({ initial, applianceId: preset, title: preset
   const [appliances, setAppliances] = useState<Appliance[] | null>(null);
   const [applianceId, setApplianceId] = useState(start?.applianceId ?? preset ?? '');
   const [title, setTitle] = useState(start?.title ?? presetTitle ?? '');
-  const [description, setDescription] = useState(start?.description ?? '');
+  const [description, setDescription] = useState(start?.description ?? presetDetails ?? '');
   const [status, setStatus] = useState<RepairStatus>(start?.status ?? 'OPEN');
   const [reportedAt, setReportedAt] = useState(start?.reportedAt ?? todayYmd());
   const [fixedAt, setFixedAt] = useState(start?.fixedAt ?? '');

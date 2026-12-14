@@ -24,7 +24,14 @@
     },
     "scheme": "homefix",
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "HomeFix uses your photos so you can show the assistant a problem.",
+          "cameraPermission": "HomeFix uses the camera so you can show the assistant a problem."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

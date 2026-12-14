@@ -45,6 +45,14 @@ export default function TroubleshootSection({ appliance }: { appliance: Applianc
         </Pressable>
       </View>
 
+      <Pressable
+        style={styles.ask}
+        onPress={() => router.push({ pathname: '/assistant', params: { about: appliance.name } })}
+        accessibilityRole="button"
+      >
+        <Text style={styles.askText}>🤖 {t('assistant.askAbout', { name: appliance.name })}</Text>
+      </Pressable>
+
       {/* Manual */}
       <Text style={styles.subtitle}>📘 {t('knowledge.manual')}</Text>
       {manuals.length > 0 ? (
@@ -116,6 +124,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 17, fontWeight: '700', color: '#0F172A', textAlign: 'auto' },
   link: { color: '#1E40AF', fontWeight: '600', fontSize: 14 },
   subtitle: { fontSize: 15, fontWeight: '700', color: '#334155', textAlign: 'auto' },
+  ask: { backgroundColor: '#1E40AF', borderRadius: 10, paddingVertical: 12, paddingHorizontal: 12, alignItems: 'center' },
+  askText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15, textAlign: 'center' },
   spaced: { marginTop: 6 },
   muted: { fontSize: 13, color: '#64748B', textAlign: 'auto' },
   manual: {
