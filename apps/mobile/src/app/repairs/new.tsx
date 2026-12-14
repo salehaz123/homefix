@@ -9,7 +9,7 @@ import { createRepair } from '../../lib/repairs';
 
 /** Report a fault (optionally for an appliance and with a title: /repairs/new?applianceId=...&title=...). */
 export default function NewRepairPage() {
-  const { applianceId, title } = useLocalSearchParams<{ applianceId?: string; title?: string }>();
+  const { applianceId, title, details } = useLocalSearchParams<{ applianceId?: string; title?: string; details?: string }>();
   const { t } = useTranslation();
   const { token } = useAuth();
 
@@ -19,6 +19,7 @@ export default function NewRepairPage() {
       <RepairForm
         applianceId={applianceId}
         title={title}
+        details={details}
         onSubmit={async (data) => {
           const created = await createRepair(token!, data);
           // Open the new repair, so invoices and photos can be added right away.

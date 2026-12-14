@@ -15,7 +15,8 @@
     "reminders": "Reminders",
     "repairs": "Repair Log",
     "knowledge": "Troubleshooting & Manuals",
-    "nightCheck": "Night Safety Check"
+    "nightCheck": "Night Safety Check",
+    "assistant": "AI Home Assistant"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -622,5 +623,77 @@
     "commonProblems": "Common problems",
     "seeAll": "All guides",
     "loadError": "Could not load. Check your connection and try again."
+  },
+  "assistant": {
+    "title": "Home Assistant",
+    "newChat": "New chat",
+    "thinking": "Thinking…",
+    "placeholder": "Describe the problem…",
+    "send": "Send",
+    "takePhoto": "Take a photo",
+    "choosePhoto": "Add a photo",
+    "photoReady": "Photo added. Write a question or just send it.",
+    "removePhoto": "Remove photo",
+    "photo": "Photo you sent",
+    "askAbout": "Ask the assistant about {{name}}",
+    "banner": {
+      "title": "Something not working?",
+      "text": "Ask the assistant: fix it yourself, or call a technician?"
+    },
+    "welcome": {
+      "title": "Hi! What happened at home?",
+      "text": "Tell me what's wrong, or send a photo. I'll tell you if you can fix it yourself, step by step, or if you need a technician. I know your appliances and warranties.",
+      "privacy": "To answer you, your question and your home details (appliances, warranties, repairs) are sent to the AI service."
+    },
+    "starters": {
+      "acDripping": "My AC is dripping water",
+      "washerDrain": "The washing machine won't drain",
+      "breaker": "The electricity keeps tripping",
+      "spent": "How much did I spend on repairs this year?",
+      "warranty": "Which warranties end soon?"
+    },
+    "levels": {
+      "DIY": "You can fix this yourself",
+      "CAREFUL": "You can do it, carefully",
+      "PRO": "Call a technician",
+      "EMERGENCY": "Emergency: act now"
+    },
+    "emergency": {
+      "fire": "Fire & gas",
+      "ambulance": "Ambulance",
+      "electric": "Electric company"
+    },
+    "actions": {
+      "report": "Report the fault: {{title}}",
+      "reminder": "Add reminder: {{title}} (every {{days}} days)",
+      "reminderAdded": "Reminder added",
+      "open": {
+        "APPLIANCE": "Open the appliance",
+        "REPAIR": "Open the repair",
+        "TASK": "Open the maintenance task",
+        "NIGHT_CHECK": "Open the night check",
+        "TROUBLESHOOTING": "Open troubleshooting guides",
+        "NOTIFICATIONS": "Open notifications"
+      }
+    },
+    "off": {
+      "title": "The AI assistant isn't set up yet",
+      "text": "The server needs an AI key (ANTHROPIC_API_KEY in the server .env file). Until then, the troubleshooting guides can help."
+    },
+    "errors": {
+      "load": "Could not load the chat. Check your connection.",
+      "send": "The message wasn't sent. Try again.",
+      "limit": "You've sent a lot of messages. Please wait a while and try again.",
+      "photo": "This photo can’t be sent. Use a JPG or PNG up to 10 MB.",
+      "camera": "Camera permission is needed to take a photo.",
+      "action": "That didn't work. Try again.",
+      "mic": "Allow the microphone in the browser to speak.",
+      "noSpeech": "I didn't hear anything. Try again.",
+      "speech": "Speaking didn't work here. Try Chrome or Edge, or type."
+    },
+    "newChatShort": "New",
+    "speak": "Speak instead of typing",
+    "stopListening": "Stop listening",
+    "listening": "Listening… speak now"
   }
 }
