@@ -51,7 +51,7 @@ export default function AppliancesPage() {
 
   return (
     <Screen>
-      <ScreenHeader title={t('nav.appliances')} right={addButton} />
+      <ScreenHeader title={t('tabs.appliances')} right={addButton} root />
 
       {loading ? (
         <ActivityIndicator size="large" color="#1E40AF" style={styles.loader} />

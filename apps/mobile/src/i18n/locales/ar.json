@@ -325,7 +325,8 @@
     "reportShort": "بلّغ"
   },
   "language": {
-    "label": "اللغة"
+    "label": "اللغة",
+    "choose": "اختار اللغة"
   },
   "notifications": {
     "title": "الإشعارات",
@@ -695,5 +696,69 @@
     "speak": "احكي بدل ما تكتب",
     "stopListening": "وقّف التسجيل",
     "listening": "عم بسمعك… احكي هلأ"
+  },
+  "tabs": {
+    "home": "الرئيسية",
+    "appliances": "الأجهزة",
+    "maintenance": "الصيانة",
+    "repairs": "التصليحات",
+    "nightCheck": "الفحص الليلي",
+    "knowledge": "حلول الأعطال",
+    "assistant": "المساعد الذكي",
+    "notifications": "الإشعارات"
+  },
+  "quick": {
+    "open": "إجراءات سريعة",
+    "close": "سكّر",
+    "title": "شو بدك تعمل؟",
+    "new": "جديد",
+    "ask": "اسأل المساعد",
+    "addAppliance": "ضيف جهاز",
+    "reportFault": "بلّغ عن عطل",
+    "addReminder": "ضيف تذكير",
+    "nightCheck": "الفحص الليلي",
+    "guides": "حلول الأعطال"
+  },
+  "dash": {
+    "greeting": {
+      "morning": "صباح الخير، {{name}} 👋",
+      "afternoon": "نهارك سعيد، {{name}} 👋",
+      "evening": "مسا الخير، {{name}} 👋"
+    },
+    "askPlaceholder": "شو صار بالبيت؟ احكيلي…",
+    "askTitle": "في إشي خربان؟",
+    "health": {
+      "title": "صحة البيت",
+      "excellent": "صحة بيتك ممتازة",
+      "good": "صحة بيتك منيحة",
+      "attention": "بيتك بحاجة لشوية اهتمام",
+      "poor": "بيتك بحاجة لاهتمام هلأ",
+      "allGood": "ما في إشي مستني. كمّل هيك!",
+      "overdue": "{{count}} متأخرة",
+      "openRepairs": "{{count}} أعطال مفتوحة",
+      "expiring": "{{count}} كفالات بتخلص"
+    },
+    "today": "اليوم",
+    "seeAll": "عرض الكل",
+    "allDone": "كله تمام. ما في إشي مستني اليوم.",
+    "openFault": "عطل لسا ما تصلّح",
+    "rooms": "غرف البيت",
+    "addAppliance": "جهاز",
+    "noRoom": "بدون غرفة",
+    "roomCount": "أجهزة: {{count}}",
+    "roomStatus": {
+      "alert": "بحاجة لاهتمام",
+      "warn": "انتبه عليه",
+      "ok": "كله تمام"
+    },
+    "underWarranty": "بالكفالة",
+    "comingUp": "جاي قريب",
+    "happenedHere": "شو صار هون",
+    "spentThisYear": "صرفت هالسنة",
+    "firstTitle": "يلّا نجهّز بيتك",
+    "firstText": "ضيف أول جهاز، زي المكيّف أو الثلاجة. HomeFix بيذكّرك بالصيانة والكفالات.",
+    "addFirst": "ضيف أول جهاز",
+    "loadError": "ما قدرنا نحمّل بيتك. تأكد من الاتصال.",
+    "retry": "جرّب كمان مرة"
   }
 }

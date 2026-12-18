@@ -1,188 +1,242 @@
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { router, useFocusEffect, type Href } from 'expo-router';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../auth/AuthContext';
-import Screen from '../components/Screen';
+import { AskBox, HealthCard, RoomTile, SectionTitle, TodayRow } from '../components/HomeWidgets';
+import { Icon } from '../components/Icon';
 import { listAppliances, type Appliance } from '../lib/appliances';
-import { dueStatus } from '../lib/schedule';
-import { listRepairs, type Repair } from '../lib/repairs';
+import { homeHealth, todayItems } from '../lib/health';
+import { costInYear, formatShekel, listRepairs, type Repair } from '../lib/repairs';
+import { groupRooms } from '../lib/rooms';
 import { syncDeviceAlerts } from '../lib/syncDeviceAlerts';
-import { listTasks, taskTitle, type Task } from '../lib/tasks';
-import { warrantyStatus } from '../lib/warranty';
+import { completeTask, listTasks, type Task } from '../lib/tasks';
+import { colors, WIDE_SCREEN } from '../theme';
 
-// Each section opens a page. Sections without a page yet show "Coming soon".
-const SECTIONS: { key: string; icon: string; href?: Href }[] = [
-  { key: 'appliances', icon: '🔌', href: '/appliances' },
-  { key: 'maintenance', icon: '🗓️', href: '/maintenance' },
-  { key: 'reminders', icon: '🔔', href: '/notifications' },
-  { key: 'nightCheck', icon: '🌙', href: '/night-check' },
-  { key: 'repairs', icon: '🛠️', href: '/repairs' },
-  { key: 'knowledge', icon: '📘', href: '/knowledge' },
-];
+type HomeData = { appliances: Appliance[]; tasks: Task[]; repairs: Repair[] };
 
-/** Home page: a short summary of the home, then the sections. */
+/** Good morning / afternoon / evening, by the user's clock. */
+function greetingKey(hour = new Date().getHours()) {
+  return hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
+}
+
+/**
+ * Home: ask the assistant, the home's health, what to do today, and the rooms.
+ * On wide screens the same pieces sit in two columns with a row of numbers on top.
+ */
 export default function HomePage() {
   const { t } = useTranslation();
   const { user, token, logout } = useAuth();
-  const [appliances, setAppliances] = useState<Appliance[] | null>(null);
-  const [tasks, setTasks] = useState<Task[] | null>(null);
-  const [repairs, setRepairs] = useState<Repair[] | null>(null);
+  const { width } = useWindowDimensions();
+  const wide = width >= WIDE_SCREEN;
+  const [data, setData] = useState<HomeData | null>(null);
+  const [error, setError] = useState(false);
 
-  // Reload the summary every time the page is shown (e.g. after adding an appliance).
+  const load = useCallback(() => {
+    Promise.all([listAppliances(token!), listTasks(token!), listRepairs(token!)])
+      .then(([appliances, tasks, repairs]) => {
+        setData({ appliances, tasks, repairs });
+        setError(false);
+      })
+      .catch(() => setError(true));
+  }, [token]);
+
+  // Reload every time the page is shown (e.g. after adding an appliance).
   useFocusEffect(
     useCallback(() => {
-      listAppliances(token!)
-        .then(setAppliances)
-        .catch(() => setAppliances(null));
-      listTasks(token!)
-        .then(setTasks)
-        .catch(() => setTasks(null));
-      listRepairs(token!)
-        .then(setRepairs)
-        .catch(() => setRepairs(null));
+      load();
       syncDeviceAlerts(token!, t); // keep phone alerts in step with any changes
-    }, [token, t]),
+    }, [load, token, t]),
   );
 
-  const expiring = (appliances ?? []).filter((a) => warrantyStatus(a.warrantyUntil).status === 'expiring');
-  const expired = (appliances ?? []).filter((a) => warrantyStatus(a.warrantyUntil).status === 'expired');
-  const overdueTasks = (tasks ?? []).filter((task) => dueStatus(task.nextDueAt).status === 'overdue');
-  const openRepairs = (repairs ?? []).filter((r) => r.status !== 'FIXED');
-  const weekTasks = (tasks ?? []).filter((task) => ['today', 'soon'].includes(dueStatus(task.nextDueAt).status));
+  async function markDone(taskId: string) {
+    await completeTask(token!, taskId).catch(() => {});
+    load();
+  }
+
+  const name = user?.name?.split(' ')[0] ?? '';
+  const greeting = t(`dash.greeting.${greetingKey()}`, { name });
+
+  if (!data) {
+    return (
+      <View style={styles.center}>
+        {error ? (
+          <>
+            <Text style={styles.error}>{t('dash.loadError')}</Text>
+            <Pressable style={styles.retry} onPress={load} accessibilityRole="button">
+              <Text style={styles.retryText}>{t('dash.retry')}</Text>
+            </Pressable>
+          </>
+        ) : (
+          <ActivityIndicator size="large" color={colors.accent} />
+        )}
+      </View>
+    );
+  }
+
+  const health = homeHealth(data);
+  const today = todayItems(data, undefined, wide ? 6 : 4);
+  const rooms = groupRooms(data.appliances, data.tasks, data.repairs);
+  const empty = data.appliances.length === 0;
+
+  const todaySection = (
+    <View style={styles.gap10}>
+      <SectionTitle title={t('dash.today')} action={t('dash.seeAll')} onAction={() => router.navigate('/maintenance')} />
+      {today.length === 0 ? (
+        <View style={styles.allDone}>
+          <Icon name="checkmark-done-circle-outline" size={26} color={colors.green} />
+          <Text style={styles.allDoneText}>{t('dash.allDone')}</Text>
+        </View>
+      ) : (
+        today.map((item) => <TodayRow key={`${item.kind}-${item.id}`} item={item} onDone={markDone} />)
+      )}
+    </View>
+  );
+
+  const roomsSection = (
+    <View style={styles.gap10}>
+      <SectionTitle title={t('dash.rooms')} action={`+ ${t('dash.addAppliance')}`} onAction={() => router.push('/appliances/new')} />
+      <View style={styles.rooms}>
+        {rooms.map((room) => (
+          <RoomTile key={room.key || '-'} room={room} />
+        ))}
+      </View>
+    </View>
+  );
+
+  const firstRun = (
+    <View style={styles.welcome}>
+      <Icon name="home-outline" size={34} color={colors.accent} />
+      <Text style={styles.welcomeTitle}>{t('dash.firstTitle')}</Text>
+      <Text style={styles.welcomeText}>{t('dash.firstText')}</Text>
+      <Pressable style={styles.primary} onPress={() => router.push('/appliances/new')} accessibilityRole="button">
+        <Icon name="add" size={20} color="#FFFFFF" />
+        <Text style={styles.primaryText}>{t('dash.addFirst')}</Text>
+      </Pressable>
+    </View>
+  );
 
   return (
-    <Screen>
-      <View style={styles.container}>
-        <Text style={styles.title}>{t('home.hello', { name: user?.name ?? '' })}</Text>
-        <Text style={styles.subtitle}>{t('home.subtitle')}</Text>
+    <ScrollView style={styles.page} contentContainerStyle={[styles.content, wide && styles.contentWide]}>
+      <Text style={styles.hello}>{greeting}</Text>
 
-        <Pressable style={styles.assistant} onPress={() => router.push('/assistant')} accessibilityRole="button">
-          <Text style={styles.assistantIcon}>🤖</Text>
-          <View style={styles.assistantTexts}>
-            <Text style={styles.assistantTitle}>{t('assistant.banner.title')}</Text>
-            <Text style={styles.assistantText}>{t('assistant.banner.text')}</Text>
-          </View>
-        </Pressable>
-
-        {appliances && (
+      {wide ? (
+        <>
           <View style={styles.stats}>
-            <Stat value={appliances.length} label={t('dashboard.appliances')} color="#1E40AF" />
-            <Stat value={expiring.length} label={t('dashboard.expiringSoon')} color="#B45309" />
-            <Stat value={expired.length} label={t('dashboard.expired')} color="#B91C1C" />
+            <View style={styles.statHealth}>
+              <HealthCard health={health} />
+            </View>
+            <Stat label={t('dashboard.appliances')} value={String(data.appliances.length)} />
+            <Stat label={t('dashboard.tasksOverdue')} value={String(health.overdue)} tone={health.overdue ? 'alert' : undefined} />
+            <Stat
+              label={t('dash.spentThisYear')}
+              value={formatShekel(costInYear(data.repairs, new Date().getFullYear()))}
+            />
           </View>
-        )}
-
-        {tasks && (
-          <View style={styles.stats}>
-            <Stat value={overdueTasks.length} label={t('dashboard.tasksOverdue')} color="#B91C1C" />
-            <Stat value={weekTasks.length} label={t('dashboard.tasksThisWeek')} color="#B45309" />
-            <Stat value={tasks.length} label={t('dashboard.tasksTotal')} color="#1E40AF" />
+          <View style={styles.columns}>
+            <View style={styles.colMain}>{empty ? firstRun : todaySection}</View>
+            <View style={styles.colSide}>
+              <View style={styles.askPanel}>
+                <Text style={styles.askPanelTitle}>{t('dash.askTitle')}</Text>
+                <AskBox />
+              </View>
+              {!empty && roomsSection}
+            </View>
           </View>
-        )}
-
-        {overdueTasks.length > 0 && (
-          <Pressable style={styles.alertRed} onPress={() => router.push('/maintenance')} accessibilityRole="button">
-            <Text style={styles.alertRedText}>
-              🔧 {t('dashboard.overdueAlert', { names: overdueTasks.map((task) => taskTitle(task, t)).join(', ') })}
-            </Text>
+        </>
+      ) : (
+        <>
+          <AskBox />
+          {empty ? (
+            firstRun
+          ) : (
+            <>
+              <HealthCard health={health} />
+              {todaySection}
+              {roomsSection}
+            </>
+          )}
+          <Pressable style={styles.logout} onPress={logout} accessibilityRole="button">
+            <Icon name="log-out-outline" size={18} color={colors.text2} />
+            <Text style={styles.logoutText}>{t('auth.logout')}</Text>
           </Pressable>
-        )}
-
-        {openRepairs.length > 0 && (
-          <Pressable style={styles.alertRed} onPress={() => router.push('/repairs')} accessibilityRole="button">
-            <Text style={styles.alertRedText}>
-              🛠️ {t('dashboard.openRepairsAlert', { names: openRepairs.map((r) => r.title).join(', ') })}
-            </Text>
-          </Pressable>
-        )}
-
-        {expiring.length > 0 && (
-          <Pressable style={styles.alert} onPress={() => router.push('/appliances')} accessibilityRole="button">
-            <Text style={styles.alertText}>
-              ⚠️ {t('dashboard.expiringAlert', { names: expiring.map((a) => a.name).join(', ') })}
-            </Text>
-          </Pressable>
-        )}
-
-        {SECTIONS.map(({ key, icon, href }) => (
-          <Pressable
-            key={key}
-            style={[styles.card, !href && styles.cardDisabled]}
-            onPress={() => href && router.push(href)}
-            disabled={!href}
-            accessibilityRole="button"
-          >
-            <Text style={styles.cardText}>
-              {icon} {t(`nav.${key}`)}
-            </Text>
-            {!href && <Text style={styles.soon}>{t('home.soon')}</Text>}
-          </Pressable>
-        ))}
-
-        <Pressable style={styles.logout} onPress={logout} accessibilityRole="button">
-          <Text style={styles.logoutText}>{t('auth.logout')}</Text>
-        </Pressable>
-      </View>
-    </Screen>
+        </>
+      )}
+    </ScrollView>
   );
 }
 
-function Stat({ value, label, color }: { value: number; label: string; color: string }) {
+function Stat({ label, value, tone }: { label: string; value: string; tone?: 'alert' }) {
   return (
     <View style={styles.stat}>
-      <Text style={[styles.statValue, { color }]}>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
+      <Text style={[styles.statValue, tone === 'alert' && { color: colors.red }]}>{value}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 12 },
-  assistant: {
+  page: { flex: 1, backgroundColor: colors.bg },
+  content: { padding: 16, paddingBottom: 32, gap: 14, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  contentWide: { maxWidth: 1200, padding: 28, gap: 18 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, backgroundColor: colors.bg },
+  error: { color: colors.red, textAlign: 'center' },
+  retry: { borderWidth: 1, borderColor: colors.accent, borderRadius: 12, paddingHorizontal: 18, paddingVertical: 8 },
+  retryText: { color: colors.accent, fontWeight: '700' },
+  hello: { fontSize: 24, fontWeight: '800', color: colors.text, textAlign: 'auto' },
+  gap10: { gap: 10 },
+  rooms: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  allDone: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    backgroundColor: '#1E40AF',
+    gap: 10,
+    backgroundColor: colors.greenSoft,
     borderRadius: 16,
-    padding: 16,
+    padding: 14,
   },
-  assistantIcon: { fontSize: 34 },
-  assistantTexts: { flex: 1, gap: 2 },
-  assistantTitle: { fontSize: 17, fontWeight: '700', color: '#FFFFFF', textAlign: 'auto' },
-  assistantText: { fontSize: 13, color: '#DBEAFE', textAlign: 'auto' },
-  title: { fontSize: 24, fontWeight: '700', color: '#0F172A', textAlign: 'auto' },
-  subtitle: { fontSize: 15, color: '#475569', marginBottom: 4, textAlign: 'auto' },
-  stats: { flexDirection: 'row', gap: 10 },
+  allDoneText: { flex: 1, color: colors.green, fontWeight: '600', fontSize: 14, textAlign: 'auto' },
+  welcome: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 20,
+    padding: 22,
+    alignItems: 'center',
+    gap: 10,
+  },
+  welcomeTitle: { fontSize: 19, fontWeight: '800', color: colors.text, textAlign: 'center' },
+  welcomeText: { fontSize: 14, color: colors.text2, textAlign: 'center', maxWidth: 420 },
+  primary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.accent,
+    borderRadius: 14,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    marginTop: 4,
+  },
+  primaryText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
+  logout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 14 },
+  logoutText: { color: colors.text2, fontSize: 14 },
+  stats: { flexDirection: 'row', gap: 14, alignItems: 'stretch' },
+  statHealth: { flex: 2 },
   stat: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  statValue: { fontSize: 26, fontWeight: '700' },
-  statLabel: { fontSize: 12, color: '#64748B', textAlign: 'center', marginTop: 2 },
-  alert: { backgroundColor: '#FEF3C7', borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#FCD34D' },
-  alertText: { color: '#92400E', fontSize: 14, fontWeight: '600', textAlign: 'auto' },
-  alertRed: { backgroundColor: '#FEE2E2', borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#FCA5A5' },
-  alertRedText: { color: '#991B1B', fontSize: 14, fontWeight: '600', textAlign: 'auto' },
-  card: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    borderColor: colors.line,
+    borderRadius: 20,
     padding: 16,
-    borderRadius: 12,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    justifyContent: 'center',
+    gap: 4,
   },
-  cardDisabled: { opacity: 0.6 },
-  cardText: { fontSize: 16, color: '#0F172A', textAlign: 'auto' },
-  soon: { fontSize: 12, color: '#64748B' },
-  logout: { marginTop: 8, paddingVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: '#FCA5A5', alignItems: 'center' },
-  logoutText: { color: '#B91C1C', fontSize: 15, fontWeight: '600' },
+  statLabel: { fontSize: 13, color: colors.text2, textAlign: 'auto' },
+  statValue: { fontSize: 26, fontWeight: '800', color: colors.text, textAlign: 'auto' },
+  columns: { flexDirection: 'row', gap: 18, alignItems: 'flex-start' },
+  colMain: { flex: 3, gap: 10 },
+  colSide: { flex: 2, gap: 18 },
+  askPanel: { backgroundColor: colors.accentSoft, borderRadius: 20, padding: 16, gap: 10 },
+  askPanelTitle: { fontSize: 17, fontWeight: '800', color: colors.accent, textAlign: 'auto' },
 });

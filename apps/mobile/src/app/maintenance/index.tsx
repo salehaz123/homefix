@@ -46,7 +46,7 @@ export default function MaintenancePage() {
 
   return (
     <Screen>
-      <ScreenHeader title={t('maintenance.sectionTitle')} right={addButton} />
+      <ScreenHeader title={t('maintenance.sectionTitle')} right={addButton} root />
 
       {error ? (
         <Pressable onPress={load} accessibilityRole="button">

@@ -4,42 +4,56 @@ import { router, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { isRTL } from '../i18n';
+import { colors } from '../theme';
+import { Icon } from './Icon';
 
 type Props = {
   title: string;
   right?: ReactNode;
   /** Where "back" goes when there is no history (page opened from a link or QR code). */
   parent?: Href;
+  /** A main section (reached from the bottom bar or side menu): no back button. */
+  root?: boolean;
 };
 
-/** Title row with a back button, and an optional button on the other side. */
-export default function ScreenHeader({ title, right, parent = '/' }: Props) {
+/** Title row: a back button (except on main sections), the title, and an optional button at the end. */
+export default function ScreenHeader({ title, right, parent = '/', root = false }: Props) {
   const { t, i18n } = useTranslation();
-  const arrow = isRTL(i18n.language) ? '→' : '←';
-
   const goBack = () => (router.canGoBack() ? router.back() : router.replace(parent));
 
   return (
     <View style={styles.row}>
-      <View style={styles.side}>
-        <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={t('common.back')}>
-          <Text style={styles.back}>
-            {arrow} {t('common.back')}
-          </Text>
+      {!root && (
+        <Pressable onPress={goBack} style={styles.back} accessibilityRole="button" accessibilityLabel={t('common.back')}>
+          <Icon name={isRTL(i18n.language) ? 'arrow-forward' : 'arrow-back'} size={20} color={colors.text} />
         </Pressable>
-      </View>
-      <Text style={styles.title} numberOfLines={1}>
+      )}
+      <Text style={styles.title} numberOfLines={1} accessibilityRole="header">
         {title}
       </Text>
-      <View style={[styles.side, styles.sideEnd]}>{right}</View>
+      {right ? <View style={styles.end}>{right}</View> : null}
     </View>
   );
 }
 
+/** ">" that points the reading direction (left in Arabic and Hebrew). */
+export function Chevron({ color = colors.text2 }: { color?: string }) {
+  const { i18n } = useTranslation();
+  return <Icon name={isRTL(i18n.language) ? 'chevron-back' : 'chevron-forward'} size={18} color={color} />;
+}
+
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', marginBottom: 16, minHeight: 40 },
-  side: { flex: 1, alignItems: 'flex-start' },
-  sideEnd: { alignItems: 'flex-end' },
-  back: { color: '#1E40AF', fontSize: 15, fontWeight: '600' },
-  title: { flex: 2, textAlign: 'center', fontSize: 20, fontWeight: '700', color: '#0F172A' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16, minHeight: 42 },
+  back: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: { flex: 1, fontSize: 22, fontWeight: '800', color: colors.text, textAlign: 'auto' },
+  end: { alignItems: 'flex-end' },
 });
