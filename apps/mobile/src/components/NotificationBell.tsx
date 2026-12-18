@@ -1,38 +1,15 @@
-import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { router, usePathname } from 'expo-router';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { useAuth } from '../auth/AuthContext';
-import { unreadCount } from '../lib/notifications';
-
-const REFRESH_MS = 60_000;
+import { useUnreadCount } from '../lib/useUnreadCount';
+import { colors } from '../theme';
+import { Icon } from './Icon';
 
 /** 🔔 in the top bar, with the number of unread notifications. */
 export default function NotificationBell() {
   const { t } = useTranslation();
-  const { token } = useAuth();
-  const pathname = usePathname();
-  const [count, setCount] = useState(0);
-
-  // Refresh when moving between pages, and every minute.
-  useEffect(() => {
-    if (!token) return;
-    let alive = true;
-    const load = () =>
-      unreadCount(token)
-        .then((n) => alive && setCount(n))
-        .catch(() => {});
-    load();
-    const timer = setInterval(load, REFRESH_MS);
-    return () => {
-      alive = false;
-      clearInterval(timer);
-    };
-  }, [token, pathname]);
-
-  if (!token) return null;
-
+  const count = useUnreadCount();
   const label = count > 0 ? t('notifications.bellUnread', { count }) : t('notifications.title');
   return (
     <Pressable
@@ -41,7 +18,7 @@ export default function NotificationBell() {
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <Text style={styles.icon}>🔔</Text>
+      <Icon name="notifications-outline" size={21} color={colors.text} />
       {count > 0 && (
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{count > 9 ? '9+' : count}</Text>
@@ -51,20 +28,39 @@ export default function NotificationBell() {
   );
 }
 
+/** The small red number, also used in the side menu. */
+export function CountBadge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <View style={[styles.badge, styles.inline]}>
+      <Text style={styles.badgeText}>{count > 9 ? '9+' : count}</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  bell: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  icon: { fontSize: 20 },
+  bell: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   badge: {
     position: 'absolute',
-    top: 0,
-    end: 0,
+    top: -5,
+    end: -5,
     minWidth: 18,
     height: 18,
     borderRadius: 9,
     paddingHorizontal: 4,
-    backgroundColor: '#DC2626',
+    backgroundColor: '#EF4444',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  inline: { position: 'relative', top: 0, end: 0 },
   badgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
 });

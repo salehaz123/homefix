@@ -50,7 +50,7 @@ export default function RepairsPage() {
 
   return (
     <Screen>
-      <ScreenHeader title={t('repairs.sectionTitle')} right={addButton} />
+      <ScreenHeader title={t('repairs.sectionTitle')} right={addButton} root />
 
       {error ? (
         <Pressable onPress={load} accessibilityRole="button">

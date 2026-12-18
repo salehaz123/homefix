@@ -325,7 +325,8 @@
     "reportShort": "Report"
   },
   "language": {
-    "label": "Language"
+    "label": "Language",
+    "choose": "Choose a language"
   },
   "notifications": {
     "title": "Notifications",
@@ -695,5 +696,69 @@
     "speak": "Speak instead of typing",
     "stopListening": "Stop listening",
     "listening": "Listening… speak now"
+  },
+  "tabs": {
+    "home": "Home",
+    "appliances": "Appliances",
+    "maintenance": "Maintenance",
+    "repairs": "Repairs",
+    "nightCheck": "Night check",
+    "knowledge": "Troubleshooting",
+    "assistant": "AI assistant",
+    "notifications": "Notifications"
+  },
+  "quick": {
+    "open": "Quick actions",
+    "close": "Close",
+    "title": "What do you want to do?",
+    "new": "New",
+    "ask": "Ask the assistant",
+    "addAppliance": "Add an appliance",
+    "reportFault": "Report a fault",
+    "addReminder": "Add a reminder",
+    "nightCheck": "Night check",
+    "guides": "Troubleshooting"
+  },
+  "dash": {
+    "greeting": {
+      "morning": "Good morning, {{name}} 👋",
+      "afternoon": "Good afternoon, {{name}} 👋",
+      "evening": "Good evening, {{name}} 👋"
+    },
+    "askPlaceholder": "What happened at home? Tell me…",
+    "askTitle": "Something not working?",
+    "health": {
+      "title": "Home health",
+      "excellent": "Your home is in great shape",
+      "good": "Your home is in good shape",
+      "attention": "Your home needs some attention",
+      "poor": "Your home needs attention now",
+      "allGood": "Nothing waiting. Keep it up!",
+      "overdue": "{{count}} late",
+      "openRepairs": "{{count}} open faults",
+      "expiring": "{{count}} warranties ending"
+    },
+    "today": "Today",
+    "seeAll": "See all",
+    "allDone": "All done for now. Nothing waiting today.",
+    "openFault": "Fault not fixed yet",
+    "rooms": "Rooms",
+    "addAppliance": "Appliance",
+    "noRoom": "No room",
+    "roomCount": "Appliances: {{count}}",
+    "roomStatus": {
+      "alert": "Needs attention",
+      "warn": "Keep an eye on it",
+      "ok": "All good"
+    },
+    "underWarranty": "Under warranty",
+    "comingUp": "Coming up",
+    "happenedHere": "What happened here",
+    "spentThisYear": "Spent this year",
+    "firstTitle": "Let’s set up your home",
+    "firstText": "Add your first appliance, like the AC or the fridge. HomeFix will remind you about maintenance and warranties.",
+    "addFirst": "Add your first appliance",
+    "loadError": "Could not load your home. Check your connection.",
+    "retry": "Try again"
   }
 }

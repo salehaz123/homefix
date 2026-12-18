@@ -325,7 +325,8 @@
     "reportShort": "דיווח"
   },
   "language": {
-    "label": "שפה"
+    "label": "שפה",
+    "choose": "בחירת שפה"
   },
   "notifications": {
     "title": "התראות",
@@ -695,5 +696,69 @@
     "speak": "לדבר במקום להקליד",
     "stopListening": "הפסקת ההקלטה",
     "listening": "מקשיב… דברו עכשיו"
+  },
+  "tabs": {
+    "home": "בית",
+    "appliances": "מכשירים",
+    "maintenance": "תחזוקה",
+    "repairs": "תיקונים",
+    "nightCheck": "בדיקה לילית",
+    "knowledge": "פתרון תקלות",
+    "assistant": "העוזר החכם",
+    "notifications": "התראות"
+  },
+  "quick": {
+    "open": "פעולות מהירות",
+    "close": "סגירה",
+    "title": "מה תרצו לעשות?",
+    "new": "חדש",
+    "ask": "שאלו את העוזר",
+    "addAppliance": "הוספת מכשיר",
+    "reportFault": "דיווח על תקלה",
+    "addReminder": "הוספת תזכורת",
+    "nightCheck": "בדיקה לילית",
+    "guides": "פתרון תקלות"
+  },
+  "dash": {
+    "greeting": {
+      "morning": "בוקר טוב, {{name}} 👋",
+      "afternoon": "צהריים טובים, {{name}} 👋",
+      "evening": "ערב טוב, {{name}} 👋"
+    },
+    "askPlaceholder": "מה קרה בבית? ספרו לי…",
+    "askTitle": "משהו לא עובד?",
+    "health": {
+      "title": "בריאות הבית",
+      "excellent": "הבית שלכם במצב מצוין",
+      "good": "הבית שלכם במצב טוב",
+      "attention": "הבית צריך קצת תשומת לב",
+      "poor": "הבית צריך תשומת לב עכשיו",
+      "allGood": "אין שום דבר שמחכה. המשיכו כך!",
+      "overdue": "{{count}} באיחור",
+      "openRepairs": "{{count}} תקלות פתוחות",
+      "expiring": "{{count}} אחריות מסתיימות"
+    },
+    "today": "היום",
+    "seeAll": "הכל",
+    "allDone": "הכל מסודר. אין שום דבר שמחכה היום.",
+    "openFault": "תקלה שעוד לא תוקנה",
+    "rooms": "חדרי הבית",
+    "addAppliance": "מכשיר",
+    "noRoom": "בלי חדר",
+    "roomCount": "מכשירים: {{count}}",
+    "roomStatus": {
+      "alert": "צריך תשומת לב",
+      "warn": "שימו עין",
+      "ok": "הכל תקין"
+    },
+    "underWarranty": "באחריות",
+    "comingUp": "בקרוב",
+    "happenedHere": "מה קרה כאן",
+    "spentThisYear": "הוצאות השנה",
+    "firstTitle": "בואו נסדר את הבית",
+    "firstText": "הוסיפו את המכשיר הראשון, כמו המזגן או המקרר. HomeFix יזכיר לכם תחזוקה ואחריות.",
+    "addFirst": "הוספת המכשיר הראשון",
+    "loadError": "לא הצלחנו לטעון את הבית. בדקו את החיבור.",
+    "retry": "נסו שוב"
   }
 }

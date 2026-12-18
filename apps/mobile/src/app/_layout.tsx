@@ -1,20 +1,29 @@
 import '../i18n';
 
-import { useEffect } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { AuthProvider, useAuth } from '../auth/AuthContext';
+import LanguageMenu from '../components/LanguageMenu';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import NotificationBell from '../components/NotificationBell';
+import QuickActions from '../components/QuickActions';
+import Sidebar from '../components/Sidebar';
+import TabBar from '../components/TabBar';
 import { isRTL } from '../i18n';
 import { useAlertTaps } from '../lib/deviceAlerts';
+import { hidesTabBar } from '../lib/navigation';
 import { syncDeviceAlerts } from '../lib/syncDeviceAlerts';
+import { colors, WIDE_SCREEN } from '../theme';
 
-/** The frame around every page: login state, top bar, language direction. */
+/**
+ * The frame around every page: login state, language direction, and the way around the app —
+ * a bottom bar with a + button on phones, a side menu on wide screens.
+ */
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
@@ -29,6 +38,11 @@ function Shell() {
   const { t, i18n } = useTranslation();
   const { user, token, loading } = useAuth();
   const rtl = isRTL(i18n.language);
+  const { width } = useWindowDimensions();
+  const wide = width >= WIDE_SCREEN;
+  const path = usePathname();
+  const [plusOpen, setPlusOpen] = useState(false);
+  const signedIn = Boolean(user) && !loading;
 
   // Phone alerts: tapping one opens its page; the planned alerts follow the data and the language.
   useAlertTaps();
@@ -47,44 +61,56 @@ function Shell() {
 
   return (
     <SafeAreaView style={[styles.root, { direction: rtl ? 'rtl' : 'ltr' }]} edges={['top', 'left', 'right']}>
-      <View style={styles.header}>
-        <Text style={styles.logo}>{t('app.name')}</Text>
-        <View style={styles.headerEnd}>
-          {user && <NotificationBell />}
-          <LanguageSwitcher />
+      {/* Phones: a slim top bar. Wide screens get the side menu instead. */}
+      {(!signedIn || !wide) && (
+        <View style={styles.header}>
+          <Text style={styles.logo}>{t('app.name')}</Text>
+          <View style={styles.headerEnd}>
+            {signedIn && <NotificationBell />}
+            {signedIn ? <LanguageMenu /> : <LanguageSwitcher />}
+          </View>
+        </View>
+      )}
+
+      <View style={styles.body}>
+        {signedIn && wide && <Sidebar onPlus={() => setPlusOpen(true)} />}
+        <View style={styles.content}>
+          {loading ? (
+            <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />
+          ) : (
+            <Stack screenOptions={{ headerShown: false, contentStyle: styles.page }}>
+              {/* Pages for logged-in users. Anyone else is sent to the login page. */}
+              <Stack.Protected guard={Boolean(user)}>
+                <Stack.Screen name="index" />
+                <Stack.Screen name="rooms/[room]" />
+                <Stack.Screen name="appliances/index" />
+                <Stack.Screen name="appliances/new" />
+                <Stack.Screen name="appliances/[id]/index" />
+                <Stack.Screen name="appliances/[id]/edit" />
+                <Stack.Screen name="maintenance/index" />
+                <Stack.Screen name="maintenance/new" />
+                <Stack.Screen name="maintenance/[id]/index" />
+                <Stack.Screen name="maintenance/[id]/edit" />
+                <Stack.Screen name="repairs/index" />
+                <Stack.Screen name="repairs/new" />
+                <Stack.Screen name="repairs/[id]/index" />
+                <Stack.Screen name="repairs/[id]/edit" />
+                <Stack.Screen name="notifications/index" />
+                <Stack.Screen name="notifications/settings" />
+                <Stack.Screen name="night-check" />
+                <Stack.Screen name="knowledge/index" />
+                <Stack.Screen name="assistant" />
+              </Stack.Protected>
+              <Stack.Protected guard={!user}>
+                <Stack.Screen name="login" />
+              </Stack.Protected>
+            </Stack>
+          )}
         </View>
       </View>
 
-      {loading ? (
-        <ActivityIndicator size="large" color="#1E40AF" style={styles.loader} />
-      ) : (
-        <Stack screenOptions={{ headerShown: false, contentStyle: styles.page }}>
-          {/* Pages for logged-in users. Anyone else is sent to the login page. */}
-          <Stack.Protected guard={Boolean(user)}>
-            <Stack.Screen name="index" />
-            <Stack.Screen name="appliances/index" />
-            <Stack.Screen name="appliances/new" />
-            <Stack.Screen name="appliances/[id]/index" />
-            <Stack.Screen name="appliances/[id]/edit" />
-            <Stack.Screen name="maintenance/index" />
-            <Stack.Screen name="maintenance/new" />
-            <Stack.Screen name="maintenance/[id]/index" />
-            <Stack.Screen name="maintenance/[id]/edit" />
-            <Stack.Screen name="repairs/index" />
-            <Stack.Screen name="repairs/new" />
-            <Stack.Screen name="repairs/[id]/index" />
-            <Stack.Screen name="repairs/[id]/edit" />
-            <Stack.Screen name="notifications/index" />
-            <Stack.Screen name="notifications/settings" />
-            <Stack.Screen name="night-check" />
-            <Stack.Screen name="knowledge/index" />
-            <Stack.Screen name="assistant" />
-          </Stack.Protected>
-          <Stack.Protected guard={!user}>
-            <Stack.Screen name="login" />
-          </Stack.Protected>
-        </Stack>
-      )}
+      {signedIn && !wide && !hidesTabBar(path) && <TabBar onPlus={() => setPlusOpen(true)} />}
+      {signedIn && <QuickActions open={plusOpen} onClose={() => setPlusOpen(false)} />}
 
       <StatusBar style="dark" />
     </SafeAreaView>
@@ -92,19 +118,21 @@ function Shell() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#FFFFFF' },
+  root: { flex: 1, backgroundColor: colors.card },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    paddingVertical: 10,
+    backgroundColor: colors.card,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.line,
   },
-  logo: { fontSize: 20, fontWeight: '700', color: '#1E40AF' },
+  logo: { fontSize: 21, fontWeight: '800', color: colors.accent },
   headerEnd: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  body: { flex: 1, flexDirection: 'row' },
+  content: { flex: 1 },
   loader: { marginTop: 48 },
-  page: { backgroundColor: '#F8FAFC' },
+  page: { backgroundColor: colors.bg },
 });

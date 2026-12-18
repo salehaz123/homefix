@@ -40,12 +40,13 @@ import { createTask } from '../lib/tasks';
 /**
  * The AI home assistant: describe a problem (or send a photo) and it says whether
  * you can fix it yourself or need a technician, using what HomeFix knows about your home.
- * /assistant?about=Living%20room%20AC starts the question with an appliance name.
+ * /assistant?about=Living%20room%20AC starts the question with an appliance name;
+ * /assistant?q=... sends a ready question right away (from the home page).
  */
 export default function AssistantPage() {
   const { t, i18n } = useTranslation();
   const { token } = useAuth();
-  const { about } = useLocalSearchParams<{ about?: string }>();
+  const { about, q } = useLocalSearchParams<{ about?: string; q?: string }>();
 
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -94,6 +95,16 @@ export default function AssistantPage() {
         .catch(() => setError(t('assistant.errors.load')));
     }, [token, t]),
   );
+
+  // A ready question from the home page is sent once, as soon as the chat is ready.
+  const askedReady = useRef(false);
+  useEffect(() => {
+    if (enabled && q && !askedReady.current) {
+      askedReady.current = true;
+      send(q);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, q]);
 
   // Keep the newest message in view.
   useEffect(() => {
