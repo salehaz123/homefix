@@ -1,169 +1,180 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../../auth/AuthContext';
+import { CategoryIcon, Icon } from '../../components/Icon';
 import Screen from '../../components/Screen';
-import ScreenHeader from '../../components/ScreenHeader';
+import ScreenHeader, { Chevron } from '../../components/ScreenHeader';
+import { Chip, ChipRow, EmptyState, Grid, HeaderButton, LoadError, SearchBox, SkeletonList } from '../../components/ui';
 import WarrantyBadge from '../../components/WarrantyBadge';
-import { CATEGORY_ICONS, listAppliances, type Appliance, type Category } from '../../lib/appliances';
+import { isRTL } from '../../i18n';
+import { listAppliances, type Appliance } from '../../lib/appliances';
+import { listRepairs, type Repair } from '../../lib/repairs';
+import { applianceStatus, groupRooms, roomKey, type RoomStatus } from '../../lib/rooms';
+import { listTasks, type Task } from '../../lib/tasks';
 import { warrantySortKey } from '../../lib/warranty';
+import { makeStyles, textDir, useColors, useStatusColors } from '../../theme';
 
-/** "My Appliances": search, filter by type, ending-soon warranties first. */
+type Data = { appliances: Appliance[]; tasks: Task[]; repairs: Repair[] };
+
+const ORDER: RoomStatus[] = ['alert', 'warn', 'ok'];
+
+/** "My Appliances": search, filter by room, the ones that need attention first. */
 export default function AppliancesPage() {
-  const { t } = useTranslation();
+  const styles = useStyles();
+  const { t, i18n } = useTranslation();
   const { token } = useAuth();
+  const { width } = useWindowDimensions();
 
-  const [appliances, setAppliances] = useState<Appliance[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState(false);
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState<Category | null>(null);
+  const [room, setRoom] = useState<string | null>(null);
 
   const load = useCallback(() => {
     setError(false);
-    listAppliances(token!)
-      .then(setAppliances)
-      .catch(() => setError(true))
-      .finally(() => setLoading(false));
+    Promise.all([listAppliances(token!), listTasks(token!), listRepairs(token!)])
+      .then(([appliances, tasks, repairs]) => setData({ appliances, tasks, repairs }))
+      .catch(() => setError(true));
   }, [token]);
 
   // Reload whenever the page is shown again (after adding / editing / deleting).
   useFocusEffect(load);
 
-  // Only show filter chips for types the user actually has.
-  const usedCategories = useMemo(() => [...new Set(appliances.map((a) => a.category))], [appliances]);
+  const rooms = useMemo(() => (data ? groupRooms(data.appliances, data.tasks, data.repairs) : []), [data]);
 
   const visible = useMemo(() => {
+    if (!data) return [];
     const q = search.trim().toLowerCase();
-    return appliances
-      .filter((a) => !category || a.category === category)
-      .filter((a) => !q || [a.name, a.brand, a.model, a.room].some((v) => v?.toLowerCase().includes(q)))
-      .sort((a, b) => warrantySortKey(a.warrantyUntil) - warrantySortKey(b.warrantyUntil));
-  }, [appliances, search, category]);
+    return data.appliances
+      .filter((a) => room === null || roomKey(a.room) === room)
+      .filter(
+        (a) => !q || [a.name, a.brand, a.model, a.room, t(`categories.${a.category}`)].some((v) => v?.toLowerCase().includes(q)),
+      )
+      .map((a) => ({ appliance: a, status: applianceStatus(a, data.tasks, data.repairs) }))
+      .sort(
+        (x, y) =>
+          ORDER.indexOf(x.status) - ORDER.indexOf(y.status) ||
+          warrantySortKey(x.appliance.warrantyUntil) - warrantySortKey(y.appliance.warrantyUntil),
+      );
+  }, [data, search, room, t]);
 
-  const addButton = (
-    <Pressable style={styles.addButton} onPress={() => router.push('/appliances/new')} accessibilityRole="button">
-      <Text style={styles.addText}>+ {t('appliances.add')}</Text>
-    </Pressable>
-  );
+  const columns = width >= 1200 ? 3 : width >= 700 ? 2 : 1;
+  const add = () => router.push('/appliances/new');
 
   return (
-    <Screen>
-      <ScreenHeader title={t('tabs.appliances')} right={addButton} root />
+    <Screen wide>
+      <ScreenHeader
+        title={t('tabs.appliances')}
+        right={<HeaderButton label={t('appliances.add')} icon="add" onPress={add} />}
+        root
+      />
 
-      {loading ? (
-        <ActivityIndicator size="large" color="#1E40AF" style={styles.loader} />
-      ) : error ? (
-        <Pressable onPress={load} accessibilityRole="button">
-          <Text style={styles.error}>{t('appliances.loadError')}</Text>
-        </Pressable>
-      ) : appliances.length === 0 ? (
-        <View style={styles.empty}>
-          <Text style={styles.emptyIcon}>🏠</Text>
-          <Text style={styles.emptyText}>{t('appliances.empty')}</Text>
-        </View>
+      {error ? (
+        <LoadError onRetry={load} />
+      ) : !data ? (
+        <SkeletonList />
+      ) : data.appliances.length === 0 ? (
+        <EmptyState icon="tv-outline" title={t('appliances.emptyTitle')} text={t('appliances.empty')} action={t('appliances.add')} onAction={add} />
       ) : (
         <View style={styles.list}>
-          <TextInput
-            style={styles.search}
-            placeholder={`🔍 ${t('appliances.search')}`}
-            placeholderTextColor="#94A3B8"
-            value={search}
-            onChangeText={setSearch}
-            accessibilityLabel={t('appliances.search')}
-          />
+          <SearchBox value={search} onChange={setSearch} placeholder={t('appliances.search')} />
 
-          {usedCategories.length > 1 && (
-            <View style={styles.chips}>
-              <FilterChip label={t('appliances.filterAll')} active={!category} onPress={() => setCategory(null)} />
-              {usedCategories.map((c) => (
-                <FilterChip
-                  key={c}
-                  label={`${CATEGORY_ICONS[c]} ${t(`categories.${c}`)}`}
-                  active={category === c}
-                  onPress={() => setCategory(c)}
+          {rooms.length > 1 && (
+            <ChipRow>
+              <Chip label={`${t('appliances.filterAll')} · ${data.appliances.length}`} active={room === null} onPress={() => setRoom(null)} />
+              {rooms.map((r) => (
+                <Chip
+                  key={r.key || '-'}
+                  label={`${r.name || t('dash.noRoom')} · ${r.appliances.length}`}
+                  thing={r.icon}
+                  active={room === r.key}
+                  onPress={() => setRoom(room === r.key ? null : r.key)}
                 />
               ))}
-            </View>
+            </ChipRow>
           )}
 
-          {visible.length === 0 && <Text style={styles.emptyText}>{t('appliances.noResults')}</Text>}
+          {visible.length === 0 && (
+            <EmptyState icon="search-outline" text={t('appliances.noResults')} />
+          )}
 
-          {visible.map((a) => (
-            <Pressable
-              key={a.id}
-              style={styles.card}
-              onPress={() => router.push({ pathname: '/appliances/[id]', params: { id: a.id } })}
-              accessibilityRole="button"
-            >
-              <Text style={styles.icon}>{CATEGORY_ICONS[a.category]}</Text>
-              <View style={styles.info}>
-                <Text style={styles.name}>{a.name}</Text>
-                <Text style={styles.details}>
-                  {[t(`categories.${a.category}`), [a.brand, a.model].filter(Boolean).join(' '), a.room]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Text>
-                <WarrantyBadge warrantyUntil={a.warrantyUntil} />
-              </View>
-            </Pressable>
-          ))}
+          <Grid columns={columns}>
+            {visible.map(({ appliance, status }) => (
+              <ApplianceCard key={appliance.id} appliance={appliance} status={status} rtl={isRTL(i18n.language)} />
+            ))}
+          </Grid>
         </View>
       )}
     </Screen>
   );
 }
 
-function FilterChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+function ApplianceCard({ appliance: a, status, rtl }: { appliance: Appliance; status: RoomStatus; rtl: boolean }) {
+  const styles = useStyles();
+  const statusColors = useStatusColors();
+  const colors = useColors();
+  const { t } = useTranslation();
+  const tone = statusColors[status];
+  const model = [a.brand, a.model].filter(Boolean).join(' ');
+  const dir = textDir(rtl);
+
   return (
     <Pressable
-      onPress={onPress}
-      style={[styles.chip, active && styles.chipActive]}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: active }}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      onPress={() => router.push({ pathname: '/appliances/[id]', params: { id: a.id } })}
+      accessibilityRole="button"
+      accessibilityLabel={a.name}
     >
-      <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
+      <View style={[styles.iconBox, { backgroundColor: tone.bg }]}>
+        <CategoryIcon category={a.category} size={26} color={tone.fg} />
+        {status !== 'ok' && <View style={[styles.dot, { backgroundColor: tone.fg }]} />}
+      </View>
+      <View style={styles.info}>
+        <Text style={[styles.name, dir]} numberOfLines={1}>
+          {a.name}
+        </Text>
+        <Text style={[styles.sub, dir]} numberOfLines={1}>
+          {model || t(`categories.${a.category}`)}
+        </Text>
+        <View style={styles.meta}>
+          {a.room ? (
+            <View style={styles.roomTag}>
+              <Icon name="location-outline" size={13} color={colors.text2} />
+              <Text style={[styles.roomText, dir]} numberOfLines={1}>
+                {a.room}
+              </Text>
+            </View>
+          ) : null}
+          <WarrantyBadge warrantyUntil={a.warrantyUntil} />
+        </View>
+      </View>
+      <Chevron />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  loader: { marginTop: 32 },
-  addButton: { backgroundColor: '#1E40AF', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
-  addText: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
-  error: { color: '#B91C1C', textAlign: 'center', marginTop: 24 },
-  empty: { alignItems: 'center', marginTop: 32, gap: 8 },
-  emptyIcon: { fontSize: 40 },
-  emptyText: { color: '#475569', fontSize: 15, textAlign: 'center' },
-  list: { gap: 12 },
-  search: {
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 999,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    fontSize: 15,
-    backgroundColor: '#FFFFFF',
-    textAlign: 'auto',
-  },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: '#FFFFFF' },
-  chipActive: { backgroundColor: '#1E40AF', borderColor: '#1E40AF' },
-  chipText: { fontSize: 13, color: '#334155' },
-  chipTextActive: { color: '#FFFFFF', fontWeight: '600' },
+const useStyles = makeStyles((c) => ({
+  list: { gap: 14 },
   card: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 12,
-    padding: 16,
-    borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    padding: 14,
+    borderRadius: 18,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: c.line,
   },
-  icon: { fontSize: 28 },
-  info: { flex: 1, gap: 4 },
-  name: { fontSize: 16, fontWeight: '600', color: '#0F172A', textAlign: 'auto' },
-  details: { fontSize: 13, color: '#64748B', textAlign: 'auto' },
-});
+  pressed: { opacity: 0.8 },
+  iconBox: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  dot: { position: 'absolute', top: -2, end: -2, width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: c.card },
+  info: { flex: 1, gap: 3 },
+  name: { fontSize: 16, fontWeight: '700', color: c.text },
+  sub: { fontSize: 13, color: c.text2 },
+  meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 3 },
+  roomTag: { flexDirection: 'row', alignItems: 'center', gap: 3, maxWidth: 140 },
+  roomText: { fontSize: 12, color: c.text2 },
+}));

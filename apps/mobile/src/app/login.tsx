@@ -1,13 +1,16 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../auth/AuthContext';
 import Screen from '../components/Screen';
 import { ApiError } from '../lib/api';
+import { makeStyles, useColors } from '../theme';
 
 /** Login and Sign-up in one page, with a link to switch between them. */
 export default function LoginPage() {
+  const styles = useStyles();
+  const colors = useColors();
   const { t, i18n } = useTranslation();
   const { login, register } = useAuth();
 
@@ -88,7 +91,7 @@ export default function LoginPage() {
 
         <Pressable style={[styles.button, busy && styles.buttonBusy]} onPress={submit} disabled={busy} accessibilityRole="button">
           {busy ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color={colors.onPrimary} />
           ) : (
             <Text style={styles.buttonText}>{isRegister ? t('auth.registerButton') : t('auth.loginButton')}</Text>
           )}
@@ -102,22 +105,22 @@ export default function LoginPage() {
   );
 }
 
-const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 24, gap: 12, borderWidth: 1, borderColor: '#E2E8F0' },
-  title: { fontSize: 22, fontWeight: '700', color: '#0F172A', marginBottom: 4, textAlign: 'auto' },
+const useStyles = makeStyles((c) => ({
+  card: { backgroundColor: c.card, borderRadius: 16, padding: 24, gap: 12, borderWidth: 1, borderColor: c.line },
+  title: { fontSize: 22, fontWeight: '700', color: c.text, marginBottom: 4, textAlign: 'auto' },
   input: {
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: c.line2,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: c.card2,
     textAlign: 'auto',
   },
-  error: { color: '#B91C1C', fontSize: 14, textAlign: 'auto' },
-  button: { backgroundColor: '#1E40AF', borderRadius: 10, paddingVertical: 14, alignItems: 'center', marginTop: 4 },
+  error: { color: c.danger, fontSize: 14, textAlign: 'auto' },
+  button: { backgroundColor: c.primary, borderRadius: 10, paddingVertical: 14, alignItems: 'center', marginTop: 4 },
   buttonBusy: { opacity: 0.7 },
-  buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
-  link: { color: '#1E40AF', textAlign: 'center', marginTop: 4, fontSize: 14 },
-});
+  buttonText: { color: c.onPrimary, fontSize: 16, fontWeight: '600' },
+  link: { color: c.accent, textAlign: 'center', marginTop: 4, fontSize: 14 },
+}));

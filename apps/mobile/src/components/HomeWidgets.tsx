@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -7,13 +7,15 @@ import type { TodayItem } from '../lib/health';
 import type { Room } from '../lib/rooms';
 import { taskTitle } from '../lib/tasks';
 import { isRTL } from '../i18n';
-import { colors, statusColors, textDir } from '../theme';
+import { makeStyles, textDir, useColors, useStatusColors } from '../theme';
 import { CategoryIcon, Icon, ThingIcon } from './Icon';
 
 // The pieces of the home page. Kept here so the page itself reads like a table of contents.
 
 /** "What happened at home?": opens the assistant. The chips send a ready question. */
 export function AskBox() {
+  const styles = useStyles();
+  const colors = useColors();
   const { t } = useTranslation();
   const chips = ['acDripping', 'breaker', 'washerDrain'] as const;
   return (
@@ -28,7 +30,7 @@ export function AskBox() {
         <Text style={styles.askText}>{t('dash.askPlaceholder')}</Text>
         <Icon name="camera-outline" size={21} color={colors.text2} />
         <View style={styles.mic}>
-          <Icon name="mic" size={18} color="#FFFFFF" />
+          <Icon name="mic" size={18} color={colors.onPrimary} />
         </View>
       </Pressable>
       <View style={styles.chips}>
@@ -53,6 +55,7 @@ const HEALTH_COLOR = { excellent: '#0F9D74', good: '#0E8F6A', attention: '#B4530
 
 /** The home's score out of 100, with what is pulling it down. */
 export function HealthCard({ health }: { health: Health }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const parts = [
     health.overdue ? t('dash.health.overdue', { count: health.overdue }) : null,
@@ -79,6 +82,9 @@ export function HealthCard({ health }: { health: Health }) {
 
 /** One line of "Today": what it is, why it's here, and where it leads. */
 export function TodayRow({ item, onDone }: { item: TodayItem; onDone?: (taskId: string) => void }) {
+  const statusColors = useStatusColors();
+  const styles = useStyles();
+  const colors = useColors();
   const { t, i18n } = useTranslation();
   const dir = textDir(isRTL(i18n.language));
   let icon: string, title: string, sub: string, tone: 'alert' | 'warn', href: Parameters<typeof router.push>[0];
@@ -151,6 +157,9 @@ export function TodayRow({ item, onDone }: { item: TodayItem; onDone?: (taskId: 
 
 /** A room tile, colored by how it's doing. */
 export function RoomTile({ room }: { room: Room }) {
+  const statusColors = useStatusColors();
+  const styles = useStyles();
+  const colors = useColors();
   const { t, i18n } = useTranslation();
   const dir = textDir(isRTL(i18n.language));
   const c = statusColors[room.status];
@@ -175,6 +184,7 @@ export function RoomTile({ room }: { room: Room }) {
 }
 
 export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  const styles = useStyles();
   return (
     <View style={styles.sec}>
       <Text style={styles.secTitle}>{title}</Text>
@@ -187,26 +197,26 @@ export function SectionTitle({ title, action, onAction }: { title: string; actio
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   flex: { flex: 1, gap: 2 },
   gap8: { gap: 8 },
   ask: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     borderWidth: 1.5,
-    borderColor: colors.accent,
+    borderColor: c.accent,
     borderRadius: 22,
     paddingVertical: 8,
     paddingStart: 14,
     paddingEnd: 8,
   },
-  askText: { flex: 1, fontSize: 15, color: colors.text2, textAlign: 'auto' },
-  mic: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  askText: { flex: 1, fontSize: 15, color: c.text2, textAlign: 'auto' },
+  mic: { width: 38, height: 38, borderRadius: 19, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { backgroundColor: colors.chip, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6, maxWidth: '100%' },
-  chipText: { fontSize: 13, color: colors.text },
+  chip: { backgroundColor: c.chip, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6, maxWidth: '100%' },
+  chipText: { fontSize: 13, color: c.text },
   health: { borderRadius: 20, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 },
   ring: {
     width: 70,
@@ -217,40 +227,40 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ringNum: { color: '#FFFFFF', fontSize: 24, fontWeight: '800', lineHeight: 26 },
+  ringNum: { color: c.onPrimary, fontSize: 24, fontWeight: '800', lineHeight: 26 },
   ringOf: { color: 'rgba(255,255,255,0.85)', fontSize: 11 },
-  healthTitle: { color: '#FFFFFF', fontSize: 17, fontWeight: '700', textAlign: 'auto' },
+  healthTitle: { color: c.onPrimary, fontSize: 17, fontWeight: '700', textAlign: 'auto' },
   healthText: { color: 'rgba(255,255,255,0.92)', fontSize: 13, textAlign: 'auto' },
   bar: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)', marginTop: 6, overflow: 'hidden' },
-  barFill: { height: 6, borderRadius: 3, backgroundColor: '#FFFFFF' },
+  barFill: { height: 6, borderRadius: 3, backgroundColor: c.card },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: c.line,
     borderRadius: 16,
     padding: 12,
   },
   rowIcon: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  rowTitle: { fontSize: 15, fontWeight: '600', color: colors.text, textAlign: 'auto' },
+  rowTitle: { fontSize: 15, fontWeight: '600', color: c.text, textAlign: 'auto' },
   rowSub: { fontSize: 13, textAlign: 'auto' },
   done: { padding: 2 },
   room: {
     width: '31.5%',
     minWidth: 96,
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: c.line,
     borderRadius: 16,
     padding: 12,
     gap: 4,
   },
   dot: { position: 'absolute', top: 12, end: 12, width: 9, height: 9, borderRadius: 5 },
-  roomName: { fontSize: 14, fontWeight: '700', color: colors.text, textAlign: 'auto' },
-  roomSub: { fontSize: 12, color: colors.text2, textAlign: 'auto' },
+  roomName: { fontSize: 14, fontWeight: '700', color: c.text, textAlign: 'auto' },
+  roomSub: { fontSize: 12, color: c.text2, textAlign: 'auto' },
   sec: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 },
-  secTitle: { fontSize: 17, fontWeight: '700', color: colors.text, textAlign: 'auto' },
-  secAction: { fontSize: 14, fontWeight: '600', color: colors.accent },
-});
+  secTitle: { fontSize: 17, fontWeight: '700', color: c.text, textAlign: 'auto' },
+  secAction: { fontSize: 14, fontWeight: '600', color: c.accent },
+}));

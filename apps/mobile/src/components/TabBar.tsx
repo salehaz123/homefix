@@ -1,14 +1,16 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { TAB_ITEMS, type NavItem } from '../lib/navigation';
-import { colors } from '../theme';
+import { makeStyles, useColors } from '../theme';
 import { Icon } from './Icon';
 
 /** Phone bottom bar: Home, Appliances, (+), Maintenance, Repairs. */
 export default function TabBar({ onPlus }: { onPlus: () => void }) {
+  const styles = useStyles();
+  const colors = useColors();
   const { t } = useTranslation();
   const path = usePathname();
   const insets = useSafeAreaInsets();
@@ -39,7 +41,7 @@ export default function TabBar({ onPlus }: { onPlus: () => void }) {
       {tab(b)}
       <View style={styles.tab}>
         <Pressable onPress={onPlus} style={styles.plus} accessibilityRole="button" accessibilityLabel={t('quick.open')}>
-          <Icon name="add" size={30} color="#FFFFFF" />
+          <Icon name="add" size={30} color={colors.onPrimary} />
         </Pressable>
       </View>
       {tab(c)}
@@ -48,31 +50,31 @@ export default function TabBar({ onPlus }: { onPlus: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   bar: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     borderTopWidth: 1,
-    borderTopColor: colors.line,
+    borderTopColor: c.line,
     paddingTop: 6,
   },
   tab: { flex: 1, alignItems: 'center', gap: 2 },
-  label: { fontSize: 11, color: colors.text2 },
-  labelActive: { color: colors.accent, fontWeight: '700' },
+  label: { fontSize: 11, color: c.text2 },
+  labelActive: { color: c.accent, fontWeight: '700' },
   plus: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: colors.accent,
+    backgroundColor: c.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: -26,
     marginBottom: 4,
-    shadowColor: colors.accent,
+    shadowColor: c.accent,
     shadowOpacity: 0.35,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 6 },
     elevation: 6,
   },
-});
+}));

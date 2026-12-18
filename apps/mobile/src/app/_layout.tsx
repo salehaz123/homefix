@@ -1,7 +1,7 @@
 import '../i18n';
 
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Platform, Text, useWindowDimensions, View } from 'react-native';
 import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -14,11 +14,13 @@ import NotificationBell from '../components/NotificationBell';
 import QuickActions from '../components/QuickActions';
 import Sidebar from '../components/Sidebar';
 import TabBar from '../components/TabBar';
+import ThemeProvider from '../components/ThemeProvider';
+import ThemeToggle from '../components/ThemeToggle';
 import { isRTL } from '../i18n';
 import { useAlertTaps } from '../lib/deviceAlerts';
 import { hidesTabBar } from '../lib/navigation';
 import { syncDeviceAlerts } from '../lib/syncDeviceAlerts';
-import { colors, WIDE_SCREEN } from '../theme';
+import { makeStyles, useColors, WIDE_SCREEN } from '../theme';
 
 /**
  * The frame around every page: login state, language direction, and the way around the app —
@@ -27,14 +29,18 @@ import { colors, WIDE_SCREEN } from '../theme';
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <Shell />
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <Shell />
+        </AuthProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }
 
 function Shell() {
+  const styles = useStyles();
+  const colors = useColors();
   const { t, i18n } = useTranslation();
   const { user, token, loading } = useAuth();
   const rtl = isRTL(i18n.language);
@@ -67,6 +73,7 @@ function Shell() {
           <Text style={styles.logo}>{t('app.name')}</Text>
           <View style={styles.headerEnd}>
             {signedIn && <NotificationBell />}
+            <ThemeToggle />
             {signedIn ? <LanguageMenu /> : <LanguageSwitcher />}
           </View>
         </View>
@@ -112,27 +119,27 @@ function Shell() {
       {signedIn && !wide && !hidesTabBar(path) && <TabBar onPlus={() => setPlusOpen(true)} />}
       {signedIn && <QuickActions open={plusOpen} onClose={() => setPlusOpen(false)} />}
 
-      <StatusBar style="dark" />
+      <StatusBar style={colors.scheme === 'dark' ? 'light' : 'dark'} />
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.card },
+const useStyles = makeStyles((c) => ({
+  root: { flex: 1, backgroundColor: c.card },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     borderBottomWidth: 1,
-    borderBottomColor: colors.line,
+    borderBottomColor: c.line,
   },
-  logo: { fontSize: 21, fontWeight: '800', color: colors.accent },
+  logo: { fontSize: 21, fontWeight: '800', color: c.accent },
   headerEnd: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   body: { flex: 1, flexDirection: 'row' },
   content: { flex: 1 },
   loader: { marginTop: 48 },
-  page: { backgroundColor: colors.bg },
-});
+  page: { backgroundColor: c.bg },
+}));

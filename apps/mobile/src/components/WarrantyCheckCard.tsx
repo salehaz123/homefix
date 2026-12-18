@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -7,12 +7,15 @@ import type { Appliance } from '../lib/appliances';
 import { getItem, setItem } from '../lib/storage';
 import { warrantyChecklist } from '../lib/warrantyCheck';
 import { warrantyStatus } from '../lib/warranty';
+import { makeStyles } from '../theme';
+import { IconLabel } from './ui';
 
 /**
  * Shown when the warranty ends within 30 days: what to check now, while a repair is still free.
  * Ticks are remembered on this device.
  */
 export default function WarrantyCheckCard({ appliance }: { appliance: Appliance }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const { status, daysLeft } = warrantyStatus(appliance.warrantyUntil);
   const storageKey = `warrantycheck.${appliance.id}.${appliance.warrantyUntil?.slice(0, 10) ?? ''}`;
@@ -36,14 +39,17 @@ export default function WarrantyCheckCard({ appliance }: { appliance: Appliance 
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>
-        🛡️{' '}
-        {daysLeft === 0
-          ? t('warrantyCheck.titleToday')
-          : daysLeft === 1
-            ? t('warrantyCheck.titleTomorrow')
-            : t('warrantyCheck.title', { days: daysLeft })}
-      </Text>
+      <IconLabel
+        icon="shield-half-outline"
+        style={styles.title}
+        text={
+          daysLeft === 0
+            ? t('warrantyCheck.titleToday')
+            : daysLeft === 1
+              ? t('warrantyCheck.titleTomorrow')
+              : t('warrantyCheck.title', { days: daysLeft })
+        }
+      />
       <Text style={styles.intro}>{t('warrantyCheck.intro')}</Text>
 
       {items.map((key) => {
@@ -69,32 +75,32 @@ export default function WarrantyCheckCard({ appliance }: { appliance: Appliance 
         onPress={() => router.push({ pathname: '/repairs/new', params: { applianceId: appliance.id } })}
         accessibilityRole="button"
       >
-        <Text style={styles.buttonText}>🛠️ {t('warrantyCheck.report')}</Text>
+        <IconLabel icon="construct-outline" style={styles.buttonText} text={t('warrantyCheck.report')} />
       </Pressable>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFFBEB', borderRadius: 16, padding: 16, gap: 10, borderWidth: 1, borderColor: '#FCD34D' },
-  title: { fontSize: 16, fontWeight: '700', color: '#92400E', textAlign: 'auto' },
-  intro: { fontSize: 14, color: '#78350F', textAlign: 'auto' },
+const useStyles = makeStyles((c) => ({
+  card: { backgroundColor: c.warnSoft, borderRadius: 16, padding: 16, gap: 10, borderWidth: 1, borderColor: c.warnLine },
+  title: { fontSize: 16, fontWeight: '700', color: c.warnText, textAlign: 'auto' },
+  intro: { fontSize: 14, color: c.warnText, textAlign: 'auto' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 2 },
   box: {
     width: 24,
     height: 24,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: '#D97706',
+    borderColor: c.warn,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: c.card,
   },
-  boxOn: { backgroundColor: '#D97706' },
-  tick: { color: '#FFFFFF', fontWeight: '800', fontSize: 14 },
-  rowText: { flex: 1, fontSize: 14, color: '#1F2937', textAlign: 'auto' },
-  rowTextOn: { color: '#92400E', textDecorationLine: 'line-through' },
-  count: { fontSize: 13, color: '#92400E', textAlign: 'auto' },
-  button: { backgroundColor: '#B45309', borderRadius: 10, paddingVertical: 12, alignItems: 'center', marginTop: 4 },
-  buttonText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
-});
+  boxOn: { backgroundColor: c.warnSolid },
+  tick: { color: c.onPrimary, fontWeight: '800', fontSize: 14 },
+  rowText: { flex: 1, fontSize: 14, color: c.text, textAlign: 'auto' },
+  rowTextOn: { color: c.warnText, textDecorationLine: 'line-through' },
+  count: { fontSize: 13, color: c.warnText, textAlign: 'auto' },
+  button: { backgroundColor: c.warnSolid, borderRadius: 10, paddingVertical: 12, alignItems: 'center', marginTop: 4 },
+  buttonText: { color: c.onPrimary, fontWeight: '700', fontSize: 15 },
+}));

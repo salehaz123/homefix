@@ -1,13 +1,14 @@
-import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { dueStatus } from '../lib/schedule';
+import type { IconName } from './Icon';
+import Pill, { type Tone } from './Pill';
 
-const COLORS = {
-  overdue: { bg: '#FEE2E2', fg: '#991B1B' },
-  today: { bg: '#FEF3C7', fg: '#92400E' },
-  soon: { bg: '#FEF3C7', fg: '#92400E' },
-  later: { bg: '#E0E7FF', fg: '#3730A3' },
+const TONE: Record<string, { tone: Tone; icon: IconName }> = {
+  overdue: { tone: 'danger', icon: 'alert-circle' },
+  today: { tone: 'warn', icon: 'time' },
+  soon: { tone: 'warn', icon: 'time-outline' },
+  later: { tone: 'info', icon: 'calendar-outline' },
 };
 
 const ltr = (s: string) => `⁦${s}⁩`; // keep dates left-to-right in Arabic/Hebrew
@@ -16,7 +17,6 @@ const ltr = (s: string) => `⁦${s}⁩`; // keep dates left-to-right in Arabic/H
 export default function DueBadge({ nextDueAt }: { nextDueAt: string }) {
   const { t } = useTranslation();
   const { status, days } = dueStatus(nextDueAt);
-  const color = COLORS[status];
 
   const label =
     status === 'overdue'
@@ -31,14 +31,5 @@ export default function DueBadge({ nextDueAt }: { nextDueAt: string }) {
             : t('maintenance.due.soon', { days })
           : t('maintenance.due.later', { date: ltr(nextDueAt.slice(0, 10)) });
 
-  return (
-    <View style={[styles.badge, { backgroundColor: color.bg }]}>
-      <Text style={[styles.text, { color: color.fg }]}>{label}</Text>
-    </View>
-  );
+  return <Pill label={label} {...TONE[status]} />;
 }
-
-const styles = StyleSheet.create({
-  badge: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  text: { fontSize: 12, fontWeight: '600' },
-});

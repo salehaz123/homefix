@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { makeStyles, useColors } from '../theme';
 
 // Website version: the browser's own calendar (<input type="date">).
 // Phones use DateField.tsx instead — Expo picks the right file automatically.
@@ -6,6 +7,8 @@ import { StyleSheet, Text, View } from 'react-native';
 type Props = { label: string; value: string; onChange: (value: string) => void };
 
 export default function DateField({ label, value, onChange }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={styles.wrap}>
       <Text style={styles.label}>{label}</Text>
@@ -15,12 +18,12 @@ export default function DateField({ label, value, onChange }: Props) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         style={{
-          border: '1px solid #CBD5E1',
+          border: `1px solid ${colors.line2}`,
           borderRadius: 10,
           padding: '10px 12px',
           fontSize: 15,
-          backgroundColor: '#F8FAFC',
-          color: '#0F172A',
+          backgroundColor: colors.card2,
+          color: colors.text,
           fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
           width: '100%',
           boxSizing: 'border-box',
@@ -30,7 +33,7 @@ export default function DateField({ label, value, onChange }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   wrap: { flex: 1 },
-  label: { fontSize: 13, fontWeight: '600', color: '#334155', marginBottom: 4, textAlign: 'auto' },
-});
+  label: { fontSize: 13, fontWeight: '600', color: c.textMid, marginBottom: 4, textAlign: 'auto' },
+}));

@@ -47,7 +47,8 @@
     "delete": "מחיקה",
     "edit": "עריכה",
     "pickDate": "בחירת תאריך",
-    "clear": "ניקוי"
+    "clear": "ניקוי",
+    "loading": "טוען…"
   },
   "appliances": {
     "add": "הוספה",
@@ -78,7 +79,8 @@
     "search": "חיפוש לפי שם, יצרן או חדר",
     "filterAll": "הכול",
     "noResults": "אין תוצאות לחיפוש.",
-    "notFound": "המכשיר לא נמצא."
+    "notFound": "המכשיר לא נמצא.",
+    "emptyTitle": "עדיין אין מכשירים"
   },
   "categories": {
     "AIR_CONDITIONER": "מזגן",
@@ -192,7 +194,8 @@
     "errors": {
       "TITLE_REQUIRED": "נא לכתוב מה צריך לעשות.",
       "INTERVAL_INVALID": "התדירות צריכה להיות בין 1 ל-3650 ימים."
-    }
+    },
+    "emptyTitle": "עדיין אין תחזוקה"
   },
   "templates": {
     "AC_FILTER": {
@@ -322,7 +325,8 @@
       "COST_INVALID": "העלות צריכה להיות מספר כמו 350 או 349.90.",
       "PHONE_INVALID": "נא להזין מספר טלפון תקין."
     },
-    "reportShort": "דיווח"
+    "reportShort": "דיווח",
+    "emptyTitle": "אין תקלות עד עכשיו"
   },
   "language": {
     "label": "שפה",
@@ -374,7 +378,8 @@
     "allow": "אפשרו התראות",
     "settingsShort": "הגדרות",
     "warrantyTomorrowBody": "{{name}}: האחריות מסתיימת מחר ({{date}}). בדקו עכשיו, כשהתיקון עוד בחינם.",
-    "taskOverdueOneBody": "{{title}}: באיחור של יום."
+    "taskOverdueOneBody": "{{title}}: באיחור של יום.",
+    "unreadCount": "{{count}} חדשות"
   },
   "nightCheck": {
     "title": "בדיקה לילית",
@@ -760,5 +765,9 @@
     "addFirst": "הוספת המכשיר הראשון",
     "loadError": "לא הצלחנו לטעון את הבית. בדקו את החיבור.",
     "retry": "נסו שוב"
+  },
+  "theme": {
+    "toDark": "מצב כהה",
+    "toLight": "מצב בהיר"
   }
 }

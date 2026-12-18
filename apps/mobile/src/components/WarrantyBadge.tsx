@@ -1,13 +1,14 @@
-import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { warrantyStatus } from '../lib/warranty';
+import type { IconName } from './Icon';
+import Pill, { type Tone } from './Pill';
 
-const COLORS = {
-  active: { bg: '#DCFCE7', fg: '#166534' },
-  expiring: { bg: '#FEF3C7', fg: '#92400E' },
-  expired: { bg: '#FEE2E2', fg: '#991B1B' },
-  none: { bg: '#F1F5F9', fg: '#475569' },
+const TONE: Record<string, { tone: Tone; icon: IconName }> = {
+  active: { tone: 'ok', icon: 'shield-checkmark' },
+  expiring: { tone: 'warn', icon: 'shield-half' },
+  expired: { tone: 'danger', icon: 'shield-outline' },
+  none: { tone: 'neutral', icon: 'shield-outline' },
 };
 
 // Keeps a date left-to-right inside Arabic/Hebrew text.
@@ -17,7 +18,6 @@ const ltr = (s: string) => `⁦${s}⁩`;
 export default function WarrantyBadge({ warrantyUntil }: { warrantyUntil: string | null }) {
   const { t } = useTranslation();
   const { status, daysLeft } = warrantyStatus(warrantyUntil);
-  const color = COLORS[status];
 
   let label: string;
   if (status === 'expiring') {
@@ -33,14 +33,5 @@ export default function WarrantyBadge({ warrantyUntil }: { warrantyUntil: string
     label = t(`warranty.${status}`);
   }
 
-  return (
-    <View style={[styles.badge, { backgroundColor: color.bg }]}>
-      <Text style={[styles.text, { color: color.fg }]}>{label}</Text>
-    </View>
-  );
+  return <Pill label={label} {...TONE[status]} />;
 }
-
-const styles = StyleSheet.create({
-  badge: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  text: { fontSize: 12, fontWeight: '600' },
-});

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { useTranslation } from 'react-i18next';
 
@@ -7,7 +7,6 @@ import { useAuth } from '../auth/AuthContext';
 import { ApiError } from '../lib/api';
 import {
   deleteDocument,
-  DOCUMENT_ICONS,
   formatSize,
   fullFileUrl,
   listDocuments,
@@ -16,6 +15,9 @@ import {
   type DocumentType,
   type HomeDocument,
 } from '../lib/documents';
+import { makeStyles, useColors } from '../theme';
+import { IconLabel } from './ui';
+import { DOCUMENT_ICON, Icon } from './Icon';
 
 type Props = {
   target: DocumentTarget;
@@ -25,6 +27,8 @@ type Props = {
 
 /** Files of an appliance (warranty, receipt) or a repair (invoice, photos): list, open, upload, delete. */
 export default function DocumentsSection({ target, types = ['WARRANTY', 'RECEIPT', 'MANUAL', 'PHOTO', 'OTHER'] }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const { t } = useTranslation();
   const { token } = useAuth();
 
@@ -86,17 +90,19 @@ export default function DocumentsSection({ target, types = ['WARRANTY', 'RECEIPT
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>📎 {t('documents.title')}</Text>
+      <IconLabel icon="attach-outline" style={styles.title} text={t('documents.title')} />
 
       {loading ? (
-        <ActivityIndicator color="#1E40AF" />
+        <ActivityIndicator color={colors.accent} />
       ) : docs.length === 0 ? (
         <Text style={styles.muted}>{t(target.kind === 'repairs' ? 'documents.emptyRepair' : 'documents.empty')}</Text>
       ) : (
         docs.map((doc) => (
           <View key={doc.id} style={styles.docRow}>
             <Pressable style={styles.docInfo} onPress={() => Linking.openURL(fullFileUrl(doc))} accessibilityRole="link">
-              <Text style={styles.docIcon}>{DOCUMENT_ICONS[doc.type]}</Text>
+              <View style={styles.docIcon}>
+                <Icon name={DOCUMENT_ICON[doc.type]} size={20} color={colors.accent} />
+              </View>
               <View style={styles.flex}>
                 <Text style={styles.docName} numberOfLines={1}>
                   {doc.fileName}
@@ -106,8 +112,12 @@ export default function DocumentsSection({ target, types = ['WARRANTY', 'RECEIPT
                 </Text>
               </View>
             </Pressable>
-            <Pressable onPress={() => remove(doc.id)} accessibilityRole="button">
-              <Text style={styles.delete}>{confirmId === doc.id ? t('documents.confirmDelete') : '🗑️'}</Text>
+            <Pressable onPress={() => remove(doc.id)} accessibilityRole="button" accessibilityLabel={t('common.delete')} hitSlop={6}>
+              {confirmId === doc.id ? (
+                <Text style={styles.delete}>{t('documents.confirmDelete')}</Text>
+              ) : (
+                <Icon name="trash-outline" size={19} color={colors.text3} />
+              )}
             </Pressable>
           </View>
         ))
@@ -123,9 +133,11 @@ export default function DocumentsSection({ target, types = ['WARRANTY', 'RECEIPT
             accessibilityRole="radio"
             accessibilityState={{ selected: dt === type }}
           >
-            <Text style={[styles.chipText, dt === type && styles.chipTextActive]}>
-              {DOCUMENT_ICONS[dt]} {t(`documents.types.${dt}`)}
-            </Text>
+            <IconLabel
+              icon={DOCUMENT_ICON[dt]}
+              style={[styles.chipText, dt === type && styles.chipTextActive]}
+              text={t(`documents.types.${dt}`)}
+            />
           </Pressable>
         ))}
       </View>
@@ -133,31 +145,31 @@ export default function DocumentsSection({ target, types = ['WARRANTY', 'RECEIPT
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
       <Pressable style={styles.upload} onPress={pickAndUpload} disabled={uploading} accessibilityRole="button">
-        {uploading ? <ActivityIndicator color="#1E40AF" /> : <Text style={styles.uploadText}>+ {t('documents.upload')}</Text>}
+        {uploading ? <ActivityIndicator color={colors.accent} /> : <IconLabel icon="cloud-upload-outline" style={styles.uploadText} text={t('documents.upload')} />}
       </Pressable>
       <Text style={styles.hint}>{t('documents.hint')}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 20, gap: 12, borderWidth: 1, borderColor: '#E2E8F0' },
-  title: { fontSize: 17, fontWeight: '700', color: '#0F172A', textAlign: 'auto' },
-  muted: { fontSize: 13, color: '#64748B', textAlign: 'auto' },
+const useStyles = makeStyles((c) => ({
+  card: { backgroundColor: c.card, borderRadius: 16, padding: 20, gap: 12, borderWidth: 1, borderColor: c.line },
+  title: { fontSize: 17, fontWeight: '700', color: c.text, textAlign: 'auto' },
+  muted: { fontSize: 13, color: c.text2, textAlign: 'auto' },
   docRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   docInfo: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  docIcon: { fontSize: 22 },
+  docIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
-  docName: { fontSize: 15, color: '#1E40AF', fontWeight: '600', textAlign: 'auto' },
-  delete: { fontSize: 13, color: '#B91C1C', fontWeight: '600', padding: 4 },
-  label: { fontSize: 13, fontWeight: '600', color: '#334155', textAlign: 'auto' },
+  docName: { fontSize: 15, color: c.accent, fontWeight: '600', textAlign: 'auto' },
+  delete: { fontSize: 13, color: c.danger, fontWeight: '600', padding: 4 },
+  label: { fontSize: 13, fontWeight: '600', color: c.textMid, textAlign: 'auto' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
-  chipActive: { backgroundColor: '#1E40AF', borderColor: '#1E40AF' },
-  chipText: { fontSize: 13, color: '#334155' },
-  chipTextActive: { color: '#FFFFFF', fontWeight: '600' },
-  error: { color: '#B91C1C', fontSize: 14, textAlign: 'auto' },
-  upload: { borderWidth: 1, borderColor: '#1E40AF', borderStyle: 'dashed', borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
-  uploadText: { color: '#1E40AF', fontWeight: '600', fontSize: 15 },
-  hint: { fontSize: 12, color: '#94A3B8', textAlign: 'center' },
-});
+  chip: { borderWidth: 1, borderColor: c.line2, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  chipActive: { backgroundColor: c.primary, borderColor: c.primary },
+  chipText: { fontSize: 13, color: c.textMid },
+  chipTextActive: { color: c.onPrimary, fontWeight: '600' },
+  error: { color: c.danger, fontSize: 14, textAlign: 'auto' },
+  upload: { borderWidth: 1, borderColor: c.primary, borderStyle: 'dashed', borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
+  uploadText: { color: c.accent, fontWeight: '600', fontSize: 15 },
+  hint: { fontSize: 12, color: c.text3, textAlign: 'center' },
+}));

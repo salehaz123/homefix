@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -7,12 +7,17 @@ import { useAuth } from '../auth/AuthContext';
 import Screen from '../components/Screen';
 import ScreenHeader from '../components/ScreenHeader';
 import { getNightCheck, progress, saveNightCheck, toggleItem, type NightCheck } from '../lib/nightCheck';
-import { NIGHT_ICONS, type NightItem } from '../lib/notifications';
+import { type NightItem } from '../lib/notifications';
 import { todayYmd } from '../lib/schedule';
 import { syncDeviceAlerts } from '../lib/syncDeviceAlerts';
+import { makeStyles, useColors } from '../theme';
+import { Icon, NIGHT_ICON, ThingIcon } from '../components/Icon';
+import { IconButton } from '../components/ui';
 
 /** The evening safety check, item by item, with the last two weeks. */
 export default function NightCheckPage() {
+  const styles = useStyles();
+  const colors = useColors();
   const { t } = useTranslation();
   const { token } = useAuth();
   const [check, setCheck] = useState<NightCheck | null>(null);
@@ -43,14 +48,7 @@ export default function NightCheckPage() {
   }
 
   const settingsButton = (
-    <Pressable
-      onPress={() => router.push('/notifications/settings')}
-      style={styles.iconButton}
-      accessibilityRole="button"
-      accessibilityLabel={t('notifications.settings')}
-    >
-      <Text style={styles.iconButtonText}>⚙️</Text>
-    </Pressable>
+    <IconButton icon="settings-outline" label={t('notifications.settings')} onPress={() => router.push('/notifications/settings')} />
   );
 
   if (!check) {
@@ -60,7 +58,7 @@ export default function NightCheckPage() {
         {error ? (
           <Text style={styles.error}>{t('notifications.loadError')}</Text>
         ) : (
-          <ActivityIndicator size="large" color="#1E40AF" style={styles.loader} />
+          <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />
         )}
       </Screen>
     );
@@ -75,7 +73,7 @@ export default function NightCheckPage() {
 
       <View style={styles.gap}>
         <View style={[styles.summary, check.done && styles.summaryDone]}>
-          <Text style={styles.summaryIcon}>{check.done ? '😴' : '🌙'}</Text>
+          <Icon name={check.done ? 'checkmark-circle' : 'moon'} size={40} color={check.done ? '#86EFAC' : '#C4B5FD'} />
           <Text style={[styles.summaryTitle, check.done && styles.summaryTitleDone]}>
             {check.done ? t('nightCheck.allDone') : t('nightCheck.progress', { checked, total })}
           </Text>
@@ -96,7 +94,9 @@ export default function NightCheckPage() {
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: on }}
               >
-                <Text style={styles.itemIcon}>{NIGHT_ICONS[item]}</Text>
+                <View style={[styles.itemIcon, on && styles.itemIconOn]}>
+                  <ThingIcon name={NIGHT_ICON[item]} size={24} color={on ? colors.okText : colors.accent} />
+                </View>
                 <View style={styles.itemTexts}>
                   <Text style={[styles.itemName, on && styles.itemNameOn]}>{t(`nightCheck.items.${item}.name`)}</Text>
                   <Text style={styles.itemTip}>{t(`nightCheck.items.${item}.tip`)}</Text>
@@ -127,21 +127,20 @@ export default function NightCheckPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   loader: { marginTop: 32 },
-  error: { color: '#B91C1C', textAlign: 'center', marginBottom: 8 },
-  iconButton: { padding: 6 },
-  iconButtonText: { fontSize: 20 },
+  error: { color: c.danger, textAlign: 'center', marginBottom: 8 },
   gap: { gap: 16 },
   summary: {
     backgroundColor: '#1E293B',
+    borderWidth: 1,
+    borderColor: c.scheme === 'dark' ? '#2B3A55' : '#1E293B',
     borderRadius: 16,
     padding: 20,
     alignItems: 'center',
     gap: 6,
   },
   summaryDone: { backgroundColor: '#14532D' },
-  summaryIcon: { fontSize: 40 },
   summaryTitle: { fontSize: 20, fontWeight: '700', color: '#FFFFFF', textAlign: 'center' },
   summaryTitleDone: { color: '#DCFCE7' },
   summaryText: { fontSize: 14, color: '#CBD5E1', textAlign: 'center' },
@@ -152,33 +151,34 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: c.card,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: c.line,
     padding: 14,
   },
-  itemOn: { borderColor: '#86EFAC', backgroundColor: '#F0FDF4' },
-  itemIcon: { fontSize: 26 },
+  itemOn: { borderColor: c.okLine, backgroundColor: c.okSoft },
+  itemIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  itemIconOn: { backgroundColor: c.card },
   itemTexts: { flex: 1, gap: 2 },
-  itemName: { fontSize: 16, fontWeight: '600', color: '#0F172A', textAlign: 'auto' },
-  itemNameOn: { color: '#166534' },
-  itemTip: { fontSize: 13, color: '#64748B', textAlign: 'auto' },
+  itemName: { fontSize: 16, fontWeight: '600', color: c.text, textAlign: 'auto' },
+  itemNameOn: { color: c.okText },
+  itemTip: { fontSize: 13, color: c.text2, textAlign: 'auto' },
   box: {
     width: 28,
     height: 28,
     borderRadius: 8,
     borderWidth: 2,
-    borderColor: '#CBD5E1',
+    borderColor: c.line2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  boxOn: { backgroundColor: '#16A34A', borderColor: '#16A34A' },
-  tick: { color: '#FFFFFF', fontWeight: '800', fontSize: 16 },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16, gap: 8, borderWidth: 1, borderColor: '#E2E8F0' },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: '#0F172A', textAlign: 'auto' },
-  hint: { fontSize: 13, color: '#64748B', textAlign: 'auto' },
+  boxOn: { backgroundColor: c.okSolid, borderColor: c.okSolid },
+  tick: { color: c.onPrimary, fontWeight: '800', fontSize: 16 },
+  card: { backgroundColor: c.card, borderRadius: 16, padding: 16, gap: 8, borderWidth: 1, borderColor: c.line },
+  cardTitle: { fontSize: 16, fontWeight: '700', color: c.text, textAlign: 'auto' },
+  hint: { fontSize: 13, color: c.text2, textAlign: 'auto' },
   days: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  day: { width: 18, height: 18, borderRadius: 5, backgroundColor: '#E2E8F0' },
-  dayDone: { backgroundColor: '#22C55E' },
-});
+  day: { width: 18, height: 18, borderRadius: 5, backgroundColor: c.line },
+  dayDone: { backgroundColor: c.okSolid },
+}));

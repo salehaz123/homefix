@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../auth/AuthContext';
-import { CATEGORY_ICONS, listAppliances, type Appliance } from '../lib/appliances';
+import { listAppliances, type Appliance } from '../lib/appliances';
 import { todayYmd } from '../lib/schedule';
 import { type Task, type TaskInput } from '../lib/tasks';
 import { findTemplate, firstDueDate, templatesFor, type TaskTemplate } from '../lib/templates';
 import { isRealDate } from '../lib/warranty';
 import DateField from './DateField';
+import { makeStyles, useColors } from '../theme';
+import { Chip, IconLabel } from './ui';
+import { CATEGORY_ICON, taskThing } from './Icon';
 
 const INTERVALS = [7, 30, 90, 180, 365];
 
@@ -20,6 +23,8 @@ type Props = {
 
 /** Add / edit a maintenance task. Offers recommended tasks for the chosen appliance. */
 export default function TaskForm({ initial, applianceId: presetAppliance, onSubmit }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const { t } = useTranslation();
   const { token } = useAuth();
 
@@ -81,11 +86,12 @@ export default function TaskForm({ initial, applianceId: presetAppliance, onSubm
     <View style={styles.card}>
       <Text style={styles.label}>{t('maintenance.fields.appliance')}</Text>
       <View style={styles.chips}>
-        <Chip label={`🏠 ${t('maintenance.wholeHome')}`} active={!applianceId} onPress={() => chooseAppliance(null)} />
+        <Chip icon="home-outline" label={t('maintenance.wholeHome')} active={!applianceId} onPress={() => chooseAppliance(null)} />
         {appliances.map((a) => (
           <Chip
             key={a.id}
-            label={`${CATEGORY_ICONS[a.category]} ${a.name}`}
+            thing={CATEGORY_ICON[a.category]}
+            label={a.name}
             active={applianceId === a.id}
             onPress={() => chooseAppliance(a.id)}
           />
@@ -94,26 +100,30 @@ export default function TaskForm({ initial, applianceId: presetAppliance, onSubm
 
       {suggestions.length > 0 && (
         <>
-          <Text style={styles.label}>⭐ {t('maintenance.recommended')}</Text>
+          <IconLabel icon="star-outline" style={styles.label} text={t('maintenance.recommended')} />
           <View style={styles.chips}>
             {suggestions.map((tpl) => (
               <Chip
                 key={tpl.key}
-                label={`${tpl.icon} ${t(`templates.${tpl.key}.title`)}`}
+                thing={taskThing({ templateKey: tpl.key, appliance: null })}
+                label={t(`templates.${tpl.key}.title`)}
                 active={templateKey === tpl.key}
                 onPress={() => chooseTemplate(tpl)}
               />
             ))}
-            <Chip label={`✏️ ${t('maintenance.custom')}`} active={!templateKey} onPress={() => setTemplateKey(null)} />
+            <Chip icon="create-outline" label={t('maintenance.custom')} active={!templateKey} onPress={() => setTemplateKey(null)} />
           </View>
         </>
       )}
 
       {template ? (
         <View style={styles.tip}>
-          <Text style={styles.tipTitle}>
-            {template.icon} {t(`templates.${template.key}.title`)}
-          </Text>
+          <IconLabel
+            thing
+            icon={taskThing({ templateKey: template.key, appliance: null })}
+            style={styles.tipTitle}
+            text={t(`templates.${template.key}.title`)}
+          />
           <Text style={styles.tipText}>{t(`templates.${template.key}.tip`)}</Text>
         </View>
       ) : (
@@ -124,7 +134,7 @@ export default function TaskForm({ initial, applianceId: presetAppliance, onSubm
             value={title}
             onChangeText={setTitle}
             placeholder={t('maintenance.placeholders.title')}
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.text3}
             accessibilityLabel={t('maintenance.fields.title')}
           />
         </View>
@@ -169,52 +179,40 @@ export default function TaskForm({ initial, applianceId: presetAppliance, onSubm
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
       <Pressable style={[styles.button, busy && styles.busy]} onPress={save} disabled={busy} accessibilityRole="button">
-        {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>{t('common.save')}</Text>}
+        {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>{t('common.save')}</Text>}
       </Pressable>
     </View>
   );
 }
 
-function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={[styles.chip, active && styles.chipActive]}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: active }}
-    >
-      <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
-    </Pressable>
-  );
-}
 
-const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 20, gap: 12, borderWidth: 1, borderColor: '#E2E8F0' },
-  label: { fontSize: 13, fontWeight: '600', color: '#334155', marginBottom: 2, textAlign: 'auto' },
+const useStyles = makeStyles((c) => ({
+  card: { backgroundColor: c.card, borderRadius: 16, padding: 20, gap: 12, borderWidth: 1, borderColor: c.line },
+  label: { fontSize: 13, fontWeight: '600', color: c.textMid, marginBottom: 2, textAlign: 'auto' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
-  chipActive: { backgroundColor: '#1E40AF', borderColor: '#1E40AF' },
-  chipText: { fontSize: 13, color: '#334155' },
-  chipTextActive: { color: '#FFFFFF', fontWeight: '600' },
-  tip: { backgroundColor: '#EFF6FF', borderRadius: 12, padding: 14, gap: 4 },
-  tipTitle: { fontSize: 15, fontWeight: '700', color: '#1E3A8A', textAlign: 'auto' },
-  tipText: { fontSize: 14, color: '#1E40AF', textAlign: 'auto' },
+  chip: { borderWidth: 1, borderColor: c.line2, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  chipActive: { backgroundColor: c.primary, borderColor: c.primary },
+  chipText: { fontSize: 13, color: c.textMid },
+  chipTextActive: { color: c.onPrimary, fontWeight: '600' },
+  tip: { backgroundColor: c.accentSoft, borderRadius: 12, padding: 14, gap: 4 },
+  tipTitle: { fontSize: 15, fontWeight: '700', color: c.accent, textAlign: 'auto' },
+  tipText: { fontSize: 14, color: c.accent, textAlign: 'auto' },
   input: {
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: c.line2,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 15,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: c.card2,
     textAlign: 'auto',
   },
   multiline: { minHeight: 70, textAlignVertical: 'top' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  inline: { fontSize: 14, color: '#334155' },
+  inline: { fontSize: 14, color: c.textMid },
   days: { width: 80, textAlign: 'center' },
-  error: { color: '#B91C1C', fontSize: 14, textAlign: 'auto' },
-  button: { backgroundColor: '#1E40AF', borderRadius: 10, paddingVertical: 14, alignItems: 'center', marginTop: 4 },
+  error: { color: c.danger, fontSize: 14, textAlign: 'auto' },
+  button: { backgroundColor: c.primary, borderRadius: 10, paddingVertical: 14, alignItems: 'center', marginTop: 4 },
   busy: { opacity: 0.7 },
-  buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
-});
+  buttonText: { color: c.onPrimary, fontSize: 16, fontWeight: '600' },
+}));

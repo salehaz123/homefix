@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -8,9 +8,13 @@ import type { Appliance } from '../lib/appliances';
 import { createTask, listTasks, type Task } from '../lib/tasks';
 import { firstDueDate, templatesFor } from '../lib/templates';
 import TaskRow from './TaskRow';
+import { makeStyles, useColors } from '../theme';
+import { IconLabel } from './ui';
 
 /** On an appliance page: its maintenance tasks, with one tap to add all the recommended ones. */
 export default function MaintenanceSection({ appliance }: { appliance: Appliance }) {
+  const styles = useStyles();
+  const colors = useColors();
   const { t } = useTranslation();
   const { token } = useAuth();
   const [tasks, setTasks] = useState<Task[] | null>(null);
@@ -55,10 +59,10 @@ export default function MaintenanceSection({ appliance }: { appliance: Appliance
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>🗓️ {t('maintenance.sectionTitle')}</Text>
+      <IconLabel icon="calendar-outline" style={styles.title} text={t('maintenance.sectionTitle')} />
 
       {!tasks ? (
-        <ActivityIndicator color="#1E40AF" />
+        <ActivityIndicator color={colors.accent} />
       ) : tasks.length === 0 ? (
         <Text style={styles.muted}>{t('maintenance.noTasksForAppliance')}</Text>
       ) : (
@@ -68,9 +72,9 @@ export default function MaintenanceSection({ appliance }: { appliance: Appliance
       {tasks && missing.length > 0 && (
         <Pressable style={styles.recommend} onPress={addRecommended} disabled={adding} accessibilityRole="button">
           {adding ? (
-            <ActivityIndicator color="#1E40AF" />
+            <ActivityIndicator color={colors.accent} />
           ) : (
-            <Text style={styles.recommendText}>⭐ {t('maintenance.addRecommended', { n: missing.length })}</Text>
+            <IconLabel icon="star-outline" style={styles.recommendText} text={t('maintenance.addRecommended', { n: missing.length })} />
           )}
         </Pressable>
       )}
@@ -86,12 +90,12 @@ export default function MaintenanceSection({ appliance }: { appliance: Appliance
   );
 }
 
-const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 20, gap: 12, borderWidth: 1, borderColor: '#E2E8F0' },
-  title: { fontSize: 17, fontWeight: '700', color: '#0F172A', textAlign: 'auto' },
-  muted: { fontSize: 13, color: '#64748B', textAlign: 'auto' },
-  recommend: { backgroundColor: '#EFF6FF', borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
-  recommendText: { color: '#1E40AF', fontWeight: '600', fontSize: 15 },
-  add: { borderWidth: 1, borderColor: '#1E40AF', borderStyle: 'dashed', borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
-  addText: { color: '#1E40AF', fontWeight: '600', fontSize: 15 },
-});
+const useStyles = makeStyles((c) => ({
+  card: { backgroundColor: c.card, borderRadius: 16, padding: 20, gap: 12, borderWidth: 1, borderColor: c.line },
+  title: { fontSize: 17, fontWeight: '700', color: c.text, textAlign: 'auto' },
+  muted: { fontSize: 13, color: c.text2, textAlign: 'auto' },
+  recommend: { backgroundColor: c.accentSoft, borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
+  recommendText: { color: c.accent, fontWeight: '600', fontSize: 15 },
+  add: { borderWidth: 1, borderColor: c.primary, borderStyle: 'dashed', borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
+  addText: { color: c.accent, fontWeight: '600', fontSize: 15 },
+}));

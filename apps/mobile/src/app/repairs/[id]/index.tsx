@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -8,14 +8,18 @@ import DocumentsSection from '../../../components/DocumentsSection';
 import { StatusBadge } from '../../../components/RepairCard';
 import Screen from '../../../components/Screen';
 import ScreenHeader from '../../../components/ScreenHeader';
-import { CATEGORY_ICONS } from '../../../lib/appliances';
 import { deleteRepair, formatShekel, getRepair, toInput, updateRepair, type Repair } from '../../../lib/repairs';
 import { todayYmd } from '../../../lib/schedule';
+import { makeStyles, useColors } from '../../../theme';
+import { HeaderButton, IconLabel, SkeletonList } from '../../../components/ui';
+import { CATEGORY_ICON } from '../../../components/Icon';
 
 const ltr = (s: string) => `⁦${s}⁩`;
 
 /** One repair: details, call the technician, mark fixed, invoices and photos, edit, delete. */
 export default function RepairPage() {
+  const styles = useStyles();
+  const colors = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
   const { token } = useAuth();
@@ -66,19 +70,18 @@ export default function RepairPage() {
   if (!repair) {
     return (
       <Screen>
-        <ActivityIndicator size="large" color="#1E40AF" style={styles.loader} />
+        <SkeletonList count={2} />
       </Screen>
     );
   }
 
   const editButton = (
-    <Pressable
-      style={styles.editButton}
+    <HeaderButton
+      label={t('common.edit')}
+      icon="create-outline"
+      tone="outline"
       onPress={() => router.push({ pathname: '/repairs/[id]/edit', params: { id } })}
-      accessibilityRole="button"
-    >
-      <Text style={styles.editText}>✏️ {t('common.edit')}</Text>
-    </Pressable>
+    />
   );
 
   const rows: [string, string | null][] = [
@@ -100,9 +103,7 @@ export default function RepairPage() {
             onPress={() => router.push({ pathname: '/appliances/[id]', params: { id: repair.appliance.id } })}
             accessibilityRole="link"
           >
-            <Text style={styles.link}>
-              {CATEGORY_ICONS[repair.appliance.category]} {repair.appliance.name}
-            </Text>
+            <IconLabel thing icon={CATEGORY_ICON[repair.appliance.category]} style={styles.link} text={repair.appliance.name} />
           </Pressable>
           {rows
             .filter(([, v]) => v)
@@ -115,14 +116,14 @@ export default function RepairPage() {
 
           {repair.status !== 'FIXED' && (
             <Pressable style={[styles.fixedButton, busy && styles.busy]} onPress={markFixed} disabled={busy} accessibilityRole="button">
-              {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.fixedText}>✓ {t('repairs.markFixed')}</Text>}
+              {busy ? <ActivityIndicator color={colors.onPrimary} /> : <IconLabel icon="checkmark-circle" style={styles.fixedText} text={t('repairs.markFixed')} />}
             </Pressable>
           )}
         </View>
 
         {(repair.technicianName || repair.technicianPhone || repair.company) && (
           <View style={styles.card}>
-            <Text style={styles.section}>👷 {t('repairs.technician')}</Text>
+            <IconLabel icon="person-outline" style={styles.section} text={t('repairs.technician')} />
             {repair.technicianName ? <Text style={styles.text}>{repair.technicianName}</Text> : null}
             {repair.company ? <Text style={styles.muted}>{repair.company}</Text> : null}
             {repair.technicianPhone ? (
@@ -131,9 +132,7 @@ export default function RepairPage() {
                 onPress={() => Linking.openURL(`tel:${repair.technicianPhone!.replace(/[\s-]/g, '')}`)}
                 accessibilityRole="button"
               >
-                <Text style={styles.callText}>
-                  📞 {t('repairs.call')} {ltr(repair.technicianPhone)}
-                </Text>
+                <IconLabel icon="call-outline" style={styles.callText} text={`${t('repairs.call')} ${ltr(repair.technicianPhone)}`} />
               </Pressable>
             ) : null}
           </View>
@@ -149,26 +148,26 @@ export default function RepairPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   loader: { marginTop: 32 },
-  error: { color: '#B91C1C', textAlign: 'center', marginTop: 24 },
+  error: { color: c.danger, textAlign: 'center', marginTop: 24 },
   gap: { gap: 16 },
-  editButton: { borderWidth: 1, borderColor: '#1E40AF', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  editText: { color: '#1E40AF', fontWeight: '600', fontSize: 14 },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 20, gap: 10, borderWidth: 1, borderColor: '#E2E8F0' },
-  title: { fontSize: 20, fontWeight: '700', color: '#0F172A', textAlign: 'auto' },
-  text: { fontSize: 15, color: '#334155', textAlign: 'auto' },
-  muted: { fontSize: 14, color: '#64748B', textAlign: 'auto' },
-  link: { fontSize: 15, color: '#1E40AF', fontWeight: '600', textAlign: 'auto' },
-  section: { fontSize: 17, fontWeight: '700', color: '#0F172A', textAlign: 'auto' },
-  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, borderTopWidth: 1, borderTopColor: '#F1F5F9', paddingTop: 8 },
-  rowLabel: { fontSize: 14, color: '#64748B' },
-  rowValue: { fontSize: 14, color: '#0F172A', fontWeight: '600' },
-  fixedButton: { backgroundColor: '#16A34A', borderRadius: 10, paddingVertical: 12, alignItems: 'center', marginTop: 4 },
+  editButton: { borderWidth: 1, borderColor: c.primary, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  editText: { color: c.accent, fontWeight: '600', fontSize: 14 },
+  card: { backgroundColor: c.card, borderRadius: 16, padding: 20, gap: 10, borderWidth: 1, borderColor: c.line },
+  title: { fontSize: 20, fontWeight: '700', color: c.text, textAlign: 'auto' },
+  text: { fontSize: 15, color: c.textMid, textAlign: 'auto' },
+  muted: { fontSize: 14, color: c.text2, textAlign: 'auto' },
+  link: { fontSize: 15, color: c.accent, fontWeight: '600', textAlign: 'auto' },
+  section: { fontSize: 17, fontWeight: '700', color: c.text, textAlign: 'auto' },
+  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, borderTopWidth: 1, borderTopColor: c.line, paddingTop: 8 },
+  rowLabel: { fontSize: 14, color: c.text2 },
+  rowValue: { fontSize: 14, color: c.text, fontWeight: '600' },
+  fixedButton: { backgroundColor: c.okSolid, borderRadius: 10, paddingVertical: 12, alignItems: 'center', marginTop: 4 },
   busy: { opacity: 0.7 },
-  fixedText: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
-  call: { backgroundColor: '#EFF6FF', borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
-  callText: { color: '#1E40AF', fontSize: 15, fontWeight: '600' },
-  deleteButton: { paddingVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: '#FCA5A5', alignItems: 'center' },
-  deleteText: { color: '#B91C1C', fontSize: 15, fontWeight: '600' },
-});
+  fixedText: { color: c.onPrimary, fontSize: 15, fontWeight: '600' },
+  call: { backgroundColor: c.accentSoft, borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
+  callText: { color: c.accent, fontSize: 15, fontWeight: '600' },
+  deleteButton: { paddingVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: c.dangerLine, alignItems: 'center' },
+  deleteText: { color: c.danger, fontSize: 15, fontWeight: '600' },
+}));

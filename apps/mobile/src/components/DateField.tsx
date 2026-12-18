@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
+import { makeStyles } from '../theme';
 
 // Phone version (Android / iOS). The website uses DateField.web.tsx instead.
 
@@ -17,6 +18,7 @@ const fromYmd = (s: string) => {
 
 /** Tap to pick a date from a calendar. Value is "YYYY-MM-DD" or "" (no date). */
 export default function DateField({ label, value, onChange }: Props) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [showIos, setShowIos] = useState(false);
 
@@ -60,20 +62,20 @@ export default function DateField({ label, value, onChange }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   wrap: { flex: 1 },
-  label: { fontSize: 13, fontWeight: '600', color: '#334155', marginBottom: 4, textAlign: 'auto' },
+  label: { fontSize: 13, fontWeight: '600', color: c.textMid, marginBottom: 4, textAlign: 'auto' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   input: {
     flex: 1,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: c.line2,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 11,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: c.card2,
   },
-  value: { fontSize: 15, color: '#0F172A' },
-  placeholder: { fontSize: 15, color: '#94A3B8' },
-  clear: { fontSize: 16, color: '#64748B', padding: 4 },
-});
+  value: { fontSize: 15, color: c.text },
+  placeholder: { fontSize: 15, color: c.text3 },
+  clear: { fontSize: 16, color: c.text2, padding: 4 },
+}));

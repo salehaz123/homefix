@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../auth/AuthContext';
-import { CATEGORY_ICONS, listAppliances, type Appliance } from '../lib/appliances';
-import { REPAIR_STATUSES, STATUS_ICONS, toInput, type Repair, type RepairInput, type RepairStatus } from '../lib/repairs';
+import { listAppliances, type Appliance } from '../lib/appliances';
+import { REPAIR_STATUSES, toInput, type Repair, type RepairInput, type RepairStatus } from '../lib/repairs';
 import { todayYmd } from '../lib/schedule';
 import { isRealDate } from '../lib/warranty';
 import DateField from './DateField';
+import { makeStyles, useColors } from '../theme';
+import { Chip, IconLabel } from './ui';
+import { CATEGORY_ICON, REPAIR_STATUS_ICON } from './Icon';
 
 type Props = {
   initial?: Repair; // given when editing
@@ -19,6 +22,8 @@ type Props = {
 
 /** Report a fault or log a repair: what happened, status, dates, cost and the technician. */
 export default function RepairForm({ initial, applianceId: preset, title: presetTitle, details: presetDetails, onSubmit }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const { t } = useTranslation();
   const { token } = useAuth();
   const start = initial ? toInput(initial) : null;
@@ -80,7 +85,7 @@ export default function RepairForm({ initial, applianceId: preset, title: preset
     }
   }
 
-  if (!appliances) return <ActivityIndicator size="large" color="#1E40AF" style={styles.loader} />;
+  if (!appliances) return <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />;
 
   if (appliances.length === 0) {
     // Can't log a repair without an appliance.
@@ -98,7 +103,8 @@ export default function RepairForm({ initial, applianceId: preset, title: preset
         {appliances.map((a) => (
           <Chip
             key={a.id}
-            label={`${CATEGORY_ICONS[a.category]} ${a.name}`}
+            thing={CATEGORY_ICON[a.category]}
+            label={a.name}
             active={applianceId === a.id}
             onPress={() => setApplianceId(a.id)}
           />
@@ -117,7 +123,7 @@ export default function RepairForm({ initial, applianceId: preset, title: preset
       <Text style={styles.label}>{t('repairs.fields.status')}</Text>
       <View style={styles.chips}>
         {REPAIR_STATUSES.map((s) => (
-          <Chip key={s} label={`${STATUS_ICONS[s]} ${t(`repairs.status.${s}`)}`} active={status === s} onPress={() => chooseStatus(s)} />
+          <Chip key={s} icon={REPAIR_STATUS_ICON[s]} label={t(`repairs.status.${s}`)} active={status === s} onPress={() => chooseStatus(s)} />
         ))}
       </View>
 
@@ -128,7 +134,7 @@ export default function RepairForm({ initial, applianceId: preset, title: preset
 
       <Field label={`${t('repairs.fields.cost')} (₪)`} value={cost} onChange={setCost} placeholder="0.00" keyboard="decimal-pad" />
 
-      <Text style={styles.section}>👷 {t('repairs.technician')}</Text>
+      <IconLabel icon="person-outline" style={styles.section} text={t('repairs.technician')} />
       <View style={styles.row}>
         <Field label={t('repairs.fields.technicianName')} value={technicianName} onChange={setTechnicianName} half />
         <Field
@@ -145,24 +151,12 @@ export default function RepairForm({ initial, applianceId: preset, title: preset
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
       <Pressable style={[styles.button, busy && styles.busy]} onPress={save} disabled={busy} accessibilityRole="button">
-        {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>{t('common.save')}</Text>}
+        {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>{t('common.save')}</Text>}
       </Pressable>
     </View>
   );
 }
 
-function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={[styles.chip, active && styles.chipActive]}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: active }}
-    >
-      <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
-    </Pressable>
-  );
-}
 
 function Field(props: {
   label: string;
@@ -173,6 +167,8 @@ function Field(props: {
   multiline?: boolean;
   keyboard?: 'decimal-pad' | 'phone-pad';
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={props.half ? styles.half : undefined}>
       <Text style={styles.label}>{props.label}</Text>
@@ -181,7 +177,7 @@ function Field(props: {
         value={props.value}
         onChangeText={props.onChange}
         placeholder={props.placeholder}
-        placeholderTextColor="#94A3B8"
+        placeholderTextColor={colors.text3}
         multiline={props.multiline}
         keyboardType={props.keyboard}
         accessibilityLabel={props.label}
@@ -190,32 +186,32 @@ function Field(props: {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   loader: { marginTop: 32 },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 20, gap: 12, borderWidth: 1, borderColor: '#E2E8F0' },
-  label: { fontSize: 13, fontWeight: '600', color: '#334155', marginBottom: 2, textAlign: 'auto' },
-  section: { fontSize: 15, fontWeight: '700', color: '#0F172A', marginTop: 4, textAlign: 'auto' },
-  muted: { fontSize: 14, color: '#64748B', textAlign: 'auto' },
+  card: { backgroundColor: c.card, borderRadius: 16, padding: 20, gap: 12, borderWidth: 1, borderColor: c.line },
+  label: { fontSize: 13, fontWeight: '600', color: c.textMid, marginBottom: 2, textAlign: 'auto' },
+  section: { fontSize: 15, fontWeight: '700', color: c.text, marginTop: 4, textAlign: 'auto' },
+  muted: { fontSize: 14, color: c.text2, textAlign: 'auto' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
-  chipActive: { backgroundColor: '#1E40AF', borderColor: '#1E40AF' },
-  chipText: { fontSize: 13, color: '#334155' },
-  chipTextActive: { color: '#FFFFFF', fontWeight: '600' },
+  chip: { borderWidth: 1, borderColor: c.line2, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  chipActive: { backgroundColor: c.primary, borderColor: c.primary },
+  chipText: { fontSize: 13, color: c.textMid },
+  chipTextActive: { color: c.onPrimary, fontWeight: '600' },
   row: { flexDirection: 'row', gap: 12 },
   half: { flex: 1 },
   input: {
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: c.line2,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 15,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: c.card2,
     textAlign: 'auto',
   },
   multiline: { minHeight: 70, textAlignVertical: 'top' },
-  error: { color: '#B91C1C', fontSize: 14, textAlign: 'auto' },
-  button: { backgroundColor: '#1E40AF', borderRadius: 10, paddingVertical: 14, alignItems: 'center', marginTop: 4 },
+  error: { color: c.danger, fontSize: 14, textAlign: 'auto' },
+  button: { backgroundColor: c.primary, borderRadius: 10, paddingVertical: 14, alignItems: 'center', marginTop: 4 },
   busy: { opacity: 0.7 },
-  buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
-});
+  buttonText: { color: c.onPrimary, fontSize: 16, fontWeight: '600' },
+}));

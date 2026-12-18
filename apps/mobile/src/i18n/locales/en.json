@@ -47,7 +47,8 @@
     "delete": "Delete",
     "edit": "Edit",
     "pickDate": "Pick a date",
-    "clear": "Clear"
+    "clear": "Clear",
+    "loading": "Loading…"
   },
   "appliances": {
     "add": "Add",
@@ -78,7 +79,8 @@
     "search": "Search by name, brand or room",
     "filterAll": "All",
     "noResults": "Nothing matches your search.",
-    "notFound": "This appliance was not found."
+    "notFound": "This appliance was not found.",
+    "emptyTitle": "No appliances yet"
   },
   "categories": {
     "AIR_CONDITIONER": "Air conditioner",
@@ -192,7 +194,8 @@
     "errors": {
       "TITLE_REQUIRED": "Please write what needs to be done.",
       "INTERVAL_INVALID": "How often must be between 1 and 3650 days."
-    }
+    },
+    "emptyTitle": "No maintenance yet"
   },
   "templates": {
     "AC_FILTER": {
@@ -322,7 +325,8 @@
       "COST_INVALID": "Cost must be a number like 350 or 349.90.",
       "PHONE_INVALID": "Please enter a valid phone number."
     },
-    "reportShort": "Report"
+    "reportShort": "Report",
+    "emptyTitle": "No faults so far"
   },
   "language": {
     "label": "Language",
@@ -374,7 +378,8 @@
     "allow": "Allow alerts",
     "settingsShort": "Settings",
     "warrantyTomorrowBody": "{{name}}: warranty ends tomorrow ({{date}}). Check it now while repairs are still free.",
-    "taskOverdueOneBody": "{{title}} is 1 day late."
+    "taskOverdueOneBody": "{{title}} is 1 day late.",
+    "unreadCount": "{{count}} new"
   },
   "nightCheck": {
     "title": "Night Check",
@@ -760,5 +765,9 @@
     "addFirst": "Add your first appliance",
     "loadError": "Could not load your home. Check your connection.",
     "retry": "Try again"
+  },
+  "theme": {
+    "toDark": "Dark mode",
+    "toLight": "Light mode"
   }
 }

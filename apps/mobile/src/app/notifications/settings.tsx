@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -16,18 +16,22 @@ import {
 import { toggleItem } from '../../lib/nightCheck';
 import {
   getSettings,
-  NIGHT_ICONS,
   NIGHT_ITEMS,
   NIGHT_TIMES,
   saveSettings,
   type NotificationSettings,
 } from '../../lib/notifications';
 import { syncDeviceAlerts } from '../../lib/syncDeviceAlerts';
+import { makeStyles, useColors } from '../../theme';
+import { IconLabel } from '../../components/ui';
+import { Icon, NIGHT_ICON, type IconName } from '../../components/Icon';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
 /** What to be reminded about, when the night check comes, and alerts on this phone. */
 export default function NotificationSettingsPage() {
+  const styles = useStyles();
+  const colors = useColors();
   const { t } = useTranslation();
   const { token } = useAuth();
   const [settings, setSettings] = useState<NotificationSettings | null>(null);
@@ -78,7 +82,7 @@ export default function NotificationSettingsPage() {
         {saveState === 'error' ? (
           <Text style={styles.error}>{t('notifications.loadError')}</Text>
         ) : (
-          <ActivityIndicator size="large" color="#1E40AF" style={styles.loader} />
+          <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />
         )}
       </Screen>
     );
@@ -98,21 +102,21 @@ export default function NotificationSettingsPage() {
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{t('notifications.remindMe')}</Text>
           <ToggleRow
-            icon="🛡️"
+            icon="shield-checkmark-outline"
             label={t('notifications.warrantyToggle')}
             hint={t('notifications.warrantyToggleHint')}
             value={settings.warranty}
             onChange={(warranty) => update({ ...settings, warranty })}
           />
           <ToggleRow
-            icon="🔧"
+            icon="build-outline"
             label={t('notifications.maintenanceToggle')}
             hint={t('notifications.maintenanceToggleHint')}
             value={settings.maintenance}
             onChange={(maintenance) => update({ ...settings, maintenance })}
           />
           <ToggleRow
-            icon="🌙"
+            icon="moon-outline"
             label={t('notifications.nightToggle')}
             hint={t('notifications.nightToggleHint')}
             value={settings.nightCheck}
@@ -153,9 +157,12 @@ export default function NotificationSettingsPage() {
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: active }}
                   >
-                    <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                      {NIGHT_ICONS[item]} {t(`nightCheck.items.${item}.name`)}
-                    </Text>
+                    <IconLabel
+                      thing
+                      icon={NIGHT_ICON[item]}
+                      style={[styles.chipText, active && styles.chipTextActive]}
+                      text={t(`nightCheck.items.${item}.name`)}
+                    />
                   </Pressable>
                 );
               })}
@@ -164,7 +171,7 @@ export default function NotificationSettingsPage() {
         )}
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>📱 {t('notifications.thisDevice')}</Text>
+          <IconLabel icon="phone-portrait-outline" style={styles.cardTitle} text={t('notifications.thisDevice')} />
           {!deviceAlertsSupported ? (
             <Text style={styles.hint}>{t('notifications.webHint')}</Text>
           ) : permission === 'granted' ? (
@@ -175,7 +182,7 @@ export default function NotificationSettingsPage() {
             <>
               <Text style={styles.hint}>{t('notifications.deviceAsk')}</Text>
               <Pressable style={styles.button} onPress={allowOnDevice} accessibilityRole="button">
-                <Text style={styles.buttonText}>🔔 {t('notifications.allow')}</Text>
+                <IconLabel icon="notifications-outline" style={styles.buttonText} text={t('notifications.allow')} />
               </Pressable>
             </>
           )}
@@ -186,9 +193,13 @@ export default function NotificationSettingsPage() {
 }
 
 function ToggleRow(props: { icon: string; label: string; hint: string; value: boolean; onChange: (v: boolean) => void }) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={styles.toggleRow}>
-      <Text style={styles.toggleIcon}>{props.icon}</Text>
+      <View style={styles.toggleIcon}>
+        <Icon name={props.icon as IconName} size={20} color={colors.accent} />
+      </View>
       <View style={styles.toggleTexts}>
         <Text style={styles.toggleLabel}>{props.label}</Text>
         <Text style={styles.hint}>{props.hint}</Text>
@@ -198,25 +209,25 @@ function ToggleRow(props: { icon: string; label: string; hint: string; value: bo
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   loader: { marginTop: 32 },
-  error: { color: '#B91C1C' },
-  status: { minHeight: 18, fontSize: 13, color: '#15803D', textAlign: 'center', marginBottom: 4 },
+  error: { color: c.danger },
+  status: { minHeight: 18, fontSize: 13, color: c.okText, textAlign: 'center', marginBottom: 4 },
   gap: { gap: 16 },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16, gap: 12, borderWidth: 1, borderColor: '#E2E8F0' },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: '#0F172A', textAlign: 'auto' },
+  card: { backgroundColor: c.card, borderRadius: 16, padding: 16, gap: 12, borderWidth: 1, borderColor: c.line },
+  cardTitle: { fontSize: 16, fontWeight: '700', color: c.text, textAlign: 'auto' },
   spaced: { marginTop: 8 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  toggleIcon: { fontSize: 22 },
+  toggleIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
   toggleTexts: { flex: 1, gap: 2 },
-  toggleLabel: { fontSize: 15, fontWeight: '600', color: '#0F172A', textAlign: 'auto' },
-  hint: { fontSize: 13, color: '#64748B', textAlign: 'auto' },
-  ok: { fontSize: 14, color: '#15803D', fontWeight: '600', textAlign: 'auto' },
+  toggleLabel: { fontSize: 15, fontWeight: '600', color: c.text, textAlign: 'auto' },
+  hint: { fontSize: 13, color: c.text2, textAlign: 'auto' },
+  ok: { fontSize: 14, color: c.okText, fontWeight: '600', textAlign: 'auto' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: '#CBD5E1' },
-  chipActive: { backgroundColor: '#1E40AF', borderColor: '#1E40AF' },
-  chipText: { fontSize: 14, color: '#334155' },
-  chipTextActive: { color: '#FFFFFF', fontWeight: '600' },
-  button: { backgroundColor: '#1E40AF', borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
-  buttonText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
-});
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: c.line2 },
+  chipActive: { backgroundColor: c.primary, borderColor: c.primary },
+  chipText: { fontSize: 14, color: c.textMid },
+  chipTextActive: { color: c.onPrimary, fontWeight: '600' },
+  button: { backgroundColor: c.primary, borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
+  buttonText: { color: c.onPrimary, fontWeight: '700', fontSize: 15 },
+}));

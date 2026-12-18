@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { isRTL } from '../i18n';
-import { colors } from '../theme';
+import { makeStyles, useColors } from '../theme';
 import { Icon } from './Icon';
 
 type Props = {
@@ -18,6 +18,8 @@ type Props = {
 
 /** Title row: a back button (except on main sections), the title, and an optional button at the end. */
 export default function ScreenHeader({ title, right, parent = '/', root = false }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const { t, i18n } = useTranslation();
   const goBack = () => (router.canGoBack() ? router.back() : router.replace(parent));
 
@@ -37,23 +39,24 @@ export default function ScreenHeader({ title, right, parent = '/', root = false 
 }
 
 /** ">" that points the reading direction (left in Arabic and Hebrew). */
-export function Chevron({ color = colors.text2 }: { color?: string }) {
+export function Chevron({ color }: { color?: string }) {
   const { i18n } = useTranslation();
-  return <Icon name={isRTL(i18n.language) ? 'chevron-back' : 'chevron-forward'} size={18} color={color} />;
+  const colors = useColors();
+  return <Icon name={isRTL(i18n.language) ? 'chevron-back' : 'chevron-forward'} size={18} color={color ?? colors.text2} />;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16, minHeight: 42 },
   back: {
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: c.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { flex: 1, fontSize: 22, fontWeight: '800', color: colors.text, textAlign: 'auto' },
+  title: { flex: 1, fontSize: 22, fontWeight: '800', color: c.text, textAlign: 'auto' },
   end: { alignItems: 'flex-end' },
-});
+}));

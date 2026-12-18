@@ -1,24 +1,26 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
-import { colors } from '../theme';
+import { makeStyles, useColors, type Palette } from '../theme';
 import { Icon, type IconName } from './Icon';
 
-type Action = { key: string; icon: IconName; color: string; href: Href; main?: boolean };
+type Action = { key: string; icon: IconName; color: keyof Pick<Palette, 'accent' | 'danger' | 'ok' | 'violet' | 'warn'>; href: Href; main?: boolean };
 
 const ACTIONS: Action[] = [
-  { key: 'ask', icon: 'chatbubble-ellipses-outline', color: colors.accent, href: '/assistant', main: true },
-  { key: 'addAppliance', icon: 'add-circle-outline', color: colors.accent, href: '/appliances/new' },
-  { key: 'reportFault', icon: 'construct-outline', color: colors.red, href: '/repairs/new' },
-  { key: 'addReminder', icon: 'alarm-outline', color: colors.green, href: '/maintenance/new' },
-  { key: 'nightCheck', icon: 'moon-outline', color: '#6D28D9', href: '/night-check' },
-  { key: 'guides', icon: 'book-outline', color: colors.amber, href: '/knowledge' },
+  { key: 'ask', icon: 'chatbubble-ellipses-outline', color: 'accent', href: '/assistant', main: true },
+  { key: 'addAppliance', icon: 'add-circle-outline', color: 'accent', href: '/appliances/new' },
+  { key: 'reportFault', icon: 'construct-outline', color: 'danger', href: '/repairs/new' },
+  { key: 'addReminder', icon: 'alarm-outline', color: 'ok', href: '/maintenance/new' },
+  { key: 'nightCheck', icon: 'moon-outline', color: 'violet', href: '/night-check' },
+  { key: 'guides', icon: 'book-outline', color: 'warn', href: '/knowledge' },
 ];
 
 /** The sheet that opens from the + button: everything you do often, one tap away. */
 export default function QuickActions({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const styles = useStyles();
+  const colors = useColors();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
 
@@ -46,8 +48,8 @@ export default function QuickActions({ open, onClose }: { open: boolean; onClose
               onPress={() => go(a.href)}
               accessibilityRole="button"
             >
-              <Icon name={a.icon} size={26} color={a.color} />
-              <Text style={[styles.itemText, a.main && { color: colors.accent }]}>{t(`quick.${a.key}`)}</Text>
+              <Icon name={a.icon} size={26} color={colors[a.color]} />
+              <Text style={[styles.itemText, a.main && { color: 'accent' }]}>{t(`quick.${a.key}`)}</Text>
             </Pressable>
           ))}
         </View>
@@ -56,10 +58,10 @@ export default function QuickActions({ open, onClose }: { open: boolean; onClose
   );
 }
 
-const styles = StyleSheet.create({
-  dim: { flex: 1, backgroundColor: 'rgba(15,23,42,0.45)' },
+const useStyles = makeStyles((c) => ({
+  dim: { flex: 1, backgroundColor: c.overlay },
   sheet: {
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     borderTopLeftRadius: 26,
     borderTopRightRadius: 26,
     paddingHorizontal: 16,
@@ -68,20 +70,20 @@ const styles = StyleSheet.create({
     maxWidth: 560,
     alignSelf: 'center',
   },
-  grab: { width: 42, height: 5, borderRadius: 3, backgroundColor: '#CBD5E1', alignSelf: 'center', marginBottom: 8 },
+  grab: { width: 42, height: 5, borderRadius: 3, backgroundColor: c.line2, alignSelf: 'center', marginBottom: 8 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  title: { fontSize: 18, fontWeight: '700', color: colors.text },
+  title: { fontSize: 18, fontWeight: '700', color: c.text },
   close: { padding: 6 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   item: {
     flexBasis: '47%',
     flexGrow: 1,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: c.line,
     borderRadius: 16,
     padding: 14,
     gap: 8,
   },
-  itemMain: { backgroundColor: colors.accentSoft, borderColor: colors.accentSoft },
-  itemText: { fontSize: 14, fontWeight: '600', color: colors.text, textAlign: 'auto' },
-});
+  itemMain: { backgroundColor: c.accentSoft, borderColor: c.accentSoft },
+  itemText: { fontSize: 14, fontWeight: '600', color: c.text, textAlign: 'auto' },
+}));
