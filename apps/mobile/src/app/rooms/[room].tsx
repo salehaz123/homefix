@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -14,10 +14,13 @@ import { dueStatus } from '../../lib/schedule';
 import { listTasks, taskTitle, type Task } from '../../lib/tasks';
 import { warrantyStatus } from '../../lib/warranty';
 import { isRTL } from '../../i18n';
-import { colors, statusColors, textDir } from '../../theme';
+import { makeStyles, textDir, useColors, useStatusColors } from '../../theme';
 
 /** One room: its appliances (with how each is doing), what's coming up there, and what happened there. */
 export default function RoomPage() {
+  const statusColors = useStatusColors();
+  const styles = useStyles();
+  const colors = useColors();
   const { room } = useLocalSearchParams<{ room: string }>();
   const key = room === '-' ? '' : roomKey(room ?? '');
   const { t, i18n } = useTranslation();
@@ -145,6 +148,8 @@ export default function RoomPage() {
 }
 
 function StatusPill({ status, appliance }: { status: RoomStatus; appliance: Appliance }) {
+  const statusColors = useStatusColors();
+  const styles = useStyles();
   const { t } = useTranslation();
   const w = warrantyStatus(appliance.warrantyUntil);
   const label =
@@ -165,28 +170,28 @@ function StatusPill({ status, appliance }: { status: RoomStatus; appliance: Appl
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   loader: { marginTop: 32 },
   gap: { gap: 10 },
   flex: { flex: 1, gap: 2 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 },
-  heroIcon: { width: 54, height: 54, borderRadius: 16, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
-  heroText: { fontSize: 15, color: colors.text2 },
+  heroIcon: { width: 54, height: 54, borderRadius: 16, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  heroText: { fontSize: 15, color: c.text2 },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: c.line,
     borderRadius: 16,
     padding: 12,
   },
   icon: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   iconSm: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 15, fontWeight: '700', color: colors.text, textAlign: 'auto' },
-  sub: { fontSize: 13, color: colors.text2, textAlign: 'auto' },
+  title: { fontSize: 15, fontWeight: '700', color: c.text, textAlign: 'auto' },
+  sub: { fontSize: 13, color: c.text2, textAlign: 'auto' },
   pill: { alignSelf: 'flex-start', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2, marginTop: 4 },
   pillText: { fontSize: 12, fontWeight: '700' },
-  section: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: 8, textAlign: 'auto' },
-});
+  section: { fontSize: 17, fontWeight: '700', color: c.text, marginTop: 8, textAlign: 'auto' },
+}));

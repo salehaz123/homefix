@@ -1,21 +1,39 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../../auth/AuthContext';
+import { Icon, type IconName } from '../../components/Icon';
 import Screen from '../../components/Screen';
 import ScreenHeader from '../../components/ScreenHeader';
 import TaskRow from '../../components/TaskRow';
+import { EmptyState, Grid, HeaderButton, LoadError, SkeletonList } from '../../components/ui';
 import { dueStatus } from '../../lib/schedule';
 import { listTasks, type Task } from '../../lib/tasks';
+import { makeStyles, useColors, type Palette } from '../../theme';
 
 const GROUPS = ['overdue', 'thisWeek', 'later'] as const;
+type Group = (typeof GROUPS)[number];
+
+const GROUP_LOOK: Record<Group, { icon: IconName; color: (c: Palette) => string; bg: (c: Palette) => string }> = {
+  overdue: { icon: 'alert-circle', color: (c) => c.danger, bg: (c) => c.dangerSoft },
+  thisWeek: { icon: 'time', color: (c) => c.warn, bg: (c) => c.warnSoft },
+  later: { icon: 'calendar', color: (c) => c.accent, bg: (c) => c.accentSoft },
+};
+
+const groupOf = (task: Task): Group => {
+  const { status } = dueStatus(task.nextDueAt);
+  return status === 'overdue' ? 'overdue' : status === 'later' ? 'later' : 'thisWeek';
+};
 
 /** Maintenance calendar: what is overdue, what is due this week, and what comes later. */
 export default function MaintenancePage() {
+  const styles = useStyles();
+  const colors = useColors();
   const { t } = useTranslation();
   const { token } = useAuth();
+  const { width } = useWindowDimensions();
   const [tasks, setTasks] = useState<Task[] | null>(null);
   const [error, setError] = useState(false);
 
@@ -33,66 +51,90 @@ export default function MaintenancePage() {
       (list ?? []).map((x) => (x.id === updated.id ? updated : x)).sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt)),
     );
 
-  const groupOf = (task: Task) => {
-    const { status } = dueStatus(task.nextDueAt);
-    return status === 'overdue' ? 'overdue' : status === 'later' ? 'later' : 'thisWeek';
-  };
-
-  const addButton = (
-    <Pressable style={styles.addButton} onPress={() => router.push('/maintenance/new')} accessibilityRole="button">
-      <Text style={styles.addText}>+ {t('appliances.add')}</Text>
-    </Pressable>
-  );
+  const add = () => router.push('/maintenance/new');
+  const twoColumns = width >= 1000;
 
   return (
-    <Screen>
-      <ScreenHeader title={t('maintenance.sectionTitle')} right={addButton} root />
+    <Screen wide={twoColumns}>
+      <ScreenHeader
+        title={t('maintenance.sectionTitle')}
+        right={<HeaderButton label={t('appliances.add')} icon="add" onPress={add} />}
+        root
+      />
 
       {error ? (
-        <Pressable onPress={load} accessibilityRole="button">
-          <Text style={styles.error}>{t('appliances.loadError')}</Text>
-        </Pressable>
+        <LoadError onRetry={load} />
       ) : !tasks ? (
-        <ActivityIndicator size="large" color="#1E40AF" style={styles.loader} />
+        <SkeletonList />
       ) : tasks.length === 0 ? (
-        <View style={styles.empty}>
-          <Text style={styles.emptyIcon}>🗓️</Text>
-          <Text style={styles.emptyText}>{t('maintenance.empty')}</Text>
-        </View>
+        <EmptyState icon="calendar-outline" title={t('maintenance.emptyTitle')} text={t('maintenance.empty')} action={t('maintenance.addTask')} onAction={add} />
       ) : (
         <View style={styles.list}>
+          <View style={styles.stats}>
+            {GROUPS.map((group) => {
+              const look = GROUP_LOOK[group];
+              const count = tasks.filter((task) => groupOf(task) === group).length;
+              return (
+                <View key={group} style={[styles.stat, { backgroundColor: look.bg(colors) }]}>
+                  <Icon name={look.icon} size={18} color={look.color(colors)} />
+                  <Text style={[styles.statNum, { color: look.color(colors) }]}>{count}</Text>
+                  <Text style={styles.statLabel} numberOfLines={1}>
+                    {t(`maintenance.groups.${group}`)}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+
           {GROUPS.map((group) => {
             const items = tasks.filter((task) => groupOf(task) === group);
             if (items.length === 0) return null;
+            const look = GROUP_LOOK[group];
             return (
               <View key={group} style={styles.group}>
-                <Text style={[styles.groupTitle, group === 'overdue' && styles.groupOverdue]}>
-                  {t(`maintenance.groups.${group}`)} ({items.length})
-                </Text>
-                {items.map((task) => (
-                  <TaskRow key={task.id} task={task} onChanged={replace} />
-                ))}
+                <View style={styles.groupHead}>
+                  <View style={[styles.groupBar, { backgroundColor: look.color(colors) }]} />
+                  <Text style={styles.groupTitle}>{t(`maintenance.groups.${group}`)}</Text>
+                  <Text style={styles.groupCount}>{items.length}</Text>
+                </View>
+                <Grid columns={twoColumns ? 2 : 1}>
+                  {items.map((task) => (
+                    <TaskRow key={task.id} task={task} onChanged={replace} />
+                  ))}
+                </Grid>
               </View>
             );
           })}
-          <Text style={styles.hint}>{t('maintenance.doneHint')}</Text>
+          <View style={styles.hintRow}>
+            <Icon name="checkmark-circle-outline" size={15} color={colors.text3} />
+            <Text style={styles.hint}>{t('maintenance.doneHint')}</Text>
+          </View>
         </View>
       )}
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  loader: { marginTop: 32 },
-  addButton: { backgroundColor: '#1E40AF', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
-  addText: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
-  error: { color: '#B91C1C', textAlign: 'center', marginTop: 24 },
-  empty: { alignItems: 'center', marginTop: 32, gap: 8 },
-  emptyIcon: { fontSize: 40 },
-  emptyText: { color: '#475569', fontSize: 15, textAlign: 'center' },
+const useStyles = makeStyles((c) => ({
   list: { gap: 20 },
+  stats: { flexDirection: 'row', gap: 8 },
+  stat: { flex: 1, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 8, alignItems: 'center', gap: 2 },
+  statNum: { fontSize: 22, fontWeight: '800' },
+  statLabel: { fontSize: 12, color: c.textMid, fontWeight: '600' },
   group: { gap: 10 },
-  groupTitle: { fontSize: 14, fontWeight: '700', color: '#475569', textAlign: 'auto' },
-  groupOverdue: { color: '#B91C1C' },
-  hint: { fontSize: 12, color: '#94A3B8', textAlign: 'center' },
-});
+  groupHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  groupBar: { width: 4, height: 18, borderRadius: 2 },
+  groupTitle: { fontSize: 16, fontWeight: '800', color: c.text, textAlign: 'auto' },
+  groupCount: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: c.text2,
+    backgroundColor: c.chip,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    overflow: 'hidden',
+  },
+  hintRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  hint: { fontSize: 12, color: c.text3, textAlign: 'center' },
+}));

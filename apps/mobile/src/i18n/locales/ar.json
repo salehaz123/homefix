@@ -47,7 +47,8 @@
     "delete": "حذف",
     "edit": "تعديل",
     "pickDate": "اختر تاريخ",
-    "clear": "مسح"
+    "clear": "مسح",
+    "loading": "جاري التحميل…"
   },
   "appliances": {
     "add": "إضافة",
@@ -78,7 +79,8 @@
     "search": "ابحث بالاسم أو الماركة أو الغرفة",
     "filterAll": "الكل",
     "noResults": "ما في نتائج لبحثك.",
-    "notFound": "الجهاز مش موجود."
+    "notFound": "الجهاز مش موجود.",
+    "emptyTitle": "لسا ما في أجهزة"
   },
   "categories": {
     "AIR_CONDITIONER": "مكيف",
@@ -192,7 +194,8 @@
     "errors": {
       "TITLE_REQUIRED": "اكتب شو لازم ينعمل.",
       "INTERVAL_INVALID": "المدة لازم تكون بين 1 و3650 يوم."
-    }
+    },
+    "emptyTitle": "لسا ما في صيانة"
   },
   "templates": {
     "AC_FILTER": {
@@ -322,7 +325,8 @@
       "COST_INVALID": "التكلفة لازم تكون رقم مثل 350 أو 349.90.",
       "PHONE_INVALID": "اكتب رقم تلفون صحيح."
     },
-    "reportShort": "بلّغ"
+    "reportShort": "بلّغ",
+    "emptyTitle": "ما في أعطال لحد هلأ"
   },
   "language": {
     "label": "اللغة",
@@ -374,7 +378,8 @@
     "allow": "اسمح بالتنبيهات",
     "settingsShort": "الإعدادات",
     "warrantyTomorrowBody": "{{name}}: الكفالة بتخلص بكرة ({{date}}). افحصه هلأ والتصليح لسا ببلاش.",
-    "taskOverdueOneBody": "{{title}}: متأخرة يوم."
+    "taskOverdueOneBody": "{{title}}: متأخرة يوم.",
+    "unreadCount": "{{count}} جديد"
   },
   "nightCheck": {
     "title": "الفحص الليلي",
@@ -760,5 +765,9 @@
     "addFirst": "ضيف أول جهاز",
     "loadError": "ما قدرنا نحمّل بيتك. تأكد من الاتصال.",
     "retry": "جرّب كمان مرة"
+  },
+  "theme": {
+    "toDark": "الوضع الليلي",
+    "toLight": "الوضع النهاري"
   }
 }

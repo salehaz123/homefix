@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Text } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -8,9 +8,12 @@ import RepairForm from '../../../components/RepairForm';
 import Screen from '../../../components/Screen';
 import ScreenHeader from '../../../components/ScreenHeader';
 import { getRepair, updateRepair, type Repair } from '../../../lib/repairs';
+import { makeStyles, useColors } from '../../../theme';
 
 /** Edit a repair (status, cost, technician...). */
 export default function EditRepairPage() {
+  const styles = useStyles();
+  const colors = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
   const { token } = useAuth();
@@ -29,7 +32,7 @@ export default function EditRepairPage() {
       {error ? (
         <Text style={styles.error}>{t('repairs.notFound')}</Text>
       ) : !repair ? (
-        <ActivityIndicator size="large" color="#1E40AF" style={styles.loader} />
+        <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />
       ) : (
         <RepairForm
           initial={repair}
@@ -44,7 +47,7 @@ export default function EditRepairPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   loader: { marginTop: 32 },
-  error: { color: '#B91C1C', textAlign: 'center', marginTop: 24 },
-});
+  error: { color: c.danger, textAlign: 'center', marginTop: 24 },
+}));

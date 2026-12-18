@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -7,10 +7,13 @@ import { useAuth } from '../../auth/AuthContext';
 import ProblemCard from '../../components/ProblemCard';
 import Screen from '../../components/Screen';
 import ScreenHeader from '../../components/ScreenHeader';
-import { CATEGORY_ICONS, listAppliances, type Appliance, type Category } from '../../lib/appliances';
+import { listAppliances, type Appliance, type Category } from '../../lib/appliances';
 import { fullFileUrl } from '../../lib/documents';
 import { findProblem, GUIDE_CATEGORIES, searchProblems } from '../../lib/guides';
 import { listManuals, manualSearchUrl, type Manual } from '../../lib/knowledge';
+import { makeStyles, useColors } from '../../theme';
+import { Chip, IconLabel } from '../../components/ui';
+import { CategoryIcon, CATEGORY_ICON, Icon } from '../../components/Icon';
 
 type Tab = 'problems' | 'manuals';
 
@@ -20,6 +23,8 @@ type Tab = 'problems' | 'manuals';
  * /knowledge?problem=AC_DRIPPING opens one guide.
  */
 export default function KnowledgePage() {
+  const styles = useStyles();
+  const colors = useColors();
   const params = useLocalSearchParams<{ category?: string; problem?: string; tab?: string }>();
   const { t } = useTranslation();
 
@@ -48,9 +53,11 @@ export default function KnowledgePage() {
             accessibilityRole="tab"
             accessibilityState={{ selected: tab === key }}
           >
-            <Text style={[styles.tabText, tab === key && styles.tabTextActive]}>
-              {key === 'problems' ? `💡 ${t('knowledge.tabProblems')}` : `📘 ${t('knowledge.tabManuals')}`}
-            </Text>
+            <IconLabel
+              icon={key === 'problems' ? 'bulb-outline' : 'book-outline'}
+              style={[styles.tabText, tab === key && styles.tabTextActive]}
+              text={key === 'problems' ? t('knowledge.tabProblems') : t('knowledge.tabManuals')}
+            />
           </Pressable>
         ))}
       </View>
@@ -61,7 +68,7 @@ export default function KnowledgePage() {
             value={query}
             onChangeText={setQuery}
             placeholder={t('knowledge.searchPlaceholder')}
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.text3}
             style={styles.search}
             accessibilityLabel={t('knowledge.searchPlaceholder')}
           />
@@ -71,7 +78,8 @@ export default function KnowledgePage() {
             {GUIDE_CATEGORIES.map((c) => (
               <Chip
                 key={c}
-                label={`${CATEGORY_ICONS[c]} ${t(`categories.${c}`)}`}
+                thing={CATEGORY_ICON[c]}
+                label={t(`categories.${c}`)}
                 active={category === c}
                 onPress={() => setCategory(category === c ? undefined : c)}
               />
@@ -82,7 +90,7 @@ export default function KnowledgePage() {
             <View style={styles.empty}>
               <Text style={styles.muted}>{t('knowledge.noResults')}</Text>
               <Pressable style={styles.outline} onPress={() => router.push('/repairs/new')} accessibilityRole="button">
-                <Text style={styles.outlineText}>🛠️ {t('repairs.reportShort')}</Text>
+                <IconLabel icon="construct-outline" style={styles.outlineText} text={t('repairs.reportShort')} />
               </Pressable>
             </View>
           ) : (
@@ -98,21 +106,11 @@ export default function KnowledgePage() {
   );
 }
 
-function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={[styles.chip, active && styles.chipActive]}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: active }}
-    >
-      <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
-    </Pressable>
-  );
-}
 
 /** Every manual in the home, searchable, plus the appliances that still have none. */
 function ManualsTab() {
+  const styles = useStyles();
+  const colors = useColors();
   const { t } = useTranslation();
   const { token } = useAuth();
   const [query, setQuery] = useState('');
@@ -150,27 +148,29 @@ function ManualsTab() {
         value={query}
         onChangeText={setQuery}
         placeholder={t('knowledge.manualsSearch')}
-        placeholderTextColor="#94A3B8"
+        placeholderTextColor={colors.text3}
         style={styles.search}
         accessibilityLabel={t('knowledge.manualsSearch')}
       />
 
       {error && <Text style={styles.error}>{t('knowledge.loadError')}</Text>}
-      {!manuals && !error && <ActivityIndicator color="#1E40AF" style={styles.loader} />}
+      {!manuals && !error && <ActivityIndicator color={colors.accent} style={styles.loader} />}
       {manuals && manuals.length === 0 && <Text style={styles.muted}>{t('knowledge.noManuals')}</Text>}
 
       {(manuals ?? []).map((m) => (
         <Pressable key={m.id} style={styles.manual} onPress={() => Linking.openURL(fullFileUrl(m))} accessibilityRole="link">
-          <Text style={styles.manualIcon}>{CATEGORY_ICONS[m.appliance.category]}</Text>
+          <View style={styles.manualIcon}>
+            <CategoryIcon category={m.appliance.category} size={22} color={colors.accent} />
+          </View>
           <View style={styles.flex}>
             <Text style={styles.manualTitle}>
               {[m.appliance.name, [m.appliance.brand, m.appliance.model].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}
             </Text>
             <Text style={styles.manualFile} numberOfLines={1}>
-              📘 {m.fileName}
+              {m.fileName}
             </Text>
           </View>
-          <Text style={styles.openIcon}>↗</Text>
+          <Icon name="open-outline" size={19} color={colors.accent} />
         </Pressable>
       ))}
 
@@ -186,9 +186,7 @@ function ManualsTab() {
                   onPress={() => router.push({ pathname: '/appliances/[id]', params: { id: a.id } })}
                   accessibilityRole="link"
                 >
-                  <Text style={styles.missingName}>
-                    {CATEGORY_ICONS[a.category]} {a.name}
-                  </Text>
+                  <IconLabel thing icon={CATEGORY_ICON[a.category]} style={styles.missingName} text={a.name} />
                   <Text style={styles.muted}>{[a.brand, a.model].filter(Boolean).join(' ') || t('knowledge.needBrandModel')}</Text>
                 </Pressable>
                 {url && (
@@ -198,7 +196,7 @@ function ManualsTab() {
                     accessibilityRole="link"
                     accessibilityLabel={`${t('knowledge.findOnline')}: ${a.name}`}
                   >
-                    <Text style={styles.searchButtonText}>🔍</Text>
+                    <Icon name="search" size={19} color={colors.accent} />
                   </Pressable>
                 )}
               </View>
@@ -210,63 +208,61 @@ function ManualsTab() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   gap: { gap: 10 },
   flex: { flex: 1, gap: 2 },
   loader: { marginTop: 16 },
-  error: { color: '#B91C1C', textAlign: 'center' },
-  tabs: { flexDirection: 'row', backgroundColor: '#E2E8F0', borderRadius: 12, padding: 4, marginBottom: 14 },
+  error: { color: c.danger, textAlign: 'center' },
+  tabs: { flexDirection: 'row', backgroundColor: c.line, borderRadius: 12, padding: 4, marginBottom: 14 },
   tab: { flex: 1, paddingVertical: 10, borderRadius: 9, alignItems: 'center' },
-  tabActive: { backgroundColor: '#FFFFFF' },
-  tabText: { fontSize: 14, color: '#475569', fontWeight: '600' },
-  tabTextActive: { color: '#1E40AF' },
+  tabActive: { backgroundColor: c.card },
+  tabText: { fontSize: 14, color: c.text2, fontWeight: '600' },
+  tabTextActive: { color: c.accent },
   search: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: c.line2,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 15,
-    color: '#0F172A',
+    color: c.text,
     textAlign: 'auto',
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: '#CBD5E1', backgroundColor: '#FFFFFF' },
-  chipActive: { backgroundColor: '#1E40AF', borderColor: '#1E40AF' },
-  chipText: { fontSize: 13, color: '#334155' },
-  chipTextActive: { color: '#FFFFFF', fontWeight: '600' },
+  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: c.line2, backgroundColor: c.card },
+  chipActive: { backgroundColor: c.primary, borderColor: c.primary },
+  chipText: { fontSize: 13, color: c.textMid },
+  chipTextActive: { color: c.onPrimary, fontWeight: '600' },
   empty: { gap: 12, alignItems: 'center', paddingVertical: 20 },
-  muted: { fontSize: 13, color: '#64748B', textAlign: 'auto' },
-  outline: { borderWidth: 1, borderColor: '#B91C1C', borderRadius: 10, paddingVertical: 10, paddingHorizontal: 16 },
-  outlineText: { color: '#B91C1C', fontWeight: '700' },
-  subtitle: { fontSize: 15, fontWeight: '700', color: '#334155', marginTop: 10, textAlign: 'auto' },
+  muted: { fontSize: 13, color: c.text2, textAlign: 'auto' },
+  outline: { borderWidth: 1, borderColor: c.danger, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 16 },
+  outlineText: { color: c.danger, fontWeight: '700' },
+  subtitle: { fontSize: 15, fontWeight: '700', color: c.textMid, marginTop: 10, textAlign: 'auto' },
   manual: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: c.card,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: c.line,
     padding: 14,
   },
-  manualIcon: { fontSize: 24 },
-  manualTitle: { fontSize: 15, fontWeight: '600', color: '#0F172A', textAlign: 'auto' },
-  manualFile: { fontSize: 13, color: '#1E40AF', textAlign: 'auto' },
-  openIcon: { fontSize: 18, color: '#1E40AF' },
+  manualIcon: { width: 42, height: 42, borderRadius: 13, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  manualTitle: { fontSize: 15, fontWeight: '600', color: c.text, textAlign: 'auto' },
+  manualFile: { fontSize: 13, color: c.accent, textAlign: 'auto' },
   missing: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: c.card,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: c.line,
     borderStyle: 'dashed',
     padding: 12,
   },
-  missingName: { fontSize: 14, fontWeight: '600', color: '#0F172A', textAlign: 'auto' },
-  searchButton: { borderWidth: 1, borderColor: '#1E40AF', borderRadius: 999, width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  searchButtonText: { fontSize: 18 },
-});
+  missingName: { fontSize: 14, fontWeight: '600', color: c.text, textAlign: 'auto' },
+  searchButton: { borderWidth: 1, borderColor: c.primary, borderRadius: 999, width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+}));

@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { LANGUAGES } from '../i18n';
-import { colors } from '../theme';
+import { makeStyles, useColors } from '../theme';
 import { Icon } from './Icon';
 
 /** 🌐 button for small screens: opens a short list of the three languages. */
 export default function LanguageMenu() {
+  const styles = useStyles();
+  const colors = useColors();
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const current = LANGUAGES.find((l) => l.code === i18n.language) ?? LANGUAGES[0];
@@ -52,7 +54,7 @@ export default function LanguageMenu() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   button: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -61,13 +63,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.card,
+    borderColor: c.line,
+    backgroundColor: c.card,
   },
-  code: { fontSize: 13, fontWeight: '600', color: colors.text },
-  dim: { flex: 1, backgroundColor: 'rgba(15,23,42,0.35)', alignItems: 'center', justifyContent: 'center', padding: 24 },
-  card: { backgroundColor: colors.card, borderRadius: 20, padding: 16, width: '100%', maxWidth: 320, gap: 6 },
-  title: { fontSize: 17, fontWeight: '700', color: colors.text, marginBottom: 4, textAlign: 'auto' },
+  code: { fontSize: 13, fontWeight: '600', color: c.text },
+  dim: { flex: 1, backgroundColor: c.overlay, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  card: { backgroundColor: c.card, borderRadius: 20, padding: 16, width: '100%', maxWidth: 320, gap: 6 },
+  title: { fontSize: 17, fontWeight: '700', color: c.text, marginBottom: 4, textAlign: 'auto' },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -76,7 +78,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 12,
   },
-  optionActive: { backgroundColor: colors.accentSoft },
-  optionText: { fontSize: 16, color: colors.text },
-  optionTextActive: { color: colors.accent, fontWeight: '700' },
-});
+  optionActive: { backgroundColor: c.accentSoft },
+  optionText: { fontSize: 16, color: c.text },
+  optionTextActive: { color: c.accent, fontWeight: '700' },
+}));

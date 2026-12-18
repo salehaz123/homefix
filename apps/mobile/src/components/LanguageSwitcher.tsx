@@ -1,10 +1,12 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { LANGUAGES } from '../i18n';
+import { makeStyles } from '../theme';
 
 /** Small corner control to switch between English, Arabic and Hebrew. */
 export default function LanguageSwitcher() {
+  const styles = useStyles();
   const { i18n } = useTranslation();
 
   return (
@@ -27,16 +29,16 @@ export default function LanguageSwitcher() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   row: { flexDirection: 'row', gap: 6 },
   chip: {
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: c.line2,
   },
-  chipActive: { backgroundColor: '#1E40AF', borderColor: '#1E40AF' },
-  text: { fontSize: 13, color: '#334155' },
-  textActive: { color: '#FFFFFF', fontWeight: '600' },
-});
+  chipActive: { backgroundColor: c.primary, borderColor: c.primary },
+  text: { fontSize: 13, color: c.textMid },
+  textActive: { color: c.onPrimary, fontWeight: '600' },
+}));

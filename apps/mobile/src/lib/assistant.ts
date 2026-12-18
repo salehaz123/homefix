@@ -1,4 +1,5 @@
 import type { Href } from 'expo-router';
+import type { Palette } from '../theme';
 import type { ImagePickerAsset } from 'expo-image-picker';
 
 import { api, API_URL } from './api';
@@ -25,11 +26,14 @@ export type ChatMessage = {
   createdAt: string;
 };
 
-export const LEVEL_STYLE: Record<Level, { icon: string; color: string; background: string }> = {
-  DIY: { icon: '🟢', color: '#166534', background: '#DCFCE7' },
-  CAREFUL: { icon: '🟡', color: '#92400E', background: '#FEF3C7' },
-  PRO: { icon: '🔴', color: '#991B1B', background: '#FEE2E2' },
-  EMERGENCY: { icon: '🚨', color: '#FFFFFF', background: '#DC2626' },
+type ThemeColor = Exclude<keyof Palette, 'scheme'>;
+
+/** Icon and theme colors (names from theme.ts) for each verdict. */
+export const LEVEL_STYLE: Record<Level, { icon: string; color: ThemeColor; background: ThemeColor }> = {
+  DIY: { icon: 'checkmark-circle', color: 'okText', background: 'okSoft' },
+  CAREFUL: { icon: 'alert-circle', color: 'warnText', background: 'warnSoft' },
+  PRO: { icon: 'construct', color: 'dangerText', background: 'dangerSoft' },
+  EMERGENCY: { icon: 'warning', color: 'onPrimary', background: 'dangerSolid' },
 };
 
 /** Emergency numbers in Israel, shown with an EMERGENCY answer. */

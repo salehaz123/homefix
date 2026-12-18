@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Text } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -8,9 +8,12 @@ import ApplianceForm from '../../../components/ApplianceForm';
 import Screen from '../../../components/Screen';
 import ScreenHeader from '../../../components/ScreenHeader';
 import { getAppliance, updateAppliance, type Appliance } from '../../../lib/appliances';
+import { makeStyles, useColors } from '../../../theme';
 
 /** Edit an existing appliance. */
 export default function EditAppliancePage() {
+  const styles = useStyles();
+  const colors = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
   const { token } = useAuth();
@@ -32,7 +35,7 @@ export default function EditAppliancePage() {
       {error ? (
         <Text style={styles.error}>{t('appliances.notFound')}</Text>
       ) : !appliance ? (
-        <ActivityIndicator size="large" color="#1E40AF" style={styles.loader} />
+        <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />
       ) : (
         <ApplianceForm
           initial={appliance}
@@ -47,7 +50,7 @@ export default function EditAppliancePage() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   loader: { marginTop: 32 },
-  error: { color: '#B91C1C', textAlign: 'center', marginTop: 24 },
-});
+  error: { color: c.danger, textAlign: 'center', marginTop: 24 },
+}));

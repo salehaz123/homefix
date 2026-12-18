@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -8,16 +8,20 @@ import DateField from '../../../components/DateField';
 import DueBadge from '../../../components/DueBadge';
 import Screen from '../../../components/Screen';
 import ScreenHeader from '../../../components/ScreenHeader';
-import { CATEGORY_ICONS } from '../../../lib/appliances';
 import { todayYmd } from '../../../lib/schedule';
-import { completeTask, deleteTask, getTask, taskIcon, taskTitle, type Task, type TaskLog } from '../../../lib/tasks';
+import { completeTask, deleteTask, getTask, taskTitle, type Task, type TaskLog } from '../../../lib/tasks';
 import { findTemplate } from '../../../lib/templates';
 import { isRealDate } from '../../../lib/warranty';
+import { makeStyles, useColors } from '../../../theme';
+import { HeaderButton, IconLabel, SkeletonList } from '../../../components/ui';
+import { CATEGORY_ICON, taskThing, ThingIcon } from '../../../components/Icon';
 
 const ltr = (s: string) => `⁦${s}⁩`;
 
 /** One maintenance task: tip, mark as done (with date and notes), history, edit, delete. */
 export default function TaskPage() {
+  const styles = useStyles();
+  const colors = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
   const { token } = useAuth();
@@ -71,20 +75,19 @@ export default function TaskPage() {
   if (!task) {
     return (
       <Screen>
-        <ActivityIndicator size="large" color="#1E40AF" style={styles.loader} />
+        <SkeletonList count={2} />
       </Screen>
     );
   }
 
   const template = findTemplate(task.templateKey);
   const editButton = (
-    <Pressable
-      style={styles.editButton}
+    <HeaderButton
+      label={t('common.edit')}
+      icon="create-outline"
+      tone="outline"
       onPress={() => router.push({ pathname: '/maintenance/[id]/edit', params: { id } })}
-      accessibilityRole="button"
-    >
-      <Text style={styles.editText}>✏️ {t('common.edit')}</Text>
-    </Pressable>
+    />
   );
 
   return (
@@ -94,7 +97,9 @@ export default function TaskPage() {
       <View style={styles.gap}>
         <View style={styles.card}>
           <View style={styles.top}>
-            <Text style={styles.bigIcon}>{taskIcon(task)}</Text>
+            <View style={styles.bigIcon}>
+              <ThingIcon name={taskThing(task)} size={34} color={colors.accent} />
+            </View>
             <DueBadge nextDueAt={task.nextDueAt} />
           </View>
           <Text style={styles.title}>{taskTitle(task, t)}</Text>
@@ -106,12 +111,10 @@ export default function TaskPage() {
               onPress={() => router.push({ pathname: '/appliances/[id]', params: { id: task.appliance!.id } })}
               accessibilityRole="link"
             >
-              <Text style={styles.link}>
-                {CATEGORY_ICONS[task.appliance.category]} {task.appliance.name}
-              </Text>
+              <IconLabel thing icon={CATEGORY_ICON[task.appliance.category]} style={styles.link} text={task.appliance.name} />
             </Pressable>
           ) : (
-            <Text style={styles.muted}>🏠 {t('maintenance.wholeHome')}</Text>
+            <IconLabel icon="home-outline" style={styles.muted} text={t('maintenance.wholeHome')} />
           )}
 
           <Row label={t('maintenance.fields.interval')} value={t('maintenance.every', { days: task.intervalDays })} />
@@ -123,24 +126,24 @@ export default function TaskPage() {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.section}>✅ {t('maintenance.markDone')}</Text>
+          <IconLabel icon="checkmark-circle-outline" style={styles.section} text={t('maintenance.markDone')} />
           <DateField label={t('maintenance.doneOn')} value={doneOn} onChange={setDoneOn} />
           <TextInput
             style={styles.input}
             value={notes}
             onChangeText={setNotes}
             placeholder={t('maintenance.notesPlaceholder')}
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.text3}
             accessibilityLabel={t('maintenance.notesPlaceholder')}
           />
           {saved && <Text style={styles.saved}>{t('maintenance.savedDone')}</Text>}
           <Pressable style={[styles.doneButton, busy && styles.busy]} onPress={markDone} disabled={busy} accessibilityRole="button">
-            {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.doneText}>✓ {t('maintenance.markDone')}</Text>}
+            {busy ? <ActivityIndicator color={colors.onPrimary} /> : <IconLabel icon="checkmark-circle" style={styles.doneText} text={t('maintenance.markDone')} />}
           </Pressable>
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.section}>📜 {t('maintenance.history')}</Text>
+          <IconLabel icon="time-outline" style={styles.section} text={t('maintenance.history')} />
           {task.logs.length === 0 ? (
             <Text style={styles.muted}>{t('maintenance.noHistory')}</Text>
           ) : (
@@ -165,6 +168,7 @@ export default function TaskPage() {
 }
 
 function Row({ label, value }: { label: string; value: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       <Text style={styles.rowLabel}>{label}</Text>
@@ -173,39 +177,39 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   loader: { marginTop: 32 },
-  error: { color: '#B91C1C', textAlign: 'center', marginTop: 24 },
+  error: { color: c.danger, textAlign: 'center', marginTop: 24 },
   gap: { gap: 16 },
-  editButton: { borderWidth: 1, borderColor: '#1E40AF', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  editText: { color: '#1E40AF', fontWeight: '600', fontSize: 14 },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 20, gap: 10, borderWidth: 1, borderColor: '#E2E8F0' },
+  editButton: { borderWidth: 1, borderColor: c.primary, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  editText: { color: c.accent, fontWeight: '600', fontSize: 14 },
+  card: { backgroundColor: c.card, borderRadius: 16, padding: 20, gap: 10, borderWidth: 1, borderColor: c.line },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  bigIcon: { fontSize: 36 },
-  title: { fontSize: 20, fontWeight: '700', color: '#0F172A', textAlign: 'auto' },
-  tip: { fontSize: 14, color: '#334155', textAlign: 'auto' },
-  link: { fontSize: 15, color: '#1E40AF', fontWeight: '600', textAlign: 'auto' },
-  muted: { fontSize: 14, color: '#64748B', textAlign: 'auto' },
-  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, borderTopWidth: 1, borderTopColor: '#F1F5F9', paddingTop: 8 },
-  rowLabel: { fontSize: 14, color: '#64748B' },
-  rowValue: { fontSize: 14, color: '#0F172A', fontWeight: '600' },
-  section: { fontSize: 17, fontWeight: '700', color: '#0F172A', textAlign: 'auto' },
+  bigIcon: { width: 60, height: 60, borderRadius: 18, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 20, fontWeight: '700', color: c.text, textAlign: 'auto' },
+  tip: { fontSize: 14, color: c.textMid, textAlign: 'auto' },
+  link: { fontSize: 15, color: c.accent, fontWeight: '600', textAlign: 'auto' },
+  muted: { fontSize: 14, color: c.text2, textAlign: 'auto' },
+  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, borderTopWidth: 1, borderTopColor: c.line, paddingTop: 8 },
+  rowLabel: { fontSize: 14, color: c.text2 },
+  rowValue: { fontSize: 14, color: c.text, fontWeight: '600' },
+  section: { fontSize: 17, fontWeight: '700', color: c.text, textAlign: 'auto' },
   input: {
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: c.line2,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 15,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: c.card2,
     textAlign: 'auto',
   },
-  saved: { color: '#166534', fontSize: 14, fontWeight: '600', textAlign: 'auto' },
-  doneButton: { backgroundColor: '#16A34A', borderRadius: 10, paddingVertical: 14, alignItems: 'center' },
+  saved: { color: c.okText, fontSize: 14, fontWeight: '600', textAlign: 'auto' },
+  doneButton: { backgroundColor: c.okSolid, borderRadius: 10, paddingVertical: 14, alignItems: 'center' },
   busy: { opacity: 0.7 },
-  doneText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
-  log: { borderTopWidth: 1, borderTopColor: '#F1F5F9', paddingTop: 8, gap: 2 },
-  logDate: { fontSize: 14, color: '#0F172A', fontWeight: '600', textAlign: 'auto' },
-  deleteButton: { paddingVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: '#FCA5A5', alignItems: 'center' },
-  deleteText: { color: '#B91C1C', fontSize: 15, fontWeight: '600' },
-});
+  doneText: { color: c.onPrimary, fontSize: 16, fontWeight: '600' },
+  log: { borderTopWidth: 1, borderTopColor: c.line, paddingTop: 8, gap: 2 },
+  logDate: { fontSize: 14, color: c.text, fontWeight: '600', textAlign: 'auto' },
+  deleteButton: { paddingVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: c.dangerLine, alignItems: 'center' },
+  deleteText: { color: c.danger, fontSize: 15, fontWeight: '600' },
+}));
