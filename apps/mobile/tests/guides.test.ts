@@ -21,7 +21,7 @@ describe('troubleshooting guides', () => {
       for (const p of PROBLEMS) {
         const g = guides[p.key];
         expect(g, `${lang}: ${p.key}`).toBeDefined();
-        const fields = ['title', 'callIf', ...Array.from({ length: STEPS_PER_PROBLEM }, (_, i) => `s${i + 1}`)];
+        const fields = ['title', 'short', 'callIf', ...Array.from({ length: STEPS_PER_PROBLEM }, (_, i) => `s${i + 1}`)];
         for (const f of fields) expect(g[f]?.trim(), `${lang}: ${p.key}.${f}`).toBeTruthy();
       }
       expect(Object.keys(guides).sort()).toEqual(PROBLEMS.map((p) => p.key).sort()); // nothing extra or forgotten

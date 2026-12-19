@@ -27,7 +27,7 @@ export default function EditAppliancePage() {
   }, [token, id]);
 
   return (
-    <Screen>
+    <Screen wide>
       <ScreenHeader
         title={t('appliances.editTitle')}
         parent={{ pathname: '/appliances/[id]', params: { id } }}

@@ -82,3 +82,50 @@ export function formatShekel(amount: number): string {
   const [whole, cents] = amount.toFixed(2).split('.');
   return `₪${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${cents}`;
 }
+
+// ---- Report-a-fault helpers ----
+
+/** A repair counts as a "repeat" when the same appliance was fixed this many days ago or less. */
+export const REPEAT_DAYS = 90;
+
+const dayNumber = (ymd: string) => Math.floor(Date.parse(ymd.slice(0, 10)) / 86_400_000);
+
+/**
+ * The latest fix of this appliance in the last 90 days (the same technician may fix it again for free),
+ * or null. `skipId` leaves out the repair being edited.
+ */
+export function recentFix(
+  repairs: Repair[],
+  applianceId: string,
+  today: string,
+  skipId?: string,
+): { repair: Repair; daysAgo: number } | null {
+  let best: { repair: Repair; daysAgo: number } | null = null;
+  for (const r of repairs) {
+    if (r.id === skipId || r.appliance.id !== applianceId || r.status !== 'FIXED') continue;
+    const daysAgo = dayNumber(today) - dayNumber(r.fixedAt ?? r.reportedAt);
+    if (daysAgo < 0 || daysAgo > REPEAT_DAYS) continue;
+    if (!best || daysAgo < best.daysAgo) best = { repair: r, daysAgo };
+  }
+  return best;
+}
+
+export type Technician = { name: string; phone: string | null; company: string | null };
+
+/** Technicians from earlier repairs (newest first, each person once), for one-tap filling. */
+export function knownTechnicians(repairs: Repair[], max = 6): Technician[] {
+  const sorted = [...repairs].sort((a, b) => b.reportedAt.localeCompare(a.reportedAt));
+  const seen = new Set<string>();
+  const list: Technician[] = [];
+  for (const r of sorted) {
+    const name = r.technicianName?.trim();
+    if (!name) continue;
+    const phone = r.technicianPhone?.trim() || null;
+    const key = `${name.toLowerCase()}|${(phone ?? '').replace(/\D/g, '')}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    list.push({ name, phone, company: r.company?.trim() || null });
+    if (list.length === max) break;
+  }
+  return list;
+}

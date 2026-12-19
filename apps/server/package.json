@@ -10,7 +10,8 @@
     "db:migrate": "prisma migrate dev",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "make-admin": "tsx src/scripts/makeAdmin.ts"
+    "make-admin": "tsx src/scripts/makeAdmin.ts",
+    "reset-password": "tsx src/scripts/resetPassword.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

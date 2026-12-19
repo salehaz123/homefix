@@ -13,7 +13,7 @@ export default function NewAppliancePage() {
   const { token } = useAuth();
 
   return (
-    <Screen>
+    <Screen wide>
       <ScreenHeader title={t('appliances.addTitle')} parent="/appliances" />
       <ApplianceForm
         onSubmit={async (data) => {
