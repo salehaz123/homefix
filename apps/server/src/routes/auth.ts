@@ -20,7 +20,7 @@ const loginSchema = z.object({
 });
 
 /** The user fields we send back to the app (never the password hash). */
-const publicUser = { id: true, name: true, email: true, language: true, createdAt: true } as const;
+const publicUser = { id: true, name: true, email: true, language: true, role: true, createdAt: true } as const;
 
 // POST /api/auth/register — create a new account
 authRouter.post('/register', async (req, res) => {
@@ -60,9 +60,15 @@ authRouter.post('/login', async (req, res) => {
     res.status(401).json({ error: 'INVALID_CREDENTIALS' });
     return;
   }
+  // Checked after the password, so a disabled account doesn't reveal itself to strangers.
+  if (user.disabledAt) {
+    res.status(403).json({ error: 'ACCOUNT_DISABLED' });
+    return;
+  }
 
-  const { passwordHash: _hidden, updatedAt: _u, ...safeUser } = user;
-  res.json({ user: safeUser, token: createToken(user.id) });
+  await prisma.user.update({ where: { id: user.id }, data: { lastActiveAt: new Date() } });
+  const { id, name, email: savedEmail, language, role, createdAt } = user;
+  res.json({ user: { id, name, email: savedEmail, language, role, createdAt }, token: createToken(user.id) });
 });
 
 // GET /api/auth/me — who is logged in (needs a token)

@@ -12,13 +12,13 @@ export default function LoginPage() {
   const styles = useStyles();
   const colors = useColors();
   const { t, i18n } = useTranslation();
-  const { login, register } = useAuth();
+  const { login, register, notice } = useAuth();
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(notice ? t(`auth.errors.${notice}`) : '');
   const [busy, setBusy] = useState(false);
 
   const isRegister = mode === 'register';

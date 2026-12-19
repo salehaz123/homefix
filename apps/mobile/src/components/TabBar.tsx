@@ -3,20 +3,24 @@ import { router, usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
-import { TAB_ITEMS, type NavItem } from '../lib/navigation';
+import { useAuth } from '../auth/AuthContext';
+import { useNewReports } from '../lib/adminTools';
+import { ADMIN_ITEMS, TAB_ITEMS, type NavItem } from '../lib/navigation';
 import { makeStyles, useColors } from '../theme';
 import { Icon } from './Icon';
 
-/** Phone bottom bar: Home, Appliances, (+), Maintenance, Repairs. */
+/** Phone bottom bar: Home, Appliances, (+), Maintenance, Repairs. Admins get Dashboard, Users, Reports, Log. */
 export default function TabBar({ onPlus }: { onPlus: () => void }) {
   const styles = useStyles();
   const colors = useColors();
   const { t } = useTranslation();
+  const { token, isAdmin } = useAuth();
   const path = usePathname();
   const insets = useSafeAreaInsets();
+  const newReports = useNewReports(token, isAdmin, path);
   const [a, b, c, d] = TAB_ITEMS;
 
-  const tab = (item: NavItem) => {
+  const tab = (item: NavItem, badge = 0) => {
     const active = item.match(path);
     return (
       <Pressable
@@ -27,13 +31,28 @@ export default function TabBar({ onPlus }: { onPlus: () => void }) {
         accessibilityState={{ selected: active }}
         accessibilityLabel={t(`tabs.${item.key}`)}
       >
-        <Icon name={active ? item.iconActive : item.icon} size={23} color={active ? colors.accent : colors.text2} />
+        <View>
+          <Icon name={active ? item.iconActive : item.icon} size={23} color={active ? colors.accent : colors.text2} />
+          {badge > 0 && (
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>{badge > 9 ? '9+' : badge}</Text>
+            </View>
+          )}
+        </View>
         <Text style={[styles.label, active && styles.labelActive]} numberOfLines={1}>
           {t(`tabs.${item.key}`)}
         </Text>
       </Pressable>
     );
   };
+
+  if (isAdmin) {
+    return (
+      <View style={[styles.bar, styles.adminBar, { paddingBottom: Math.max(insets.bottom, 8) }]} accessibilityRole="tablist">
+        {ADMIN_ITEMS.map((item) => tab(item, item.key === 'adminFeedback' ? newReports : 0))}
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]} accessibilityRole="tablist">
@@ -59,7 +78,21 @@ const useStyles = makeStyles((c) => ({
     borderTopColor: c.line,
     paddingTop: 6,
   },
+  adminBar: { alignItems: 'center', paddingTop: 8 },
   tab: { flex: 1, alignItems: 'center', gap: 2 },
+  badge: {
+    position: 'absolute',
+    top: -4,
+    end: -10,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    backgroundColor: c.dangerSolid,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
   label: { fontSize: 11, color: c.text2 },
   labelActive: { color: c.accent, fontWeight: '700' },
   plus: {

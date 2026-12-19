@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { Redirect, router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../auth/AuthContext';
@@ -26,7 +26,13 @@ function greetingKey(hour = new Date().getHours()) {
  * Home: ask the assistant, the home's health, what to do today, and the rooms.
  * On wide screens the same pieces sit in two columns with a row of numbers on top.
  */
-export default function HomePage() {
+/** The start page: admins go straight to their dashboard; everyone else sees their home. */
+export default function StartPage() {
+  const { isAdmin } = useAuth();
+  return isAdmin ? <Redirect href="/admin" /> : <HomePage />;
+}
+
+function HomePage() {
   const styles = useStyles();
   const colors = useColors();
   const { t } = useTranslation();
@@ -167,10 +173,16 @@ export default function HomePage() {
               {roomsSection}
             </>
           )}
-          <Pressable style={styles.logout} onPress={logout} accessibilityRole="button">
-            <Icon name="log-out-outline" size={18} color={colors.text2} />
-            <Text style={styles.logoutText}>{t('auth.logout')}</Text>
-          </Pressable>
+          <View style={styles.bottomLinks}>
+            <Pressable style={styles.logout} onPress={() => router.push({ pathname: '/feedback', params: { from: '/' } })} accessibilityRole="button">
+              <Icon name="bug-outline" size={18} color={colors.text2} />
+              <Text style={styles.logoutText}>{t('feedback.menu')}</Text>
+            </Pressable>
+            <Pressable style={styles.logout} onPress={logout} accessibilityRole="button">
+              <Icon name="log-out-outline" size={18} color={colors.text2} />
+              <Text style={styles.logoutText}>{t('auth.logout')}</Text>
+            </Pressable>
+          </View>
         </>
       )}
     </ScrollView>
@@ -232,6 +244,7 @@ const useStyles = makeStyles((c) => ({
     marginTop: 4,
   },
   primaryText: { color: c.onPrimary, fontWeight: '700', fontSize: 15 },
+  bottomLinks: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', columnGap: 20 },
   logout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 14 },
   logoutText: { color: c.text2, fontSize: 14 },
   stats: { flexDirection: 'row', gap: 14, alignItems: 'stretch' },

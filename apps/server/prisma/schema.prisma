@@ -14,14 +14,22 @@ datasource db {
 
 // ---------- Users & homes ----------
 
+enum UserRole {
+  USER
+  ADMIN
+}
+
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
+  id           String    @id @default(cuid())
+  email        String    @unique
   passwordHash String
   name         String
-  language     String   @default("en") // en | ar | he
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  language     String    @default("en") // en | ar | he
+  role         UserRole  @default(USER) // ADMIN can open the admin dashboard
+  disabledAt   DateTime? // set by an admin: the user can't log in or use the app
+  lastActiveAt DateTime? // last time the app talked to the server (updated at most every few minutes)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   memberships          HomeMember[]
   reminders            Reminder[]
@@ -30,6 +38,9 @@ model User {
   notificationSettings NotificationSettings?
   nightChecks          NightCheck[]
   chatMessages         ChatMessage[]
+  feedback             Feedback[]
+  aiUsage              AiUsage[]
+  adminActions         AdminLog[]            @relation("AdminActions")
 }
 
 model Home {
@@ -315,4 +326,67 @@ model TroubleshootingGuide {
   createdAt DateTime          @default(now())
 
   @@index([category, brand, model])
+}
+
+// ---------- Admin ----------
+
+enum FeedbackKind {
+  BUG
+  IDEA
+  OTHER
+}
+
+enum FeedbackStatus {
+  NEW
+  IN_PROGRESS
+  DONE
+}
+
+// "Report a problem with the app" — read by admins
+model Feedback {
+  id        String         @id @default(cuid())
+  userId    String?
+  kind      FeedbackKind   @default(BUG)
+  message   String
+  page      String? // where in the app the user was
+  platform  String? // web | ios | android
+  status    FeedbackStatus @default(NEW)
+  adminNote String?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+}
+
+// One row per question to the AI assistant: how much it used (kept even when the chat is cleared)
+model AiUsage {
+  id           String   @id @default(cuid())
+  userId       String?
+  model        String
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  withImage    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
+
+// What admins did (made someone admin, disabled or deleted an account, answered a report)
+model AdminLog {
+  id           String   @id @default(cuid())
+  adminId      String?
+  action       String // MAKE_ADMIN | REMOVE_ADMIN | DISABLE | ENABLE | DELETE_USER | FEEDBACK_STATUS | FEEDBACK_NOTE
+  targetUserId String?
+  targetEmail  String?
+  details      Json?
+  createdAt    DateTime @default(now())
+
+  admin User? @relation("AdminActions", fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([targetUserId])
 }

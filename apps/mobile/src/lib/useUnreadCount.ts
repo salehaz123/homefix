@@ -6,14 +6,14 @@ import { unreadCount } from './notifications';
 
 const REFRESH_MS = 60_000;
 
-/** Number of unread notifications, refreshed on every page change and every minute. */
-export function useUnreadCount(): number {
+/** Number of unread notifications, refreshed on every page change and every minute (`enabled: false` skips it). */
+export function useUnreadCount(enabled = true): number {
   const { token } = useAuth();
   const pathname = usePathname();
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    if (!token) return;
+    if (!token || !enabled) return;
     let alive = true;
     const load = () =>
       unreadCount(token)
@@ -25,7 +25,7 @@ export function useUnreadCount(): number {
       alive = false;
       clearInterval(timer);
     };
-  }, [token, pathname]);
+  }, [token, pathname, enabled]);
 
   return count;
 }

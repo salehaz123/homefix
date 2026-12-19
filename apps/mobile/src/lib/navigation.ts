@@ -31,6 +31,20 @@ export const NAV: Record<string, NavItem> = {
   },
 };
 
+/** The admin's own menu: admins manage the app, they don't have a home in it. */
+export const ADMIN_ITEMS: NavItem[] = [
+  { key: 'adminDashboard', href: '/admin', icon: 'speedometer-outline', iconActive: 'speedometer', match: (p) => p === '/admin' },
+  { key: 'adminUsers', href: '/admin/users', icon: 'people-outline', iconActive: 'people', match: starts('/admin/users') },
+  {
+    key: 'adminFeedback',
+    href: '/admin/feedback',
+    icon: 'chatbox-ellipses-outline',
+    iconActive: 'chatbox-ellipses',
+    match: starts('/admin/feedback'),
+  },
+  { key: 'adminLog', href: '/admin/log', icon: 'list-outline', iconActive: 'list', match: starts('/admin/log') },
+];
+
 /** Phone bottom bar: two on each side of the + button. */
 export const TAB_ITEMS = [NAV.home, NAV.appliances, NAV.maintenance, NAV.repairs];
 

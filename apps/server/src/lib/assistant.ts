@@ -319,7 +319,13 @@ export function historyForAi(history: HistoryMessage[]): Anthropic.MessageParam[
   return out;
 }
 
-export type AssistantReply = { text: string; level: Level | null; actions: AssistantAction[] };
+export type AssistantReply = {
+  text: string;
+  level: Level | null;
+  actions: AssistantAction[];
+  /** What the answer used, for the admin dashboard. */
+  usage: { model: string; inputTokens: number; outputTokens: number };
+};
 
 export async function askAssistant(options: {
   language: AppLanguage;
@@ -343,15 +349,20 @@ export async function askAssistant(options: {
   const texts: string[] = [];
   const actions: AssistantAction[] = [];
   let level: Level | null = null;
+  const model = process.env.AI_MODEL || DEFAULT_MODEL;
+  const usage = { model, inputTokens: 0, outputTokens: 0 };
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
     const response = await createMessage({
-      model: process.env.AI_MODEL || DEFAULT_MODEL,
+      model,
       max_tokens: 1024,
       system: systemPrompt(language, today, home.text),
       tools: TOOLS,
       messages,
     });
+
+    usage.inputTokens += response.usage?.input_tokens ?? 0;
+    usage.outputTokens += response.usage?.output_tokens ?? 0;
 
     const results: Anthropic.ToolResultBlockParam[] = [];
     for (const block of response.content) {
@@ -374,5 +385,5 @@ export async function askAssistant(options: {
     messages.push({ role: 'user', content: results });
   }
 
-  return { text: texts.join('\n\n').replace(/\*\*/g, '').trim(), level, actions };
+  return { text: texts.join('\n\n').replace(/\*\*/g, '').trim(), level, actions, usage };
 }

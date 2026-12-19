@@ -2,6 +2,13 @@
 // On a phone, set EXPO_PUBLIC_API_URL to your computer's address (e.g. http://192.168.1.20:4000).
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000';
 
+let disabledListener: (() => void) | null = null;
+
+/** Called when an admin disabled the logged-in account (the app then logs out). */
+export function onAccountDisabled(listener: (() => void) | null) {
+  disabledListener = listener;
+}
+
 /** An error from the server, with its code (e.g. "EMAIL_TAKEN"). */
 export class ApiError extends Error {
   constructor(
@@ -35,6 +42,7 @@ export async function api<T>(
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
+    if (data.error === 'ACCOUNT_DISABLED' && options.token) disabledListener?.();
     throw new ApiError(data.error ?? 'SERVER_ERROR', response.status);
   }
   return data as T;

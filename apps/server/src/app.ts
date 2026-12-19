@@ -2,10 +2,12 @@ import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import multer from 'multer';
 
+import { adminRouter } from './routes/admin.js';
 import { appliancesRouter } from './routes/appliances.js';
 import { authRouter } from './routes/auth.js';
 import { assistantRouter } from './routes/assistant.js';
 import { documentsRouter } from './routes/documents.js';
+import { feedbackRouter } from './routes/feedback.js';
 import { knowledgeRouter } from './routes/knowledge.js';
 import { nightCheckRouter } from './routes/nightCheck.js';
 import { notificationsRouter } from './routes/notifications.js';
@@ -31,6 +33,8 @@ export function createApp() {
   app.use('/api/night-check', nightCheckRouter);
   app.use('/api/knowledge', knowledgeRouter);
   app.use('/api/assistant', assistantRouter);
+  app.use('/api/feedback', feedbackRouter);
+  app.use('/api/admin', adminRouter);
   app.use('/api', documentsRouter);
 
   // Unknown routes
