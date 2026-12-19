@@ -38,7 +38,8 @@
       "INVALID_CREDENTIALS": "البريد أو كلمة السر غلط.",
       "INVALID_INPUT": "افحص المعلومات اللي كتبتها.",
       "NETWORK_ERROR": "ما في اتصال مع السيرفر. هل هو شغّال؟",
-      "SERVER_ERROR": "صار خطأ، حاول مرة ثانية."
+      "SERVER_ERROR": "صار خطأ، حاول مرة ثانية.",
+      "ACCOUNT_DISABLED": "الإدارة أوقفت هذا الحساب. تواصل مع فريق HomeFix."
     }
   },
   "common": {
@@ -710,7 +711,12 @@
     "nightCheck": "الفحص الليلي",
     "knowledge": "حلول الأعطال",
     "assistant": "المساعد الذكي",
-    "notifications": "الإشعارات"
+    "notifications": "الإشعارات",
+    "admin": "الإدارة",
+    "adminDashboard": "اللوحة",
+    "adminUsers": "المستخدمين",
+    "adminFeedback": "البلاغات",
+    "adminLog": "سجل الإدارة"
   },
   "quick": {
     "open": "إجراءات سريعة",
@@ -769,5 +775,185 @@
   "theme": {
     "toDark": "الوضع الليلي",
     "toLight": "الوضع النهاري"
+  },
+  "feedback": {
+    "menu": "بلّغ عن مشكلة",
+    "title": "بلّغ عن مشكلة",
+    "intro": "في إشي مش شغّال، أو عندك فكرة؟ احكيلنا. الرسالة بتوصل مباشرة لفريق HomeFix.",
+    "kindLabel": "عن شو الموضوع؟",
+    "messageLabel": "احكيلنا أكتر",
+    "placeholders": {
+      "BUG": "شو عملت وشو صار؟ مثلاً: كبست حفظ وما صار إشي.",
+      "IDEA": "شو بيخلّي HomeFix أحسن إلك؟",
+      "OTHER": "اكتب رسالتك…"
+    },
+    "send": "إرسال",
+    "privacy": "الفريق بيشوف اسمك وبريدك والصفحة اللي كنت فيها، مش تفاصيل بيتك.",
+    "tooShort": "اكتب شوي أكتر (5 أحرف على الأقل).",
+    "thanksTitle": "شكراً إلك!",
+    "thanksText": "رسالتك وصلت للفريق. منقرا كل بلاغ.",
+    "back": "رجوع",
+    "errors": {
+      "TOO_MANY_REPORTS": "بعثت بلاغات كتير اليوم. جرّب بكرة.",
+      "INVALID_INPUT": "افحص الرسالة وجرّب مرة تانية."
+    }
+  },
+  "admin": {
+    "title": "لوحة الإدارة",
+    "refresh": "تحديث",
+    "tabs": {
+      "dashboard": "اللوحة",
+      "users": "المستخدمين",
+      "feedback": "البلاغات",
+      "log": "سجل الإدارة"
+    },
+    "never": "أبداً",
+    "ago": {
+      "now": "هلأ",
+      "minutes": "قبل {{count}} دقيقة",
+      "hours": "قبل {{count}} ساعة",
+      "days": "قبل {{count}} يوم",
+      "daysShort": "{{count}} يوم"
+    },
+    "uptimeHm": "{{h}} ساعة و{{m}} دقيقة",
+    "uptimeM": "{{m}} دقيقة",
+    "last14": "آخر 14 يوم",
+    "today": "اليوم",
+    "kpi": {
+      "users": "المستخدمين",
+      "newThisWeek": "+{{count}} هالأسبوع",
+      "active": "نشطين هالأسبوع",
+      "activeToday": "{{count}} اليوم",
+      "appliances": "الأجهزة",
+      "homes": "بـ {{count}} بيوت",
+      "openRepairs": "أعطال مفتوحة",
+      "inProgress": "{{count}} قيد التصليح",
+      "overdue": "صيانة متأخرة",
+      "ofTasks": "من {{count}} مهمة",
+      "ai": "أسئلة للمساعد",
+      "aiToday": "{{count}} اليوم · 30 يوم",
+      "aiCost": "تكلفة الذكاء",
+      "last30": "تقدير · آخر 30 يوم",
+      "last30Count": "{{count}} بآخر 30 يوم",
+      "reports": "بلاغات جديدة",
+      "reportsTotal": "{{count}} بالمجمل"
+    },
+    "activity": "النشاط",
+    "charts": {
+      "signups": "تسجيلات جديدة",
+      "aiRequests": "أسئلة للمساعد",
+      "repairs": "أعطال انبلّغ عنها"
+    },
+    "byCategory": "الأجهزة حسب النوع",
+    "noData": "لسا ما في معلومات.",
+    "repairs": "التصليحات",
+    "aiTitle": "المساعد الذكي",
+    "aiModel": "الموديل",
+    "tokensIn": "توكنز داخلة (30 يوم)",
+    "tokensOut": "توكنز طالعة (30 يوم)",
+    "aiAllTime": "كل الأسئلة من البداية",
+    "costNote": "التكلفة تقدير. المبلغ الدقيق موجود بـ Claude Console.",
+    "system": "حالة النظام",
+    "server": "السيرفر",
+    "running": "شغّال",
+    "database": "سرعة قاعدة المعلومات",
+    "aiKey": "مفتاح الذكاء",
+    "on": "جاهز",
+    "off": "مش جاهز",
+    "uptime": "شغّال من",
+    "files": "الملفات",
+    "allRunning": "كل الأنظمة شغّالة",
+    "updatedAt": "تحدّث {{time}}",
+    "searchUsers": "دوّر بالاسم أو البريد",
+    "filters": {
+      "all": "الكل",
+      "new": "جداد هالأسبوع",
+      "admins": "أدمن",
+      "disabled": "موقوفين",
+      "inactive": "مش نشطين 30 يوم"
+    },
+    "noUsers": "ما في مستخدمين بهالبحث.",
+    "usersFound": "{{count}} مستخدم",
+    "loadMore": "اعرض أكتر",
+    "admin": "أدمن",
+    "disabled": "موقوف",
+    "userNotFound": "هاد المستخدم مش موجود.",
+    "activeAccount": "فعّال",
+    "you": "إنت",
+    "joined": "سجّل",
+    "lastActive": "آخر نشاط",
+    "disabledSince": "موقوف من",
+    "theirNumbers": "بيته بالأرقام",
+    "rooms": "{{count}} غرف",
+    "tasks": "مهام صيانة",
+    "overdueCount": "{{count}} متأخرة",
+    "openCount": "{{count}} مفتوحة",
+    "chatMessages": "رسائل المساعد",
+    "homes": "البيوت",
+    "privacyNote": "عشان الخصوصية، الأدمن بيشوف أرقام بس، مش شو في جوّا بيت حدا.",
+    "actions": "إجراءات",
+    "cannotChangeSelf": "هاد حسابك إنت. أدمن تاني بيقدر يغيّره.",
+    "removeAdmin": "شيل الأدمن",
+    "makeAdmin": "اعمله أدمن",
+    "removeAdminHint": "ما رح يضل يشوف لوحة الإدارة.",
+    "makeAdminHint": "رح يشوف هاي اللوحة ويقدر يدير المستخدمين.",
+    "enable": "رجّع الحساب يشتغل",
+    "disable": "وقّف الحساب",
+    "enableHint": "بيقدر يدخل ويستعمل HomeFix من جديد.",
+    "disableHint": "بيطلع من التطبيق وما بيقدر يدخل. معلوماته بتضل.",
+    "confirmDelete": "اكبس كمان مرة لتحذفه نهائياً",
+    "deleteUser": "احذف الحساب",
+    "deleteHint": "بيحذف الحساب وبيته وملفاته. ما في رجعة.",
+    "cancel": "إلغاء",
+    "errors": {
+      "CANNOT_CHANGE_SELF": "ما بتقدر تغيّر حسابك إنت.",
+      "NOT_FOUND": "هاد المستخدم مش موجود."
+    },
+    "theirReports": "بلاغاته",
+    "kinds": {
+      "BUG": "مشكلة",
+      "IDEA": "فكرة",
+      "OTHER": "غير هيك"
+    },
+    "statuses": {
+      "NEW": "جديد",
+      "IN_PROGRESS": "عم نتابعه",
+      "DONE": "خلص"
+    },
+    "historyTitle": "شو عملت الإدارة هون",
+    "noHistory": "لسا ولا إشي.",
+    "someone": "حدا",
+    "log": {
+      "MAKE_ADMIN": "{{admin}} عمل {{target}} أدمن",
+      "REMOVE_ADMIN": "{{admin}} شال الأدمن عن {{target}}",
+      "DISABLE": "{{admin}} وقّف الحساب {{target}}",
+      "ENABLE": "{{admin}} رجّع الحساب {{target}} يشتغل",
+      "DELETE_USER": "{{admin}} حذف الحساب {{target}}",
+      "FEEDBACK_STATUS": "{{admin}} غيّر بلاغ من {{target}} لـ \"{{status}}\"",
+      "FEEDBACK_NOTE": "{{admin}} كتب ملاحظة على بلاغ من {{target}}",
+      "EXPORT_USERS": "{{admin}} نزّل قائمة المستخدمين"
+    },
+    "noLogTitle": "لسا ما صار إشي",
+    "noLog": "لما الإدارة تغيّر حسابات أو تتابع بلاغات، بيطلع هون.",
+    "inboxEmptyTitle": "كله تمام",
+    "inboxEmpty": "ما في بلاغات هون.",
+    "deletedUser": "مستخدم محذوف",
+    "notePlaceholder": "ملاحظة للفريق (بس الأدمن بيشوفها)",
+    "console": "لوحة الإدارة",
+    "hello": "أهلاً {{name}} 👋",
+    "todayLine": "{{date}} · هيك HomeFix اليوم",
+    "attn": {
+      "title": "بحاجة لانتباهك",
+      "reports": "{{count}} بلاغات جديدة مستنية",
+      "aiKey": "مفتاح الذكاء مش جاهز: المساعد مطفي",
+      "slowDb": "قاعدة المعلومات بطيئة ({{ms}} ms)",
+      "disabled": "{{count}} حسابات موقوفة",
+      "newUsers": "{{count}} مستخدمين جداد هالأسبوع",
+      "none": "كله تمام. ما في إشي بيستناك هلأ."
+    },
+    "recentUsers": "آخر المسجّلين",
+    "recentActivity": "آخر نشاط للإدارة",
+    "seeAll": "عرض الكل",
+    "export": "تصدير CSV"
   }
 }

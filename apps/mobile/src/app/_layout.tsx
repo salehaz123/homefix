@@ -8,6 +8,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { AuthProvider, useAuth } from '../auth/AuthContext';
+import { Icon } from '../components/Icon';
 import LanguageMenu from '../components/LanguageMenu';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import NotificationBell from '../components/NotificationBell';
@@ -42,7 +43,7 @@ function Shell() {
   const styles = useStyles();
   const colors = useColors();
   const { t, i18n } = useTranslation();
-  const { user, token, loading } = useAuth();
+  const { user, token, loading, isAdmin } = useAuth();
   const rtl = isRTL(i18n.language);
   const { width } = useWindowDimensions();
   const wide = width >= WIDE_SCREEN;
@@ -53,8 +54,8 @@ function Shell() {
   // Phone alerts: tapping one opens its page; the planned alerts follow the data and the language.
   useAlertTaps();
   useEffect(() => {
-    if (token) syncDeviceAlerts(token, t);
-  }, [token, t]);
+    if (token && user && !isAdmin) syncDeviceAlerts(token, t);
+  }, [token, user, isAdmin, t]);
 
   // On the web, also set the page direction and language for the browser.
   useEffect(() => {
@@ -70,9 +71,17 @@ function Shell() {
       {/* Phones: a slim top bar. Wide screens get the side menu instead. */}
       {(!signedIn || !wide) && (
         <View style={styles.header}>
-          <Text style={styles.logo}>{t('app.name')}</Text>
+          <View style={styles.headerStart}>
+            <Text style={styles.logo}>{t('app.name')}</Text>
+            {signedIn && isAdmin && (
+              <View style={styles.adminBadge}>
+                <Icon name="shield-checkmark" size={12} color={colors.onPrimary} />
+                <Text style={styles.adminBadgeText}>{t('admin.admin')}</Text>
+              </View>
+            )}
+          </View>
           <View style={styles.headerEnd}>
-            {signedIn && <NotificationBell />}
+            {signedIn && !isAdmin && <NotificationBell />}
             <ThemeToggle />
             {signedIn ? <LanguageMenu /> : <LanguageSwitcher />}
           </View>
@@ -86,9 +95,12 @@ function Shell() {
             <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />
           ) : (
             <Stack screenOptions={{ headerShown: false, contentStyle: styles.page }}>
-              {/* Pages for logged-in users. Anyone else is sent to the login page. */}
+              {/* The start page: a home owner's home, or (for an admin) a jump to the admin dashboard. */}
               <Stack.Protected guard={Boolean(user)}>
                 <Stack.Screen name="index" />
+              </Stack.Protected>
+              {/* Home pages. Admins manage the app and have no home, so these are closed to them. */}
+              <Stack.Protected guard={Boolean(user) && !isAdmin}>
                 <Stack.Screen name="rooms/[room]" />
                 <Stack.Screen name="appliances/index" />
                 <Stack.Screen name="appliances/new" />
@@ -107,6 +119,15 @@ function Shell() {
                 <Stack.Screen name="night-check" />
                 <Stack.Screen name="knowledge/index" />
                 <Stack.Screen name="assistant" />
+                <Stack.Screen name="feedback" />
+              </Stack.Protected>
+              {/* Admin pages: only for admins (the server checks too). */}
+              <Stack.Protected guard={isAdmin}>
+                <Stack.Screen name="admin/index" />
+                <Stack.Screen name="admin/users/index" />
+                <Stack.Screen name="admin/users/[id]" />
+                <Stack.Screen name="admin/feedback" />
+                <Stack.Screen name="admin/log" />
               </Stack.Protected>
               <Stack.Protected guard={!user}>
                 <Stack.Screen name="login" />
@@ -117,7 +138,7 @@ function Shell() {
       </View>
 
       {signedIn && !wide && !hidesTabBar(path) && <TabBar onPlus={() => setPlusOpen(true)} />}
-      {signedIn && <QuickActions open={plusOpen} onClose={() => setPlusOpen(false)} />}
+      {signedIn && !isAdmin && <QuickActions open={plusOpen} onClose={() => setPlusOpen(false)} />}
 
       <StatusBar style={colors.scheme === 'dark' ? 'light' : 'dark'} />
     </SafeAreaView>
@@ -137,6 +158,17 @@ const useStyles = makeStyles((c) => ({
     borderBottomColor: c.line,
   },
   logo: { fontSize: 21, fontWeight: '800', color: c.accent },
+  headerStart: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  adminBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: c.primary,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  adminBadgeText: { color: c.onPrimary, fontSize: 12, fontWeight: '700' },
   headerEnd: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   body: { flex: 1, flexDirection: 'row' },
   content: { flex: 1 },

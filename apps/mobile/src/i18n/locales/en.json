@@ -38,7 +38,8 @@
       "INVALID_CREDENTIALS": "Wrong email or password.",
       "INVALID_INPUT": "Please check the details you entered.",
       "NETWORK_ERROR": "Can't reach the server. Is it running?",
-      "SERVER_ERROR": "Something went wrong. Please try again."
+      "SERVER_ERROR": "Something went wrong. Please try again.",
+      "ACCOUNT_DISABLED": "This account was stopped by the admin. Contact the HomeFix team."
     }
   },
   "common": {
@@ -710,7 +711,12 @@
     "nightCheck": "Night check",
     "knowledge": "Troubleshooting",
     "assistant": "AI assistant",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "admin": "Admin",
+    "adminDashboard": "Dashboard",
+    "adminUsers": "Users",
+    "adminFeedback": "Reports",
+    "adminLog": "Activity log"
   },
   "quick": {
     "open": "Quick actions",
@@ -769,5 +775,185 @@
   "theme": {
     "toDark": "Dark mode",
     "toLight": "Light mode"
+  },
+  "feedback": {
+    "menu": "Report a problem",
+    "title": "Report a problem",
+    "intro": "Something not working, or have an idea? Tell us. It goes straight to the HomeFix team.",
+    "kindLabel": "What is it about?",
+    "messageLabel": "Tell us more",
+    "placeholders": {
+      "BUG": "What did you do, and what happened? e.g. I pressed Save and nothing happened.",
+      "IDEA": "What would make HomeFix better for you?",
+      "OTHER": "Write your message…"
+    },
+    "send": "Send",
+    "privacy": "The team sees your name, email and the page you were on. Not the details of your home.",
+    "tooShort": "Write a bit more (at least 5 letters).",
+    "thanksTitle": "Thank you!",
+    "thanksText": "Your message reached the team. We read every report.",
+    "back": "Back",
+    "errors": {
+      "TOO_MANY_REPORTS": "You sent many reports today. Try again tomorrow.",
+      "INVALID_INPUT": "Check the message and try again."
+    }
+  },
+  "admin": {
+    "title": "Admin dashboard",
+    "refresh": "Refresh",
+    "tabs": {
+      "dashboard": "Dashboard",
+      "users": "Users",
+      "feedback": "Reports",
+      "log": "Activity log"
+    },
+    "never": "Never",
+    "ago": {
+      "now": "Just now",
+      "minutes": "{{count}} min ago",
+      "hours": "{{count}} h ago",
+      "days": "{{count}} d ago",
+      "daysShort": "{{count}} days"
+    },
+    "uptimeHm": "{{h}} h {{m}} min",
+    "uptimeM": "{{m}} min",
+    "last14": "Last 14 days",
+    "today": "Today",
+    "kpi": {
+      "users": "Users",
+      "newThisWeek": "+{{count}} this week",
+      "active": "Active this week",
+      "activeToday": "{{count}} today",
+      "appliances": "Appliances",
+      "homes": "In {{count}} homes",
+      "openRepairs": "Open faults",
+      "inProgress": "{{count}} being fixed",
+      "overdue": "Late maintenance",
+      "ofTasks": "Of {{count}} tasks",
+      "ai": "AI questions",
+      "aiToday": "{{count}} today · 30 days",
+      "aiCost": "AI cost",
+      "last30": "Estimate · last 30 days",
+      "last30Count": "{{count}} in 30 days",
+      "reports": "New reports",
+      "reportsTotal": "{{count}} in total"
+    },
+    "activity": "Activity",
+    "charts": {
+      "signups": "Sign-ups",
+      "aiRequests": "AI questions",
+      "repairs": "Faults reported"
+    },
+    "byCategory": "Appliances by type",
+    "noData": "No data yet.",
+    "repairs": "Repairs",
+    "aiTitle": "AI assistant",
+    "aiModel": "Model",
+    "tokensIn": "Tokens in (30 days)",
+    "tokensOut": "Tokens out (30 days)",
+    "aiAllTime": "Questions, all time",
+    "costNote": "The cost is an estimate. The exact amount is in the Claude Console.",
+    "system": "System status",
+    "server": "Server",
+    "running": "Running",
+    "database": "Database answer time",
+    "aiKey": "AI key",
+    "on": "Set up",
+    "off": "Not set up",
+    "uptime": "Running for",
+    "files": "Files",
+    "allRunning": "All systems running",
+    "updatedAt": "Updated {{time}}",
+    "searchUsers": "Search by name or email",
+    "filters": {
+      "all": "All",
+      "new": "New this week",
+      "admins": "Admins",
+      "disabled": "Stopped",
+      "inactive": "Inactive 30 days"
+    },
+    "noUsers": "No users match.",
+    "usersFound": "{{count}} users",
+    "loadMore": "Show more",
+    "admin": "Admin",
+    "disabled": "Stopped",
+    "userNotFound": "This user doesn't exist anymore.",
+    "activeAccount": "Active",
+    "you": "You",
+    "joined": "Joined",
+    "lastActive": "Last active",
+    "disabledSince": "Stopped since",
+    "theirNumbers": "Their home in numbers",
+    "rooms": "{{count}} rooms",
+    "tasks": "Maintenance tasks",
+    "overdueCount": "{{count}} late",
+    "openCount": "{{count}} open",
+    "chatMessages": "Chat messages",
+    "homes": "Homes",
+    "privacyNote": "For privacy, admins see only numbers, never what is in someone's home.",
+    "actions": "Actions",
+    "cannotChangeSelf": "This is your own account. Another admin can change it.",
+    "removeAdmin": "Remove admin",
+    "makeAdmin": "Make admin",
+    "removeAdminHint": "They won't see the admin dashboard anymore.",
+    "makeAdminHint": "They will see this dashboard and can manage users.",
+    "enable": "Turn the account back on",
+    "disable": "Stop the account",
+    "enableHint": "They can log in and use HomeFix again.",
+    "disableHint": "They are logged out and can't log in. Their data stays.",
+    "confirmDelete": "Tap again to delete for good",
+    "deleteUser": "Delete the account",
+    "deleteHint": "Deletes the account, its home and files. This can't be undone.",
+    "cancel": "Cancel",
+    "errors": {
+      "CANNOT_CHANGE_SELF": "You can't change your own account.",
+      "NOT_FOUND": "This user doesn't exist anymore."
+    },
+    "theirReports": "Their reports",
+    "kinds": {
+      "BUG": "Problem",
+      "IDEA": "Idea",
+      "OTHER": "Other"
+    },
+    "statuses": {
+      "NEW": "New",
+      "IN_PROGRESS": "Handling",
+      "DONE": "Done"
+    },
+    "historyTitle": "What admins did here",
+    "noHistory": "Nothing yet.",
+    "someone": "someone",
+    "log": {
+      "MAKE_ADMIN": "{{admin}} made {{target}} an admin",
+      "REMOVE_ADMIN": "{{admin}} removed admin from {{target}}",
+      "DISABLE": "{{admin}} stopped the account {{target}}",
+      "ENABLE": "{{admin}} turned {{target}} back on",
+      "DELETE_USER": "{{admin}} deleted the account {{target}}",
+      "FEEDBACK_STATUS": "{{admin}} marked a report from {{target}} as \"{{status}}\"",
+      "FEEDBACK_NOTE": "{{admin}} wrote a note on a report from {{target}}",
+      "EXPORT_USERS": "{{admin}} downloaded the users list"
+    },
+    "noLogTitle": "Nothing happened yet",
+    "noLog": "When admins change accounts or handle reports, it shows here.",
+    "inboxEmptyTitle": "All clear",
+    "inboxEmpty": "No reports here.",
+    "deletedUser": "Deleted user",
+    "notePlaceholder": "Note for the team (only admins see it)",
+    "console": "Admin console",
+    "hello": "Hello {{name}} 👋",
+    "todayLine": "{{date}} · here is HomeFix today",
+    "attn": {
+      "title": "Needs your attention",
+      "reports": "{{count}} new reports waiting",
+      "aiKey": "The AI key is not set up: the assistant is off",
+      "slowDb": "The database is slow ({{ms}} ms)",
+      "disabled": "{{count}} accounts are stopped",
+      "newUsers": "{{count}} new users this week",
+      "none": "All good. Nothing needs you right now."
+    },
+    "recentUsers": "Newest users",
+    "recentActivity": "Latest admin activity",
+    "seeAll": "See all",
+    "export": "Export CSV"
   }
 }

@@ -95,7 +95,7 @@ describe('assistant API', () => {
   });
 
   it('answers using the home data, with a level and buttons, and keeps the chat', async () => {
-    const { token } = await newUser();
+    const { token, id: userId } = await newUser();
     const auth = { Authorization: `Bearer ${token}` };
     const ac = await request(app)
       .post('/api/appliances')
@@ -159,6 +159,11 @@ describe('assistant API', () => {
     // A new chat clears it.
     expect((await request(app).delete('/api/assistant/messages').set(auth)).status).toBe(204);
     expect((await request(app).get('/api/assistant').set(auth)).body.messages).toEqual([]);
+
+    // How much the AI was used is still counted for the admin dashboard (2 questions; 3 AI calls of 1+1 tokens).
+    const usage = await prisma.aiUsage.findMany({ where: { userId } });
+    expect(usage).toHaveLength(2);
+    expect(usage.reduce((sum, u) => sum + u.inputTokens + u.outputTokens, 0)).toBe(6);
   });
 
   it('accepts a photo, makes it smaller, and serves it back only by signed link', async () => {

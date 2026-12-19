@@ -26,6 +26,10 @@ export async function cleanup() {
     select: { url: true },
   });
   await Promise.all(docs.map((d) => deleteStoredFile(d.url)));
+  // Test questions to the AI, test reports and test admin actions must not show on the real admin dashboard.
+  await prisma.aiUsage.deleteMany({ where: { userId: { in: userIds } } });
+  await prisma.feedback.deleteMany({ where: { userId: { in: userIds } } });
+  await prisma.adminLog.deleteMany({ where: { OR: [{ adminId: { in: userIds } }, { targetUserId: { in: userIds } }] } });
   await prisma.home.deleteMany({ where: { members: { some: { userId: { in: userIds } } } } });
   await prisma.user.deleteMany({ where: { id: { in: userIds } } });
   await prisma.$disconnect();

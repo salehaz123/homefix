@@ -136,6 +136,10 @@ assistantRouter.post('/messages', requireAuth, upload.single('image'), async (re
     res.status(502).json({ error: 'AI_ERROR' });
     return;
   }
+  // Kept for the admin dashboard (how much the AI is used), even if the user later clears the chat.
+  await prisma.aiUsage.create({
+    data: { userId, model: reply.usage.model, inputTokens: reply.usage.inputTokens, outputTokens: reply.usage.outputTokens, withImage: Boolean(image) },
+  });
   if (!reply.text) {
     res.status(502).json({ error: 'AI_ERROR' });
     return;

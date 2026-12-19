@@ -38,7 +38,8 @@
       "INVALID_CREDENTIALS": "אימייל או סיסמה שגויים.",
       "INVALID_INPUT": "נא לבדוק את הפרטים שהוזנו.",
       "NETWORK_ERROR": "אין חיבור לשרת. האם הוא פועל?",
-      "SERVER_ERROR": "משהו השתבש, נסו שוב."
+      "SERVER_ERROR": "משהו השתבש, נסו שוב.",
+      "ACCOUNT_DISABLED": "החשבון הזה הושעה על ידי ההנהלה. פנו לצוות HomeFix."
     }
   },
   "common": {
@@ -710,7 +711,12 @@
     "nightCheck": "בדיקה לילית",
     "knowledge": "פתרון תקלות",
     "assistant": "העוזר החכם",
-    "notifications": "התראות"
+    "notifications": "התראות",
+    "admin": "ניהול",
+    "adminDashboard": "לוח",
+    "adminUsers": "משתמשים",
+    "adminFeedback": "דיווחים",
+    "adminLog": "יומן ניהול"
   },
   "quick": {
     "open": "פעולות מהירות",
@@ -769,5 +775,185 @@
   "theme": {
     "toDark": "מצב כהה",
     "toLight": "מצב בהיר"
+  },
+  "feedback": {
+    "menu": "דיווח על בעיה",
+    "title": "דיווח על בעיה",
+    "intro": "משהו לא עובד, או שיש לכם רעיון? ספרו לנו. ההודעה מגיעה ישר לצוות HomeFix.",
+    "kindLabel": "על מה מדובר?",
+    "messageLabel": "ספרו לנו עוד",
+    "placeholders": {
+      "BUG": "מה עשיתם ומה קרה? למשל: לחצתי שמירה ולא קרה כלום.",
+      "IDEA": "מה יעשה את HomeFix טוב יותר בשבילכם?",
+      "OTHER": "כתבו את ההודעה…"
+    },
+    "send": "שליחה",
+    "privacy": "הצוות רואה את השם, המייל והעמוד שבו הייתם. לא את פרטי הבית.",
+    "tooShort": "כתבו קצת יותר (לפחות 5 אותיות).",
+    "thanksTitle": "תודה!",
+    "thanksText": "ההודעה הגיעה לצוות. אנחנו קוראים כל דיווח.",
+    "back": "חזרה",
+    "errors": {
+      "TOO_MANY_REPORTS": "שלחתם הרבה דיווחים היום. נסו שוב מחר.",
+      "INVALID_INPUT": "בדקו את ההודעה ונסו שוב."
+    }
+  },
+  "admin": {
+    "title": "לוח ניהול",
+    "refresh": "רענון",
+    "tabs": {
+      "dashboard": "לוח",
+      "users": "משתמשים",
+      "feedback": "דיווחים",
+      "log": "יומן ניהול"
+    },
+    "never": "אף פעם",
+    "ago": {
+      "now": "עכשיו",
+      "minutes": "לפני {{count}} דק׳",
+      "hours": "לפני {{count}} שע׳",
+      "days": "לפני {{count}} ימים",
+      "daysShort": "{{count}} ימים"
+    },
+    "uptimeHm": "{{h}} שע׳ {{m}} דק׳",
+    "uptimeM": "{{m}} דק׳",
+    "last14": "14 הימים האחרונים",
+    "today": "היום",
+    "kpi": {
+      "users": "משתמשים",
+      "newThisWeek": "+{{count}} השבוע",
+      "active": "פעילים השבוע",
+      "activeToday": "{{count}} היום",
+      "appliances": "מכשירים",
+      "homes": "ב-{{count}} בתים",
+      "openRepairs": "תקלות פתוחות",
+      "inProgress": "{{count}} בטיפול",
+      "overdue": "תחזוקה באיחור",
+      "ofTasks": "מתוך {{count}} משימות",
+      "ai": "שאלות לעוזר",
+      "aiToday": "{{count}} היום · 30 יום",
+      "aiCost": "עלות AI",
+      "last30": "הערכה · 30 יום",
+      "last30Count": "{{count}} ב-30 יום",
+      "reports": "דיווחים חדשים",
+      "reportsTotal": "{{count}} בסך הכול"
+    },
+    "activity": "פעילות",
+    "charts": {
+      "signups": "הרשמות",
+      "aiRequests": "שאלות לעוזר",
+      "repairs": "תקלות שדווחו"
+    },
+    "byCategory": "מכשירים לפי סוג",
+    "noData": "עדיין אין נתונים.",
+    "repairs": "תיקונים",
+    "aiTitle": "העוזר החכם",
+    "aiModel": "מודל",
+    "tokensIn": "טוקנים נכנסים (30 יום)",
+    "tokensOut": "טוקנים יוצאים (30 יום)",
+    "aiAllTime": "שאלות מההתחלה",
+    "costNote": "העלות היא הערכה. הסכום המדויק מופיע ב-Claude Console.",
+    "system": "מצב המערכת",
+    "server": "שרת",
+    "running": "פועל",
+    "database": "זמן תגובה של מסד הנתונים",
+    "aiKey": "מפתח AI",
+    "on": "מוגדר",
+    "off": "לא מוגדר",
+    "uptime": "פועל כבר",
+    "files": "קבצים",
+    "allRunning": "כל המערכות פועלות",
+    "updatedAt": "עודכן {{time}}",
+    "searchUsers": "חיפוש לפי שם או מייל",
+    "filters": {
+      "all": "הכול",
+      "new": "חדשים השבוע",
+      "admins": "מנהלים",
+      "disabled": "מושעים",
+      "inactive": "לא פעילים 30 יום"
+    },
+    "noUsers": "אין משתמשים מתאימים.",
+    "usersFound": "{{count}} משתמשים",
+    "loadMore": "הצג עוד",
+    "admin": "מנהל",
+    "disabled": "מושעה",
+    "userNotFound": "המשתמש הזה כבר לא קיים.",
+    "activeAccount": "פעיל",
+    "you": "את/ה",
+    "joined": "הצטרף",
+    "lastActive": "פעילות אחרונה",
+    "disabledSince": "מושעה מאז",
+    "theirNumbers": "הבית במספרים",
+    "rooms": "{{count}} חדרים",
+    "tasks": "משימות תחזוקה",
+    "overdueCount": "{{count}} באיחור",
+    "openCount": "{{count}} פתוחות",
+    "chatMessages": "הודעות לעוזר",
+    "homes": "בתים",
+    "privacyNote": "מטעמי פרטיות, מנהלים רואים רק מספרים, אף פעם לא מה יש בבית של מישהו.",
+    "actions": "פעולות",
+    "cannotChangeSelf": "זה החשבון שלך. מנהל אחר יכול לשנות אותו.",
+    "removeAdmin": "הסרת ניהול",
+    "makeAdmin": "הפוך למנהל",
+    "removeAdminHint": "לא יראה יותר את לוח הניהול.",
+    "makeAdminHint": "יראה את הלוח הזה ויוכל לנהל משתמשים.",
+    "enable": "החזרת החשבון לפעולה",
+    "disable": "השעיית החשבון",
+    "enableHint": "יוכל להתחבר ולהשתמש ב-HomeFix שוב.",
+    "disableHint": "מנותק ולא יכול להתחבר. הנתונים נשמרים.",
+    "confirmDelete": "לחצו שוב למחיקה סופית",
+    "deleteUser": "מחיקת החשבון",
+    "deleteHint": "מוחק את החשבון, הבית והקבצים. אין דרך חזרה.",
+    "cancel": "ביטול",
+    "errors": {
+      "CANNOT_CHANGE_SELF": "אי אפשר לשנות את החשבון שלך.",
+      "NOT_FOUND": "המשתמש הזה כבר לא קיים."
+    },
+    "theirReports": "הדיווחים שלו",
+    "kinds": {
+      "BUG": "בעיה",
+      "IDEA": "רעיון",
+      "OTHER": "אחר"
+    },
+    "statuses": {
+      "NEW": "חדש",
+      "IN_PROGRESS": "בטיפול",
+      "DONE": "טופל"
+    },
+    "historyTitle": "מה עשתה ההנהלה כאן",
+    "noHistory": "עדיין כלום.",
+    "someone": "מישהו",
+    "log": {
+      "MAKE_ADMIN": "{{admin}} הפך את {{target}} למנהל",
+      "REMOVE_ADMIN": "{{admin}} הסיר ניהול מ-{{target}}",
+      "DISABLE": "{{admin}} השעה את החשבון {{target}}",
+      "ENABLE": "{{admin}} החזיר את {{target}} לפעולה",
+      "DELETE_USER": "{{admin}} מחק את החשבון {{target}}",
+      "FEEDBACK_STATUS": "{{admin}} סימן דיווח של {{target}} כ\"{{status}}\"",
+      "FEEDBACK_NOTE": "{{admin}} כתב הערה על דיווח של {{target}}",
+      "EXPORT_USERS": "{{admin}} הוריד את רשימת המשתמשים"
+    },
+    "noLogTitle": "עדיין לא קרה כלום",
+    "noLog": "כשמנהלים משנים חשבונות או מטפלים בדיווחים, זה יופיע כאן.",
+    "inboxEmptyTitle": "הכול נקי",
+    "inboxEmpty": "אין כאן דיווחים.",
+    "deletedUser": "משתמש שנמחק",
+    "notePlaceholder": "הערה לצוות (רק מנהלים רואים)",
+    "console": "לוח ניהול",
+    "hello": "שלום {{name}} 👋",
+    "todayLine": "{{date}} · כך נראה HomeFix היום",
+    "attn": {
+      "title": "דורש תשומת לב",
+      "reports": "{{count}} דיווחים חדשים ממתינים",
+      "aiKey": "מפתח ה-AI לא מוגדר: העוזר כבוי",
+      "slowDb": "מסד הנתונים איטי ({{ms}} ms)",
+      "disabled": "{{count}} חשבונות מושעים",
+      "newUsers": "{{count}} משתמשים חדשים השבוע",
+      "none": "הכול תקין. אין כרגע משהו שמחכה לך."
+    },
+    "recentUsers": "המשתמשים החדשים",
+    "recentActivity": "פעילות ניהול אחרונה",
+    "seeAll": "הכול",
+    "export": "ייצוא CSV"
   }
 }
