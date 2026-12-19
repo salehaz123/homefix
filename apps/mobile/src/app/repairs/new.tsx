@@ -14,7 +14,7 @@ export default function NewRepairPage() {
   const { token } = useAuth();
 
   return (
-    <Screen>
+    <Screen wide>
       <ScreenHeader title={t('repairs.reportTitle')} parent="/repairs" />
       <RepairForm
         applianceId={applianceId}

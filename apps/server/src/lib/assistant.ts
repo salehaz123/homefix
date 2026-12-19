@@ -38,7 +38,8 @@ export function aiEnabled(): boolean {
   return Boolean(testClient || process.env.ANTHROPIC_API_KEY);
 }
 
-function createMessage(params: Anthropic.MessageCreateParamsNonStreaming): Promise<Anthropic.Message> {
+/** One call to the AI (the pretend one in tests). Also used to read appliance labels. */
+export function createMessage(params: Anthropic.MessageCreateParamsNonStreaming): Promise<Anthropic.Message> {
   if (testClient) return testClient(params);
   client ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, timeout: 60_000, maxRetries: 1 });
   return client.messages.create(params);

@@ -12,7 +12,7 @@ import { Card, CardTitle, Chip, ChipRow, Grid, IconButton, LoadError, Skeleton }
 import { isRTL } from '../../i18n';
 import { compact, formatBytes, getOverview, getSystem, timeAgo, uptime, type Overview, type SystemStatus } from '../../lib/admin';
 import { formatShekel } from '../../lib/repairs';
-import { makeStyles, textDir, useColors } from '../../theme';
+import { makeStyles, textDir, useColors, WIDE_SCREEN } from '../../theme';
 
 type ChartKey = 'signups' | 'aiRequests' | 'repairs';
 
@@ -23,7 +23,7 @@ export default function AdminDashboard() {
   const styles = useStyles();
   const colors = useColors();
   const { t, i18n } = useTranslation();
-  const { token, user } = useAuth();
+  const { token, user, logout } = useAuth();
   const { width } = useWindowDimensions();
   const dir = textDir(isRTL(i18n.language));
   const [data, setData] = useState<Overview | null>(null);
@@ -387,6 +387,21 @@ export default function AdminDashboard() {
             <View style={styles.half}>{activityCard}</View>
           </View>
         )}
+
+        {/* Phones have no side menu: the admin's name and log out live here (and in the top bar). */}
+        {width < WIDE_SCREEN && user && (
+          <View style={styles.meCard}>
+            <Avatar name={user.name} size={40} admin />
+            <View style={styles.personText}>
+              <Text style={[styles.personName, dir]}>{user.name}</Text>
+              <Text style={[styles.personSub, dir]}>{user.email}</Text>
+            </View>
+            <Pressable style={styles.logout} onPress={logout} accessibilityRole="button">
+              <Icon name="log-out-outline" size={18} color={colors.danger} />
+              <Text style={styles.logoutText}>{t('auth.logout')}</Text>
+            </Pressable>
+          </View>
+        )}
       </View>
     </Screen>
   );
@@ -432,6 +447,27 @@ const useStyles = makeStyles((c) => ({
   personName: { fontSize: 14, fontWeight: '700', color: c.text },
   personSub: { fontSize: 12, color: c.text2 },
   personWhen: { fontSize: 12, color: c.text3 },
+  meCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 14,
+    borderRadius: 18,
+    backgroundColor: c.card,
+    borderWidth: 1,
+    borderColor: c.line,
+  },
+  logout: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: c.dangerLine,
+  },
+  logoutText: { fontSize: 14, fontWeight: '700', color: c.danger },
   liveBar: {
     flexDirection: 'row',
     alignItems: 'center',

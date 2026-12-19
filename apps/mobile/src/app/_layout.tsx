@@ -17,6 +17,7 @@ import Sidebar from '../components/Sidebar';
 import TabBar from '../components/TabBar';
 import ThemeProvider from '../components/ThemeProvider';
 import ThemeToggle from '../components/ThemeToggle';
+import { IconButton } from '../components/ui';
 import { isRTL } from '../i18n';
 import { useAlertTaps } from '../lib/deviceAlerts';
 import { hidesTabBar } from '../lib/navigation';
@@ -43,7 +44,7 @@ function Shell() {
   const styles = useStyles();
   const colors = useColors();
   const { t, i18n } = useTranslation();
-  const { user, token, loading, isAdmin } = useAuth();
+  const { user, token, loading, isAdmin, logout } = useAuth();
   const rtl = isRTL(i18n.language);
   const { width } = useWindowDimensions();
   const wide = width >= WIDE_SCREEN;
@@ -84,6 +85,7 @@ function Shell() {
             {signedIn && !isAdmin && <NotificationBell />}
             <ThemeToggle />
             {signedIn ? <LanguageMenu /> : <LanguageSwitcher />}
+            {signedIn && isAdmin && <IconButton icon="log-out-outline" label={t('auth.logout')} onPress={logout} color={colors.danger} />}
           </View>
         </View>
       )}

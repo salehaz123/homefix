@@ -27,7 +27,7 @@ export default function EditRepairPage() {
   }, [token, id]);
 
   return (
-    <Screen>
+    <Screen wide>
       <ScreenHeader title={t('repairs.editTitle')} parent={{ pathname: '/repairs/[id]', params: { id } }} />
       {error ? (
         <Text style={styles.error}>{t('repairs.notFound')}</Text>

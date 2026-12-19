@@ -2,7 +2,10 @@ import { Router } from 'express';
 import { z } from 'zod';
 
 import { ApplianceCategory } from '../generated/prisma/enums.js';
+import { aiEnabled } from '../lib/assistant.js';
 import { getOrCreateHome, homeIdsOf } from '../lib/homes.js';
+import { imageUpload, prepareImage } from '../lib/images.js';
+import { readLabel } from '../lib/labelScan.js';
 import { prisma } from '../lib/prisma.js';
 import { deleteStoredFile } from '../lib/storage.js';
 import { optionalDate, optionalText } from '../lib/validation.js';
@@ -28,11 +31,52 @@ const applianceSchema = z
     path: ['warrantyUntil'],
   });
 
+/** Photos to the AI per user per day (label scans and assistant photos together), so the bill stays small. */
+export const PHOTOS_PER_DAY = 40;
+
 /** Finds an appliance only if it belongs to one of the user's homes. */
 async function findOwnAppliance(userId: string, id: string) {
   const homeIds = await homeIdsOf(userId);
   return prisma.appliance.findFirst({ where: { id, homeId: { in: homeIds } } });
 }
+
+// POST /api/appliances/scan-label — photo of the appliance's label → brand, model, serial number, type
+appliancesRouter.post('/scan-label', imageUpload.single('image'), async (req, res) => {
+  if (!aiEnabled()) {
+    res.status(503).json({ error: 'AI_NOT_CONFIGURED' });
+    return;
+  }
+  if (!req.file) {
+    res.status(400).json({ error: 'INVALID_INPUT' });
+    return;
+  }
+  const userId = req.userId!;
+  const photosToday = await prisma.aiUsage.count({
+    where: { userId, withImage: true, createdAt: { gte: new Date(Date.now() - 86_400_000) } },
+  });
+  if (photosToday >= PHOTOS_PER_DAY) {
+    res.status(429).json({ error: 'TOO_MANY_PHOTOS' });
+    return;
+  }
+
+  let image;
+  try {
+    image = await prepareImage(req.file.buffer);
+  } catch {
+    res.status(400).json({ error: 'UNSUPPORTED_FILE_TYPE' });
+    return;
+  }
+
+  const language = z.enum(['en', 'ar', 'he']).catch('en').parse(req.body?.language);
+  try {
+    const { label, usage } = await readLabel(image, language);
+    await prisma.aiUsage.create({ data: { userId, ...usage, withImage: true } });
+    res.json({ label });
+  } catch (err) {
+    console.error('Label scan failed:', err instanceof Error ? err.message : err);
+    res.status(502).json({ error: 'AI_ERROR' });
+  }
+});
 
 // GET /api/appliances — list my appliances
 appliancesRouter.get('/', async (req, res) => {

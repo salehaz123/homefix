@@ -1,3 +1,5 @@
+import type { ImagePickerAsset } from 'expo-image-picker';
+
 import { api } from './api';
 
 export const CATEGORIES = [
@@ -82,4 +84,58 @@ const CATEGORY_WORDS: [Category, RegExp][] = [
 export function guessCategory(name: string): Category | null {
   const n = name.toLocaleLowerCase();
   return CATEGORY_WORDS.find(([, re]) => re.test(n))?.[0] ?? null;
+}
+
+/** Brands people in Israel buy most, offered as quick picks (any other brand can still be typed). */
+export const COMMON_BRANDS = [
+  'Samsung',
+  'LG',
+  'Bosch',
+  'Electra',
+  'Tadiran',
+  'Tornado',
+  'Beko',
+  'Siemens',
+  'Whirlpool',
+  'Haier',
+  'Sauter',
+  'Electrolux',
+] as const;
+
+/** The rooms already used in the home, once each ("Kitchen" and " kitchen " are the same room). */
+export function roomsOf(appliances: Pick<Appliance, 'room'>[]): string[] {
+  const seen = new Map<string, string>();
+  for (const a of appliances) {
+    const name = a.room?.trim().replace(/\s+/g, ' ');
+    if (name && !seen.has(name.toLowerCase())) seen.set(name.toLowerCase(), name);
+  }
+  return [...seen.values()];
+}
+
+/** "2026-12-01" + 2 years → "2028-12-01" (29 Feb becomes 28 Feb when needed). */
+export function addYears(ymd: string, years: number): string {
+  const [y, m, d] = ymd.split('-').map(Number);
+  const target = new Date(Date.UTC(y + years, m - 1, 1));
+  const lastDay = new Date(Date.UTC(y + years, m, 0)).getUTCDate();
+  target.setUTCDate(Math.min(d, lastDay));
+  return target.toISOString().slice(0, 10);
+}
+
+export type LabelScan = {
+  found: boolean;
+  category: Category;
+  brand: string;
+  model: string;
+  serialNumber: string;
+  name: string;
+};
+
+/** Sends a photo of the appliance's label; the AI reads brand, model, serial number and type. */
+export function scanLabel(token: string, photo: ImagePickerAsset, language: string) {
+  const form = new FormData();
+  form.append('language', language);
+  // The website gives a real File; phones give a file path (uri).
+  if (photo.file) form.append('image', photo.file, photo.file.name);
+  else form.append('image', { uri: photo.uri, name: photo.fileName ?? 'label.jpg', type: photo.mimeType ?? 'image/jpeg' } as never);
+  return api<{ label: LabelScan }>('/appliances/scan-label', { method: 'POST', body: form, token }).then((r) => r.label);
 }
