@@ -11,6 +11,7 @@ import { makeStyles, textDir, useColors, useStatusColors } from '../theme';
 import DueBadge from './DueBadge';
 import { Icon, taskThing, ThingIcon } from './Icon';
 import { Spinner } from './ui';
+import { useToast } from './Toast';
 
 /** One maintenance task: tap to open it, or tap ✓ to mark it done today. */
 export default function TaskRow({ task, onChanged }: { task: Task; onChanged: (task: Task) => void }) {
@@ -19,6 +20,7 @@ export default function TaskRow({ task, onChanged }: { task: Task; onChanged: (t
   const statusColors = useStatusColors();
   const { t, i18n } = useTranslation();
   const { token } = useAuth();
+  const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
@@ -36,6 +38,8 @@ export default function TaskRow({ task, onChanged }: { task: Task; onChanged: (t
         setDone(false);
         onChanged(updated);
       }, 450);
+    } catch (err) {
+      toast.showError(err);
     } finally {
       setBusy(false);
     }

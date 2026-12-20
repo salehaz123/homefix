@@ -18,6 +18,7 @@ import { CategoryIcon, Icon, type IconName } from '../../../components/Icon';
 import { HeaderButton, Skeleton } from '../../../components/ui';
 import { isRTL } from '../../../i18n';
 import { makeStyles, textDir, useColors } from '../../../theme';
+import { useToast } from '../../../components/Toast';
 
 /**
  * One appliance: details, warranty status, documents, edit and delete.
@@ -33,6 +34,7 @@ export default function AppliancePage() {
   const [appliance, setAppliance] = useState<Appliance | null>(null);
   const [error, setError] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const toast = useToast();
   const [busy, setBusy] = useState(false);
 
   useFocusEffect(
@@ -52,7 +54,8 @@ export default function AppliancePage() {
     try {
       await deleteAppliance(token!, id);
       router.dismissTo('/appliances'); // back to the list that is already open
-    } catch {
+    } catch (err) {
+      toast.showError(err);
       setBusy(false);
     }
   }
@@ -97,11 +100,20 @@ export default function AppliancePage() {
     />
   );
 
+  // A deleted appliance kept for its repair history: show what was, change nothing.
+  const archived = Boolean(appliance.archivedAt);
+
   return (
     <Screen>
-      <ScreenHeader title={appliance.name} right={editButton} parent="/appliances" />
+      <ScreenHeader title={appliance.name} right={archived ? undefined : editButton} parent="/appliances" />
 
       <View style={styles.gap}>
+        {archived && (
+          <View style={styles.archived}>
+            <Icon name="archive-outline" size={20} color={colors.text2} />
+            <Text style={[styles.archivedText, dir]}>{t('appliances.archived')}</Text>
+          </View>
+        )}
         <View style={styles.card}>
           <View style={styles.hero}>
             <View style={styles.bigIcon}>
@@ -124,20 +136,25 @@ export default function AppliancePage() {
           {appliance.notes ? <Text style={[styles.notes, dir]}>{appliance.notes}</Text> : null}
         </View>
 
-        <WarrantyCheckCard appliance={appliance} />
+        {!archived && <WarrantyCheckCard appliance={appliance} />}
 
-        <MaintenanceSection appliance={appliance} />
+        {!archived && <MaintenanceSection appliance={appliance} />}
 
-        <RepairsSection applianceId={id} />
+        <RepairsSection applianceId={id} readOnly={archived} />
 
-        <TroubleshootSection appliance={appliance} />
+        {!archived && <TroubleshootSection appliance={appliance} />}
 
         <DocumentsSection target={{ kind: 'appliances', id }} />
 
-        <Pressable style={styles.deleteButton} onPress={remove} disabled={busy} accessibilityRole="button">
-          <Icon name="trash-outline" size={18} color={colors.danger} />
-          <Text style={styles.deleteText}>{confirmDelete ? t('appliances.confirmDelete') : t('common.delete')}</Text>
-        </Pressable>
+        {!archived && (
+          <>
+            {confirmDelete && <Text style={[styles.deleteNote, dir]}>{t('appliances.deleteKeepsHistory')}</Text>}
+            <Pressable style={styles.deleteButton} onPress={remove} disabled={busy} accessibilityRole="button">
+              <Icon name="trash-outline" size={18} color={colors.danger} />
+              <Text style={styles.deleteText}>{confirmDelete ? t('appliances.confirmDelete') : t('common.delete')}</Text>
+            </Pressable>
+          </>
+        )}
       </View>
     </Screen>
   );
@@ -145,6 +162,9 @@ export default function AppliancePage() {
 
 const useStyles = makeStyles((c) => ({
   error: { color: c.danger, textAlign: 'center', marginTop: 24 },
+  archived: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 14, backgroundColor: c.card2, borderWidth: 1, borderColor: c.line },
+  archivedText: { flex: 1, fontSize: 14, color: c.text2, lineHeight: 20 },
+  deleteNote: { fontSize: 13, color: c.text2, textAlign: 'center' },
   gap: { gap: 16 },
   card: { backgroundColor: c.card, borderRadius: 18, padding: 18, gap: 4, borderWidth: 1, borderColor: c.line },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 10 },

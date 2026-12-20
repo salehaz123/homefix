@@ -32,6 +32,10 @@ const repairSchema = z
   .refine((r) => !r.fixedAt || r.fixedAt >= r.reportedAt, {
     message: 'Fixed date must be on or after the reported date',
     path: ['fixedAt'],
+  })
+  .refine((r) => !r.fixedAt || r.status === 'FIXED', {
+    message: 'Only a fixed repair can have a fixed date',
+    path: ['fixedAt'],
   });
 
 const repairInclude = { appliance: { select: { id: true, name: true, category: true } } } as const;
@@ -41,10 +45,15 @@ async function ownRepair(userId: string, id: string) {
   return prisma.repair.findFirst({ where: { id, appliance: { homeId: { in: homeIds } } } });
 }
 
-/** The appliance must be in the user's own home. */
-async function ownApplianceId(userId: string, applianceId: string) {
+/**
+ * The appliance must be in the user's own home, and not deleted —
+ * except that a repair already linked to a deleted appliance can still be edited (`keep`).
+ */
+async function ownApplianceId(userId: string, applianceId: string, keep?: string) {
   const homeIds = await homeIdsOf(userId);
-  const appliance = await prisma.appliance.findFirst({ where: { id: applianceId, homeId: { in: homeIds } } });
+  const appliance = await prisma.appliance.findFirst({
+    where: { id: applianceId, homeId: { in: homeIds }, ...(applianceId === keep ? {} : { archivedAt: null }) },
+  });
   return appliance?.id ?? null;
 }
 
@@ -97,7 +106,7 @@ repairsRouter.put('/:id', async (req, res) => {
     res.status(400).json({ error: 'INVALID_INPUT', details: parsed.error.issues });
     return;
   }
-  if (!(await ownApplianceId(req.userId!, parsed.data.applianceId))) {
+  if (!(await ownApplianceId(req.userId!, parsed.data.applianceId, existing.applianceId))) {
     res.status(404).json({ error: 'NOT_FOUND' });
     return;
   }

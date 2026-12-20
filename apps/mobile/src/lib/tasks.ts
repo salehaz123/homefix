@@ -4,6 +4,7 @@ import { api } from './api';
 import type { Category } from './appliances';
 import { todayYmd } from './schedule';
 import { findTemplate } from './templates';
+import { changed } from './dataChanged';
 
 export type Task = {
   id: string;
@@ -34,16 +35,16 @@ export const getTask = (token: string, id: string) =>
   api<{ task: Task & { logs: TaskLog[] } }>(`/tasks/${id}`, { token }).then((r) => r.task);
 
 export const createTask = (token: string, data: TaskInput) =>
-  api<{ task: Task }>('/tasks', { method: 'POST', body: data, token }).then((r) => r.task);
+  changed(api<{ task: Task }>('/tasks', { method: 'POST', body: data, token }).then((r) => r.task));
 
 export const updateTask = (token: string, id: string, data: TaskInput) =>
-  api<{ task: Task }>(`/tasks/${id}`, { method: 'PUT', body: data, token }).then((r) => r.task);
+  changed(api<{ task: Task }>(`/tasks/${id}`, { method: 'PUT', body: data, token }).then((r) => r.task));
 
-export const deleteTask = (token: string, id: string) => api<void>(`/tasks/${id}`, { method: 'DELETE', token });
+export const deleteTask = (token: string, id: string) => changed(api<void>(`/tasks/${id}`, { method: 'DELETE', token }));
 
 /** "I did it" — the server saves it to history and moves the next due date. */
 export const completeTask = (token: string, id: string, doneOn = todayYmd(), notes?: string) =>
-  api<{ task: Task }>(`/tasks/${id}/complete`, { method: 'POST', body: { doneOn, notes }, token }).then((r) => r.task);
+  changed(api<{ task: Task }>(`/tasks/${id}/complete`, { method: 'POST', body: { doneOn, notes }, token }).then((r) => r.task));
 
 /** Recommended tasks show in the current language; custom tasks show what the user wrote. */
 export function taskTitle(task: Pick<Task, 'title' | 'templateKey'>, t: TFunction): string {

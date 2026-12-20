@@ -1,6 +1,7 @@
 import type { ImagePickerAsset } from 'expo-image-picker';
 
 import { api } from './api';
+import { changed } from './dataChanged';
 
 export const CATEGORIES = [
   'AIR_CONDITIONER',
@@ -45,10 +46,11 @@ export type Appliance = {
   purchaseDate: string | null; // ISO date from the server
   warrantyUntil: string | null;
   notes: string | null;
+  archivedAt?: string | null; // set when it was deleted but kept for its repair history
 };
 
 /** What the form sends. Dates are "YYYY-MM-DD" or null. */
-export type ApplianceInput = Omit<Appliance, 'id'>;
+export type ApplianceInput = Omit<Appliance, 'id' | 'archivedAt'>;
 
 export const listAppliances = (token: string) =>
   api<{ appliances: Appliance[] }>('/appliances', { token }).then((r) => r.appliances);
@@ -57,13 +59,13 @@ export const getAppliance = (token: string, id: string) =>
   api<{ appliance: Appliance }>(`/appliances/${id}`, { token }).then((r) => r.appliance);
 
 export const createAppliance = (token: string, data: ApplianceInput) =>
-  api<{ appliance: Appliance }>('/appliances', { method: 'POST', body: data, token }).then((r) => r.appliance);
+  changed(api<{ appliance: Appliance }>('/appliances', { method: 'POST', body: data, token }).then((r) => r.appliance));
 
 export const updateAppliance = (token: string, id: string, data: ApplianceInput) =>
-  api<{ appliance: Appliance }>(`/appliances/${id}`, { method: 'PUT', body: data, token }).then((r) => r.appliance);
+  changed(api<{ appliance: Appliance }>(`/appliances/${id}`, { method: 'PUT', body: data, token }).then((r) => r.appliance));
 
 export const deleteAppliance = (token: string, id: string) =>
-  api<void>(`/appliances/${id}`, { method: 'DELETE', token });
+  changed(api<void>(`/appliances/${id}`, { method: 'DELETE', token }));
 
 /** Words that give away the appliance type, in English, Arabic and Hebrew. Checked in this order. */
 const CATEGORY_WORDS: [Category, RegExp][] = [

@@ -10,6 +10,7 @@ import { firstDueDate, templatesFor } from '../lib/templates';
 import TaskRow from './TaskRow';
 import { makeStyles, useColors } from '../theme';
 import { IconLabel } from './ui';
+import { useToast } from './Toast';
 
 /** On an appliance page: its maintenance tasks, with one tap to add all the recommended ones. */
 export default function MaintenanceSection({ appliance }: { appliance: Appliance }) {
@@ -17,6 +18,7 @@ export default function MaintenanceSection({ appliance }: { appliance: Appliance
   const colors = useColors();
   const { t } = useTranslation();
   const { token } = useAuth();
+  const toast = useToast();
   const [tasks, setTasks] = useState<Task[] | null>(null);
   const [adding, setAdding] = useState(false);
 
@@ -47,6 +49,8 @@ export default function MaintenanceSection({ appliance }: { appliance: Appliance
         ),
       );
       setTasks((list) => [...(list ?? []), ...created].sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt)));
+    } catch (err) {
+      toast.showError(err);
     } finally {
       setAdding(false);
     }

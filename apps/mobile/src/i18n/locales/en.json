@@ -126,7 +126,9 @@
         "3": "3 years",
         "5": "5 years"
       }
-    }
+    },
+    "archived": "This appliance was deleted. Its repair history and costs are kept.",
+    "deleteKeepsHistory": "Its repair history and costs will be kept in the repair log."
   },
   "categories": {
     "AIR_CONDITIONER": "Air conditioner",
@@ -1048,5 +1050,12 @@
     "recentActivity": "Latest admin activity",
     "seeAll": "See all",
     "export": "Export CSV"
+  },
+  "saveErrors": {
+    "SERVER_ERROR": "Couldn't save. Please try again.",
+    "NETWORK_ERROR": "Couldn't reach the server. Check your connection and try again.",
+    "DATE_IN_FUTURE": "That date hasn't happened yet.",
+    "NOT_FOUND": "This item no longer exists. Refresh the page.",
+    "INVALID_INPUT": "Some details aren't valid. Check and try again."
   }
 }

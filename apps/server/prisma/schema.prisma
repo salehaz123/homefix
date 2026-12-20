@@ -102,6 +102,7 @@ model Appliance {
   purchaseDate  DateTime?
   warrantyUntil DateTime?
   notes         String?
+  archivedAt    DateTime? // set when an appliance with repair history is deleted: hidden, but its repairs and costs stay
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
 
@@ -230,6 +231,7 @@ model NightCheck {
   userId    String
   date      DateTime // the day (midnight UTC), in the user's own calendar
   items     String[] // the items that were checked
+  required  String[] @default([]) // the items the user had chosen that night (changing the settings later doesn't change old nights)
   updatedAt DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
