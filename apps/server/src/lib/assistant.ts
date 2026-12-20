@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
 
-import { homeIdsOf } from './homes.js';
+import { getOrCreateHome } from './homes.js';
 import { prisma } from './prisma.js';
 
 /**
@@ -60,7 +60,7 @@ export type HomeContext = {
 
 /** A short, plain summary of the home for the assistant, plus the ids it may link to. */
 export async function buildHomeContext(userId: string, today: string): Promise<HomeContext> {
-  const homeIds = await homeIdsOf(userId);
+  const homeIds = [(await getOrCreateHome(userId)).id]; // the home the user is looking at
   const [appliances, repairs, tasks] = await Promise.all([
     prisma.appliance.findMany({ where: { homeId: { in: homeIds }, archivedAt: null }, orderBy: { createdAt: 'asc' }, take: 60 }),
     prisma.repair.findMany({

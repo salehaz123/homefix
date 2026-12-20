@@ -8,6 +8,7 @@ import { useNewReports } from '../lib/adminTools';
 import { ADMIN_ITEMS, TAB_ITEMS, type NavItem } from '../lib/navigation';
 import { makeStyles, useColors } from '../theme';
 import { Icon } from './Icon';
+import { useHome } from './HomeProvider';
 
 /** Phone bottom bar: Home, Appliances, (+), Maintenance, Repairs. Admins get Dashboard, Users, Reports, Log. */
 export default function TabBar({ onPlus }: { onPlus: () => void }) {
@@ -15,6 +16,7 @@ export default function TabBar({ onPlus }: { onPlus: () => void }) {
   const colors = useColors();
   const { t } = useTranslation();
   const { token, isAdmin } = useAuth();
+  const { canEdit } = useHome();
   const path = usePathname();
   const insets = useSafeAreaInsets();
   const newReports = useNewReports(token, isAdmin, path);
@@ -58,11 +60,14 @@ export default function TabBar({ onPlus }: { onPlus: () => void }) {
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]} accessibilityRole="tablist">
       {tab(a)}
       {tab(b)}
-      <View style={styles.tab}>
-        <Pressable onPress={onPlus} style={styles.plus} accessibilityRole="button" accessibilityLabel={t('quick.open')}>
-          <Icon name="add" size={30} color={colors.onPrimary} />
-        </Pressable>
-      </View>
+      {/* Viewers can only look, so they have no + button. */}
+      {canEdit && (
+        <View style={styles.tab}>
+          <Pressable onPress={onPlus} style={styles.plus} accessibilityRole="button" accessibilityLabel={t('quick.open')}>
+            <Icon name="add" size={30} color={colors.onPrimary} />
+          </Pressable>
+        </View>
+      )}
       {tab(c)}
       {tab(d)}
     </View>

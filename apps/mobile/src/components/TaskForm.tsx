@@ -5,15 +5,17 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthContext';
 import { listAppliances, type Appliance } from '../lib/appliances';
 import { todayYmd } from '../lib/schedule';
-import { type Task, type TaskInput } from '../lib/tasks';
+import { type Task, type TaskInput, type UsageUnit, USAGE_UNITS } from '../lib/tasks';
 import { findTemplate, firstDueDate, templatesFor, type TaskTemplate } from '../lib/templates';
 import { isRealDate } from '../lib/warranty';
 import DateField from './DateField';
 import { makeStyles, useColors } from '../theme';
 import { Chip, IconLabel } from './ui';
 import { CATEGORY_ICON, taskThing } from './Icon';
+import { useHome } from './HomeProvider';
 
 const INTERVALS = [7, 30, 90, 180, 365];
+const USAGE_COUNTS = [10, 30, 50, 100];
 
 type Props = {
   initial?: Task; // given when editing
@@ -21,7 +23,10 @@ type Props = {
   onSubmit: (data: TaskInput) => Promise<void>;
 };
 
-/** Add / edit a maintenance task. Offers recommended tasks for the chosen appliance. */
+/**
+ * Add / edit a maintenance task. Offers recommended tasks for the chosen appliance.
+ * A task repeats by time (every 90 days) or by use (every 30 washes), and can be given to someone in the home.
+ */
 export default function TaskForm({ initial, applianceId: presetAppliance, onSubmit }: Props) {
   const styles = useStyles();
   const colors = useColors();
@@ -33,8 +38,15 @@ export default function TaskForm({ initial, applianceId: presetAppliance, onSubm
   const [templateKey, setTemplateKey] = useState<string | null>(initial?.templateKey ?? null);
   const [title, setTitle] = useState(initial && !findTemplate(initial.templateKey) ? initial.title : '');
   const [description, setDescription] = useState(initial?.description ?? '');
+  const { info } = useHome();
+  const [kind, setKind] = useState<'TIME' | 'USAGE'>(initial?.triggerType ?? 'TIME');
   const [intervalDays, setIntervalDays] = useState(String(initial?.intervalDays ?? 30));
-  const [nextDueAt, setNextDueAt] = useState(initial?.nextDueAt.slice(0, 10) ?? todayYmd());
+  const [nextDueAt, setNextDueAt] = useState(initial?.nextDueAt?.slice(0, 10) ?? todayYmd());
+  const [usageUnit, setUsageUnit] = useState<UsageUnit>(initial?.usageUnit ?? 'CYCLES');
+  const [usageInterval, setUsageInterval] = useState(String(initial?.usageInterval ?? 30));
+  const [currentUsage, setCurrentUsage] = useState(String(initial?.currentUsage ?? 0));
+  const [assigneeId, setAssigneeId] = useState<string | null>(initial?.assignee?.id ?? null);
+  const members = info?.members ?? [];
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -48,6 +60,7 @@ export default function TaskForm({ initial, applianceId: presetAppliance, onSubm
 
   function chooseTemplate(tpl: TaskTemplate) {
     setTemplateKey(tpl.key);
+    setKind('TIME'); // ready-made tasks repeat by time
     setTitle('');
     setIntervalDays(String(tpl.intervalDays));
     setNextDueAt(firstDueDate(tpl));
@@ -60,10 +73,16 @@ export default function TaskForm({ initial, applianceId: presetAppliance, onSubm
 
   async function save() {
     const days = Number(intervalDays);
-    const finalTitle = template ? t(`templates.${template.key}.title`) : title.trim();
+    const uses = Number(usageInterval);
+    const count = Number(currentUsage || 0);
+    const finalTitle = template && kind === 'TIME' ? t(`templates.${template.key}.title`) : title.trim();
     if (!finalTitle) return setError(t('maintenance.errors.TITLE_REQUIRED'));
-    if (!Number.isInteger(days) || days < 1 || days > 3650) return setError(t('maintenance.errors.INTERVAL_INVALID'));
-    if (!isRealDate(nextDueAt)) return setError(t('appliances.errors.DATE_INVALID'));
+    if (kind === 'TIME') {
+      if (!Number.isInteger(days) || days < 1 || days > 3650) return setError(t('maintenance.errors.INTERVAL_INVALID'));
+      if (!isRealDate(nextDueAt)) return setError(t('appliances.errors.DATE_INVALID'));
+    } else if (!Number.isInteger(uses) || uses < 1 || uses > 100_000 || !Number.isInteger(count) || count < 0) {
+      return setError(t('maintenance.errors.INTERVAL_INVALID'));
+    }
 
     setError('');
     setBusy(true);
@@ -71,10 +90,13 @@ export default function TaskForm({ initial, applianceId: presetAppliance, onSubm
       await onSubmit({
         title: finalTitle,
         description: description.trim() || null,
-        templateKey: template ? template.key : null,
+        templateKey: template && kind === 'TIME' ? template.key : null,
         applianceId,
-        intervalDays: days,
-        nextDueAt,
+        assigneeId,
+        triggerType: kind,
+        ...(kind === 'TIME'
+          ? { intervalDays: days, nextDueAt }
+          : { usageUnit, usageInterval: uses, currentUsage: count, today: todayYmd() }),
       });
     } catch {
       setError(t('auth.errors.SERVER_ERROR'));
@@ -116,7 +138,7 @@ export default function TaskForm({ initial, applianceId: presetAppliance, onSubm
         </>
       )}
 
-      {template ? (
+      {template && kind === 'TIME' ? (
         <View style={styles.tip}>
           <IconLabel
             thing
@@ -140,30 +162,104 @@ export default function TaskForm({ initial, applianceId: presetAppliance, onSubm
         </View>
       )}
 
-      <Text style={styles.label}>{t('maintenance.fields.interval')}</Text>
-      <View style={styles.chips}>
-        {INTERVALS.map((d) => (
-          <Chip
-            key={d}
-            label={t(`maintenance.intervals.${d}`)}
-            active={intervalDays === String(d)}
-            onPress={() => setIntervalDays(String(d))}
-          />
+      <View style={styles.kindRow}>
+        {(['TIME', 'USAGE'] as const).map((k) => (
+          <Pressable
+            key={k}
+            style={[styles.kind, kind === k && styles.kindActive]}
+            onPress={() => setKind(k)}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: kind === k, checked: kind === k }}
+            aria-checked={kind === k}
+          >
+            <Text style={[styles.kindText, kind === k && styles.kindTextActive]}>
+              {k === 'TIME' ? t('maintenance.kindTime') : t('maintenance.kindUsage')}
+            </Text>
+          </Pressable>
         ))}
       </View>
-      <View style={styles.row}>
-        <Text style={styles.inline}>{t('maintenance.everyPrefix')}</Text>
-        <TextInput
-          style={[styles.input, styles.days]}
-          value={intervalDays}
-          onChangeText={(v) => setIntervalDays(v.replace(/\D/g, ''))}
-          keyboardType="number-pad"
-          accessibilityLabel={t('maintenance.fields.interval')}
-        />
-        <Text style={styles.inline}>{t('maintenance.daysSuffix')}</Text>
-      </View>
 
-      <DateField label={t('maintenance.fields.nextDue')} value={nextDueAt} onChange={setNextDueAt} />
+      {kind === 'TIME' ? (
+        <>
+        <Text style={styles.label}>{t('maintenance.fields.interval')}</Text>
+        <View style={styles.chips}>
+          {INTERVALS.map((d) => (
+            <Chip
+              key={d}
+              label={t(`maintenance.intervals.${d}`)}
+              active={intervalDays === String(d)}
+              onPress={() => setIntervalDays(String(d))}
+            />
+          ))}
+        </View>
+        <View style={styles.row}>
+          <Text style={styles.inline}>{t('maintenance.everyPrefix')}</Text>
+          <TextInput
+            style={[styles.input, styles.days]}
+            value={intervalDays}
+            onChangeText={(v) => setIntervalDays(v.replace(/\D/g, ''))}
+            keyboardType="number-pad"
+            accessibilityLabel={t('maintenance.fields.interval')}
+          />
+          <Text style={styles.inline}>{t('maintenance.daysSuffix')}</Text>
+        </View>
+
+        <DateField label={t('maintenance.fields.nextDue')} value={nextDueAt} onChange={setNextDueAt} />
+        </>
+      ) : (
+        <>
+          <Text style={styles.hint}>{t('maintenance.usageExamples')}</Text>
+          <View style={styles.chips}>
+            {USAGE_UNITS.map((u) => (
+              <Chip key={u} label={t(`maintenance.unitChoice.${u}`)} active={usageUnit === u} onPress={() => setUsageUnit(u)} />
+            ))}
+          </View>
+          <Text style={styles.label}>{t('maintenance.usageInterval')}</Text>
+          <View style={styles.chips}>
+            {USAGE_COUNTS.map((n) => (
+              <Chip
+                key={n}
+                label={t('maintenance.everyUsage', { count: n, unit: t(`maintenance.unit.${usageUnit}`) })}
+                active={usageInterval === String(n)}
+                onPress={() => setUsageInterval(String(n))}
+              />
+            ))}
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.inline}>{t('maintenance.everyPrefix')}</Text>
+            <TextInput
+              style={[styles.input, styles.days]}
+              value={usageInterval}
+              onChangeText={(v) => setUsageInterval(v.replace(/\D/g, ''))}
+              keyboardType="number-pad"
+              accessibilityLabel={t('maintenance.usageInterval')}
+            />
+            <Text style={styles.inline}>{t(`maintenance.unit.${usageUnit}`)}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.inline}>{t('maintenance.currentUsage')}</Text>
+            <TextInput
+              style={[styles.input, styles.days]}
+              value={currentUsage}
+              onChangeText={(v) => setCurrentUsage(v.replace(/\D/g, ''))}
+              keyboardType="number-pad"
+              accessibilityLabel={t('maintenance.currentUsage')}
+            />
+          </View>
+        </>
+      )}
+
+      {members.length > 1 && (
+        <>
+          <Text style={styles.label}>{t('maintenance.assignee')}</Text>
+          <View style={styles.chips}>
+            <Chip icon="people-outline" label={t('maintenance.anyone')} active={!assigneeId} onPress={() => setAssigneeId(null)} />
+            {members.map((m) => (
+              <Chip key={m.id} icon="person-outline" label={m.name} active={assigneeId === m.id} onPress={() => setAssigneeId(m.id)} />
+            ))}
+          </View>
+        </>
+      )}
 
       <View>
         <Text style={styles.label}>{t('maintenance.fields.description')}</Text>
@@ -211,6 +307,12 @@ const useStyles = makeStyles((c) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   inline: { fontSize: 14, color: c.textMid },
   days: { width: 80, textAlign: 'center' },
+  hint: { fontSize: 13, color: c.text2, textAlign: 'auto' },
+  kindRow: { flexDirection: 'row', backgroundColor: c.card2, borderRadius: 12, padding: 4, gap: 4, borderWidth: 1, borderColor: c.line },
+  kind: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: 'center' },
+  kindActive: { backgroundColor: c.primary },
+  kindText: { fontSize: 14, fontWeight: '700', color: c.textMid },
+  kindTextActive: { color: c.onPrimary },
   error: { color: c.danger, fontSize: 14, textAlign: 'auto' },
   button: { backgroundColor: c.primary, borderRadius: 10, paddingVertical: 14, alignItems: 'center', marginTop: 4 },
   busy: { opacity: 0.7 },

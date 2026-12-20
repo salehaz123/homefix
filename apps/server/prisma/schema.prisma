@@ -28,6 +28,7 @@ model User {
   role         UserRole  @default(USER) // ADMIN can open the admin dashboard
   disabledAt   DateTime? // set by an admin: the user can't log in or use the app
   lastActiveAt DateTime? // last time the app talked to the server (updated at most every few minutes)
+  activeHomeId String? // the home the user is looking at (when they belong to more than one)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -41,6 +42,10 @@ model User {
   feedback             Feedback[]
   aiUsage              AiUsage[]
   adminActions         AdminLog[]            @relation("AdminActions")
+  invitesCreated       HomeInvite[]          @relation("InviteCreator")
+  invitesUsed          HomeInvite[]          @relation("InviteUser")
+  reportedRepairs      Repair[]              @relation("RepairReporter")
+  assignedTasks        MaintenanceTask[]     @relation("TaskAssignee")
 }
 
 model Home {
@@ -53,11 +58,31 @@ model Home {
   members    HomeMember[]
   appliances Appliance[]
   tasks      MaintenanceTask[]
+  invites    HomeInvite[]
 }
 
 enum HomeRole {
-  OWNER
-  MEMBER
+  OWNER  // everything, and manages who is in the home
+  MEMBER // adds and changes appliances, tasks and repairs
+  VIEWER // can only look (good for children)
+}
+
+// A one-time code to join a home ("HF-7K2Q9P"), valid for a week.
+model HomeInvite {
+  code        String    @id
+  homeId      String
+  role        HomeRole  @default(MEMBER)
+  createdById String?
+  usedById    String?
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime
+  usedAt      DateTime?
+
+  home      Home  @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  createdBy User? @relation("InviteCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  usedBy    User? @relation("InviteUser", fields: [usedById], references: [id], onDelete: SetNull)
+
+  @@index([homeId])
 }
 
 // Sharing a home with other residents
@@ -137,11 +162,13 @@ model MaintenanceTask {
   lastDoneAt    DateTime?
   nextDueAt     DateTime?
   isActive      Boolean     @default(true)
+  assigneeId    String? // who in the home usually does it
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
   home          Home             @relation(fields: [homeId], references: [id], onDelete: Cascade)
   appliance     Appliance?       @relation(fields: [applianceId], references: [id], onDelete: SetNull)
+  assignee      User?            @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
   logs          MaintenanceLog[]
   reminders     Reminder[]
   notifications Notification[]
@@ -155,6 +182,7 @@ model MaintenanceLog {
   taskId   String
   doneById String?
   doneAt   DateTime @default(now())
+  loggedAt DateTime? // the moment it was saved (doneAt is just the day it was done)
   notes    String?
 
   task   MaintenanceTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
@@ -281,8 +309,11 @@ model Repair {
   technicianName  String?
   technicianPhone String?
   company         String?
+  reportedById    String? // who in the home reported it
+  createdAt       DateTime     @default(now())
 
-  appliance Appliance  @relation(fields: [applianceId], references: [id], onDelete: Cascade)
+  appliance  Appliance  @relation(fields: [applianceId], references: [id], onDelete: Cascade)
+  reportedBy User?      @relation("RepairReporter", fields: [reportedById], references: [id], onDelete: SetNull)
   documents Document[]
 
   @@index([applianceId])

@@ -19,6 +19,7 @@ import { HeaderButton, Skeleton } from '../../../components/ui';
 import { isRTL } from '../../../i18n';
 import { makeStyles, textDir, useColors } from '../../../theme';
 import { useToast } from '../../../components/Toast';
+import { useHome } from '../../../components/HomeProvider';
 
 /**
  * One appliance: details, warranty status, documents, edit and delete.
@@ -35,6 +36,7 @@ export default function AppliancePage() {
   const [error, setError] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const toast = useToast();
+  const { canEdit } = useHome();
   const [busy, setBusy] = useState(false);
 
   useFocusEffect(
@@ -102,10 +104,11 @@ export default function AppliancePage() {
 
   // A deleted appliance kept for its repair history: show what was, change nothing.
   const archived = Boolean(appliance.archivedAt);
+  const readOnly = archived || !canEdit; // viewers only look
 
   return (
     <Screen>
-      <ScreenHeader title={appliance.name} right={archived ? undefined : editButton} parent="/appliances" />
+      <ScreenHeader title={appliance.name} right={readOnly ? undefined : editButton} parent="/appliances" />
 
       <View style={styles.gap}>
         {archived && (
@@ -140,13 +143,13 @@ export default function AppliancePage() {
 
         {!archived && <MaintenanceSection appliance={appliance} />}
 
-        <RepairsSection applianceId={id} readOnly={archived} />
+        <RepairsSection applianceId={id} readOnly={readOnly} />
 
         {!archived && <TroubleshootSection appliance={appliance} />}
 
         <DocumentsSection target={{ kind: 'appliances', id }} />
 
-        {!archived && (
+        {!readOnly && (
           <>
             {confirmDelete && <Text style={[styles.deleteNote, dir]}>{t('appliances.deleteKeepsHistory')}</Text>}
             <Pressable style={styles.deleteButton} onPress={remove} disabled={busy} accessibilityRole="button">

@@ -64,7 +64,7 @@ export function todayItems(
   const tasks = data.tasks
     .map((task) => ({ task, due: dueStatus(task.nextDueAt, today) }))
     .filter(({ due }) => due.status !== 'later')
-    .sort((a, b) => daysUntil(a.task.nextDueAt, today) - daysUntil(b.task.nextDueAt, today)); // latest first
+    .sort((a, b) => daysUntil(a.task.nextDueAt!, today) - daysUntil(b.task.nextDueAt!, today)); // latest first (only tasks with a date get here)
   const items: TodayItem[] = [
     ...tasks
       .filter(({ due }) => due.status === 'overdue')

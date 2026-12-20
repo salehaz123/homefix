@@ -9,13 +9,15 @@ import DueBadge from '../../../components/DueBadge';
 import Screen from '../../../components/Screen';
 import ScreenHeader from '../../../components/ScreenHeader';
 import { todayYmd } from '../../../lib/schedule';
-import { completeTask, deleteTask, getTask, taskTitle, type Task, type TaskLog } from '../../../lib/tasks';
+import { completeTask, countUsage, deleteTask, getTask, taskEvery, taskTitle, type Task, type TaskLog } from '../../../lib/tasks';
 import { findTemplate } from '../../../lib/templates';
 import { isRealDate } from '../../../lib/warranty';
 import { makeStyles, useColors } from '../../../theme';
 import { HeaderButton, IconLabel, SkeletonList } from '../../../components/ui';
 import { CATEGORY_ICON, taskThing, ThingIcon } from '../../../components/Icon';
 import { useToast } from '../../../components/Toast';
+import { useHome } from '../../../components/HomeProvider';
+import UsageMeter from '../../../components/UsageMeter';
 
 const ltr = (s: string) => `⁦${s}⁩`;
 
@@ -34,7 +36,21 @@ export default function TaskPage() {
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [counter, setCounter] = useState('');
   const toast = useToast();
+  const { canEdit } = useHome();
+
+  async function setCount() {
+    const value = Number(counter);
+    if (!task || !Number.isInteger(value) || value < 0) return;
+    try {
+      const updated = await countUsage(token!, task.id, { set: value });
+      setTask({ ...task, ...updated });
+      setCounter('');
+    } catch (err) {
+      toast.showError(err);
+    }
+  }
 
   const load = useCallback(() => {
     getTask(token!, id)
@@ -100,7 +116,7 @@ export default function TaskPage() {
 
   return (
     <Screen>
-      <ScreenHeader title={t('maintenance.sectionTitle')} right={editButton} parent="/maintenance" />
+      <ScreenHeader title={t('maintenance.sectionTitle')} right={canEdit ? editButton : undefined} parent="/maintenance" />
 
       <View style={styles.gap}>
         <View style={styles.card}>
@@ -108,7 +124,7 @@ export default function TaskPage() {
             <View style={styles.bigIcon}>
               <ThingIcon name={taskThing(task)} size={34} color={colors.accent} />
             </View>
-            <DueBadge nextDueAt={task.nextDueAt} />
+            {task.nextDueAt && <DueBadge nextDueAt={task.nextDueAt} />}
           </View>
           <Text style={styles.title}>{taskTitle(task, t)}</Text>
           {template && <Text style={styles.tip}>{t(`templates.${template.key}.tip`)}</Text>}
@@ -125,30 +141,55 @@ export default function TaskPage() {
             <IconLabel icon="home-outline" style={styles.muted} text={t('maintenance.wholeHome')} />
           )}
 
-          <Row label={t('maintenance.fields.interval')} value={t('maintenance.every', { days: task.intervalDays })} />
-          <Row label={t('maintenance.fields.nextDue')} value={ltr(task.nextDueAt.slice(0, 10))} />
+          <Row label={t('maintenance.fields.interval')} value={taskEvery(task, t)} />
+          {task.nextDueAt && <Row label={t('maintenance.fields.nextDue')} value={ltr(task.nextDueAt.slice(0, 10))} />}
+          {task.assignee && <Row label={t('maintenance.assignee')} value={task.assignee.name} />}
+          {task.triggerType === 'USAGE' && (
+            <>
+              <UsageMeter task={task} onChanged={(updated) => setTask({ ...task, ...updated })} canEdit={canEdit} />
+              {canEdit && (
+                <View style={styles.counterRow}>
+                  <TextInput
+                    style={[styles.input, styles.counterInput]}
+                    value={counter}
+                    onChangeText={(v) => setCounter(v.replace(/\D/g, ''))}
+                    placeholder={String(task.currentUsage)}
+                    placeholderTextColor={colors.text3}
+                    keyboardType="number-pad"
+                    accessibilityLabel={t('maintenance.currentUsage')}
+                  />
+                  <Pressable style={styles.counterButton} onPress={setCount} accessibilityRole="button">
+                    <Text style={styles.counterButtonText}>{t('maintenance.setCounter')}</Text>
+                  </Pressable>
+                </View>
+              )}
+              <Text style={styles.muted}>{t('maintenance.usageHelp')}</Text>
+            </>
+          )}
           <Row
             label={t('maintenance.lastDone')}
             value={task.lastDoneAt ? ltr(task.lastDoneAt.slice(0, 10)) : t('maintenance.never')}
           />
         </View>
 
-        <View style={styles.card}>
-          <IconLabel icon="checkmark-circle-outline" style={styles.section} text={t('maintenance.markDone')} />
-          <DateField label={t('maintenance.doneOn')} value={doneOn} onChange={setDoneOn} />
-          <TextInput
-            style={styles.input}
-            value={notes}
-            onChangeText={setNotes}
-            placeholder={t('maintenance.notesPlaceholder')}
-            placeholderTextColor={colors.text3}
-            accessibilityLabel={t('maintenance.notesPlaceholder')}
-          />
-          {saved && <Text style={styles.saved}>{t('maintenance.savedDone')}</Text>}
-          <Pressable style={[styles.doneButton, busy && styles.busy]} onPress={markDone} disabled={busy} accessibilityRole="button">
-            {busy ? <ActivityIndicator color={colors.onPrimary} /> : <IconLabel icon="checkmark-circle" style={styles.doneText} text={t('maintenance.markDone')} />}
-          </Pressable>
-        </View>
+        {canEdit && (
+          <View style={styles.card}>
+            <IconLabel icon="checkmark-circle-outline" style={styles.section} text={t('maintenance.markDone')} />
+            <DateField label={t('maintenance.doneOn')} value={doneOn} onChange={setDoneOn} />
+            <TextInput
+              style={styles.input}
+              value={notes}
+              onChangeText={setNotes}
+              placeholder={t('maintenance.notesPlaceholder')}
+              placeholderTextColor={colors.text3}
+              accessibilityLabel={t('maintenance.notesPlaceholder')}
+            />
+            {saved && <Text style={styles.saved}>{t('maintenance.savedDone')}</Text>}
+            <Pressable style={[styles.doneButton, busy && styles.busy]} onPress={markDone} disabled={busy} accessibilityRole="button">
+              {busy ? <ActivityIndicator color={colors.onPrimary} /> : <IconLabel icon="checkmark-circle" style={styles.doneText} text={t('maintenance.markDone')} />}
+            </Pressable>
+          </View>
+        )}
 
         <View style={styles.card}>
           <IconLabel icon="time-outline" style={styles.section} text={t('maintenance.history')} />
@@ -167,9 +208,11 @@ export default function TaskPage() {
           )}
         </View>
 
-        <Pressable style={styles.deleteButton} onPress={remove} accessibilityRole="button">
-          <Text style={styles.deleteText}>{confirmDelete ? t('appliances.confirmDelete') : t('common.delete')}</Text>
-        </Pressable>
+        {canEdit && (
+          <Pressable style={styles.deleteButton} onPress={remove} accessibilityRole="button">
+            <Text style={styles.deleteText}>{confirmDelete ? t('appliances.confirmDelete') : t('common.delete')}</Text>
+          </Pressable>
+        )}
       </View>
     </Screen>
   );
@@ -187,6 +230,10 @@ function Row({ label, value }: { label: string; value: string }) {
 
 const useStyles = makeStyles((c) => ({
   loader: { marginTop: 32 },
+  counterRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  counterInput: { width: 110, textAlign: 'center' },
+  counterButton: { borderWidth: 1, borderColor: c.accentLine, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10 },
+  counterButtonText: { color: c.accent, fontWeight: '700', fontSize: 14 },
   error: { color: c.danger, textAlign: 'center', marginTop: 24 },
   gap: { gap: 16 },
   editButton: { borderWidth: 1, borderColor: c.primary, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },

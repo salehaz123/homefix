@@ -10,8 +10,9 @@ import ScreenHeader from '../../components/ScreenHeader';
 import TaskRow from '../../components/TaskRow';
 import { EmptyState, Grid, HeaderButton, LoadError, SkeletonList } from '../../components/ui';
 import { dueStatus } from '../../lib/schedule';
-import { listTasks, type Task } from '../../lib/tasks';
+import { byDue, listTasks, type Task } from '../../lib/tasks';
 import { makeStyles, useColors, type Palette } from '../../theme';
+import { useHome } from '../../components/HomeProvider';
 
 const GROUPS = ['overdue', 'thisWeek', 'later'] as const;
 type Group = (typeof GROUPS)[number];
@@ -32,6 +33,7 @@ export default function MaintenancePage() {
   const styles = useStyles();
   const colors = useColors();
   const { t } = useTranslation();
+  const { canEdit } = useHome();
   const { token } = useAuth();
   const { width } = useWindowDimensions();
   const [tasks, setTasks] = useState<Task[] | null>(null);
@@ -48,7 +50,7 @@ export default function MaintenancePage() {
 
   const replace = (updated: Task) =>
     setTasks((list) =>
-      (list ?? []).map((x) => (x.id === updated.id ? updated : x)).sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt)),
+      (list ?? []).map((x) => (x.id === updated.id ? updated : x)).sort(byDue),
     );
 
   const add = () => router.push('/maintenance/new');
@@ -58,7 +60,7 @@ export default function MaintenancePage() {
     <Screen wide={twoColumns}>
       <ScreenHeader
         title={t('maintenance.sectionTitle')}
-        right={<HeaderButton label={t('appliances.add')} icon="add" onPress={add} />}
+        right={canEdit ? <HeaderButton label={t('appliances.add')} icon="add" onPress={add} /> : undefined}
         root
       />
 
@@ -67,7 +69,7 @@ export default function MaintenancePage() {
       ) : !tasks ? (
         <SkeletonList />
       ) : tasks.length === 0 ? (
-        <EmptyState icon="calendar-outline" title={t('maintenance.emptyTitle')} text={t('maintenance.empty')} action={t('maintenance.addTask')} onAction={add} />
+        <EmptyState icon="calendar-outline" title={t('maintenance.emptyTitle')} text={t('maintenance.empty')} action={canEdit ? t('maintenance.addTask') : undefined} onAction={canEdit ? add : undefined} />
       ) : (
         <View style={styles.list}>
           <View style={styles.stats}>

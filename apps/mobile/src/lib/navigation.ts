@@ -22,6 +22,8 @@ export const NAV: Record<string, NavItem> = {
     iconActive: 'chatbubble-ellipses',
     match: starts('/assistant'),
   },
+  household: { key: 'household', href: '/household', icon: 'people-outline', iconActive: 'people', match: starts('/household') },
+  report: { key: 'report', href: '/report', icon: 'document-text-outline', iconActive: 'document-text', match: starts('/report') },
   notifications: {
     key: 'notifications',
     href: '/notifications',
@@ -58,6 +60,8 @@ export const SIDE_ITEMS = [
   NAV.knowledge,
   NAV.assistant,
   NAV.notifications,
+  NAV.household,
+  NAV.report,
 ];
 
 /** Pages that need the whole screen (typing a message, filling a form): no bottom bar there. */

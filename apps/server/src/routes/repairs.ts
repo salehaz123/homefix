@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 
 import { RepairStatus } from '../generated/prisma/enums.js';
-import { getOrCreateHome, homeIdsOf } from '../lib/homes.js';
+import { canEdit, getOrCreateHome, homeIdsOf } from '../lib/homes.js';
 import { prisma } from '../lib/prisma.js';
 import { deleteStoredFile } from '../lib/storage.js';
 import { dateString, optionalDate, optionalText } from '../lib/validation.js';
@@ -38,11 +38,14 @@ const repairSchema = z
     path: ['fixedAt'],
   });
 
-const repairInclude = { appliance: { select: { id: true, name: true, category: true } } } as const;
+const repairInclude = {
+  appliance: { select: { id: true, name: true, category: true, homeId: true } },
+  reportedBy: { select: { id: true, name: true } },
+} as const;
 
 async function ownRepair(userId: string, id: string) {
   const homeIds = await homeIdsOf(userId);
-  return prisma.repair.findFirst({ where: { id, appliance: { homeId: { in: homeIds } } } });
+  return prisma.repair.findFirst({ where: { id, appliance: { homeId: { in: homeIds } } }, include: { appliance: { select: { homeId: true } } } });
 }
 
 /**
@@ -51,10 +54,10 @@ async function ownRepair(userId: string, id: string) {
  */
 async function ownApplianceId(userId: string, applianceId: string, keep?: string) {
   const homeIds = await homeIdsOf(userId);
-  const appliance = await prisma.appliance.findFirst({
+  return prisma.appliance.findFirst({
     where: { id: applianceId, homeId: { in: homeIds }, ...(applianceId === keep ? {} : { archivedAt: null }) },
+    select: { id: true, homeId: true },
   });
-  return appliance?.id ?? null;
 }
 
 // GET /api/repairs?applianceId=... — newest first
@@ -86,11 +89,13 @@ repairsRouter.post('/', async (req, res) => {
     res.status(400).json({ error: 'INVALID_INPUT', details: parsed.error.issues });
     return;
   }
-  if (!(await ownApplianceId(req.userId!, parsed.data.applianceId))) {
+  const appliance = await ownApplianceId(req.userId!, parsed.data.applianceId);
+  if (!appliance) {
     res.status(404).json({ error: 'NOT_FOUND' });
     return;
   }
-  const repair = await prisma.repair.create({ data: parsed.data, include: repairInclude });
+  if (!(await canEdit(res, req.userId!, appliance.homeId))) return;
+  const repair = await prisma.repair.create({ data: { ...parsed.data, reportedById: req.userId! }, include: repairInclude });
   res.status(201).json({ repair });
 });
 
@@ -110,6 +115,7 @@ repairsRouter.put('/:id', async (req, res) => {
     res.status(404).json({ error: 'NOT_FOUND' });
     return;
   }
+  if (!(await canEdit(res, req.userId!, existing.appliance.homeId))) return;
   const repair = await prisma.repair.update({ where: { id: existing.id }, data: parsed.data, include: repairInclude });
   res.json({ repair });
 });
@@ -121,6 +127,7 @@ repairsRouter.delete('/:id', async (req, res) => {
     res.status(404).json({ error: 'NOT_FOUND' });
     return;
   }
+  if (!(await canEdit(res, req.userId!, existing.appliance.homeId))) return;
   const docs = await prisma.document.findMany({ where: { repairId: existing.id }, select: { url: true } });
   await prisma.repair.delete({ where: { id: existing.id } });
   await Promise.all(docs.map((d) => deleteStoredFile(d.url)));

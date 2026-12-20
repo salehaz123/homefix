@@ -1,7 +1,7 @@
 import { Router, type Request } from 'express';
 import { z } from 'zod';
 
-import { homeIdsOf } from '../lib/homes.js';
+import { getOrCreateHome } from '../lib/homes.js';
 import { isNightCheckDone, NIGHT_ITEMS, wantedNotifications } from '../lib/notifications.js';
 import { prisma } from '../lib/prisma.js';
 import { dateString } from '../lib/validation.js';
@@ -39,7 +39,7 @@ export function getSettings(userId: string) {
 
 /** Brings the stored notifications in line with the home's data right now. */
 export async function syncNotifications(userId: string, clock: ReturnType<typeof userClock>) {
-  const homeIds = await homeIdsOf(userId);
+  const homeIds = [(await getOrCreateHome(userId)).id]; // the home the user is looking at
   const [settings, appliances, tasks, check] = await Promise.all([
     getSettings(userId),
     prisma.appliance.findMany({

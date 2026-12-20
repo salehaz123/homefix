@@ -4,7 +4,7 @@ import multer from 'multer';
 import { z } from 'zod';
 
 import { DocumentType } from '../generated/prisma/enums.js';
-import { homeIdsOf } from '../lib/homes.js';
+import { canEdit, homeIdsOf } from '../lib/homes.js';
 import { prisma } from '../lib/prisma.js';
 import { ALLOWED_MIME_TYPES, deleteStoredFile, MAX_FILE_SIZE, readStoredFile, saveFile } from '../lib/storage.js';
 import { requireAuth } from '../middleware/requireAuth.js';
@@ -48,7 +48,10 @@ async function ownAppliance(userId: string, applianceId: string) {
 
 async function ownDocument(userId: string, documentId: string) {
   const homeIds = await homeIdsOf(userId);
-  return prisma.document.findFirst({ where: { id: documentId, appliance: { homeId: { in: homeIds } } } });
+  return prisma.document.findFirst({
+    where: { id: documentId, appliance: { homeId: { in: homeIds } } },
+    include: { appliance: { select: { homeId: true } } },
+  });
 }
 
 // GET /api/appliances/:id/documents — files of one appliance
@@ -102,12 +105,16 @@ documentsRouter.post('/appliances/:id/documents', requireAuth, upload.single('fi
     res.status(404).json({ error: 'NOT_FOUND' });
     return;
   }
+  if (!(await canEdit(res, req.userId!, appliance.homeId))) return;
   await saveUpload(req, res, { applianceId: appliance.id });
 });
 
 async function ownRepair(userId: string, repairId: string) {
   const homeIds = await homeIdsOf(userId);
-  return prisma.repair.findFirst({ where: { id: repairId, appliance: { homeId: { in: homeIds } } } });
+  return prisma.repair.findFirst({
+    where: { id: repairId, appliance: { homeId: { in: homeIds } } },
+    include: { appliance: { select: { homeId: true } } },
+  });
 }
 
 // GET /api/repairs/:id/documents — invoices and photos of one repair
@@ -128,6 +135,7 @@ documentsRouter.post('/repairs/:id/documents', requireAuth, upload.single('file'
     res.status(404).json({ error: 'NOT_FOUND' });
     return;
   }
+  if (!(await canEdit(res, req.userId!, repair.appliance.homeId))) return;
   await saveUpload(req, res, { applianceId: repair.applianceId, repairId: repair.id });
 });
 
@@ -159,6 +167,7 @@ documentsRouter.delete('/documents/:id', requireAuth, async (req, res) => {
     res.status(404).json({ error: 'NOT_FOUND' });
     return;
   }
+  if (doc.appliance && !(await canEdit(res, req.userId!, doc.appliance.homeId))) return;
   await prisma.document.delete({ where: { id: doc.id } });
   await deleteStoredFile(doc.url);
   res.status(204).end();

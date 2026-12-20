@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../auth/AuthContext';
 import type { Appliance } from '../lib/appliances';
-import { createTask, listTasks, type Task } from '../lib/tasks';
+import { byDue, createTask, listTasks, type Task } from '../lib/tasks';
 import { firstDueDate, templatesFor } from '../lib/templates';
 import TaskRow from './TaskRow';
 import { makeStyles, useColors } from '../theme';
@@ -48,7 +48,7 @@ export default function MaintenanceSection({ appliance }: { appliance: Appliance
           }),
         ),
       );
-      setTasks((list) => [...(list ?? []), ...created].sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt)));
+      setTasks((list) => [...(list ?? []), ...created].sort(byDue));
     } catch (err) {
       toast.showError(err);
     } finally {
@@ -58,7 +58,7 @@ export default function MaintenanceSection({ appliance }: { appliance: Appliance
 
   const replace = (updated: Task) =>
     setTasks((list) =>
-      (list ?? []).map((x) => (x.id === updated.id ? updated : x)).sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt)),
+      (list ?? []).map((x) => (x.id === updated.id ? updated : x)).sort(byDue),
     );
 
   return (
