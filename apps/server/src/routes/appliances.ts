@@ -34,10 +34,15 @@ const applianceSchema = z
 /** Photos to the AI per user per day (label scans and assistant photos together), so the bill stays small. */
 export const PHOTOS_PER_DAY = 40;
 
-/** Finds an appliance only if it belongs to one of the user's homes. */
-async function findOwnAppliance(userId: string, id: string) {
+/**
+ * Finds an appliance only if it belongs to one of the user's homes.
+ * Deleted appliances that were kept for their repair history (archived) can still be viewed, not changed.
+ */
+async function findOwnAppliance(userId: string, id: string, { withArchived = false } = {}) {
   const homeIds = await homeIdsOf(userId);
-  return prisma.appliance.findFirst({ where: { id, homeId: { in: homeIds } } });
+  return prisma.appliance.findFirst({
+    where: { id, homeId: { in: homeIds }, ...(withArchived ? {} : { archivedAt: null }) },
+  });
 }
 
 // POST /api/appliances/scan-label — photo of the appliance's label → brand, model, serial number, type
@@ -82,7 +87,7 @@ appliancesRouter.post('/scan-label', imageUpload.single('image'), async (req, re
 appliancesRouter.get('/', async (req, res) => {
   const home = await getOrCreateHome(req.userId!);
   const appliances = await prisma.appliance.findMany({
-    where: { homeId: home.id },
+    where: { homeId: home.id, archivedAt: null },
     orderBy: { createdAt: 'desc' },
   });
   res.json({ appliances });
@@ -90,7 +95,7 @@ appliancesRouter.get('/', async (req, res) => {
 
 // GET /api/appliances/:id — one appliance
 appliancesRouter.get('/:id', async (req, res) => {
-  const appliance = await findOwnAppliance(req.userId!, req.params.id as string);
+  const appliance = await findOwnAppliance(req.userId!, req.params.id as string, { withArchived: true });
   if (!appliance) {
     res.status(404).json({ error: 'NOT_FOUND' });
     return;
@@ -133,7 +138,17 @@ appliancesRouter.delete('/:id', async (req, res) => {
     res.status(404).json({ error: 'NOT_FOUND' });
     return;
   }
-  // The database removes the appliance's documents too (cascade); we also remove their files.
+  // An appliance with repairs is archived, not deleted: it disappears from the lists,
+  // but its repairs, their costs and invoices stay in the repair log. Its maintenance stops.
+  if ((await prisma.repair.count({ where: { applianceId: existing.id } })) > 0) {
+    await prisma.$transaction([
+      prisma.appliance.update({ where: { id: existing.id }, data: { archivedAt: new Date() } }),
+      prisma.maintenanceTask.updateMany({ where: { applianceId: existing.id }, data: { isActive: false } }),
+    ]);
+    res.status(204).end();
+    return;
+  }
+  // No history to keep: remove it. The database removes its documents too (cascade); we also remove their files.
   const docs = await prisma.document.findMany({ where: { applianceId: existing.id }, select: { url: true } });
   await prisma.appliance.delete({ where: { id: existing.id } });
   await Promise.all(docs.map((d) => deleteStoredFile(d.url)));

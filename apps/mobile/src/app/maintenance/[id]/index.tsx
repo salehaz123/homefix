@@ -15,6 +15,7 @@ import { isRealDate } from '../../../lib/warranty';
 import { makeStyles, useColors } from '../../../theme';
 import { HeaderButton, IconLabel, SkeletonList } from '../../../components/ui';
 import { CATEGORY_ICON, taskThing, ThingIcon } from '../../../components/Icon';
+import { useToast } from '../../../components/Toast';
 
 const ltr = (s: string) => `⁦${s}⁩`;
 
@@ -33,6 +34,7 @@ export default function TaskPage() {
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const toast = useToast();
 
   const load = useCallback(() => {
     getTask(token!, id)
@@ -50,6 +52,8 @@ export default function TaskPage() {
       setNotes('');
       setSaved(true);
       load();
+    } catch (err) {
+      toast.showError(err);
     } finally {
       setBusy(false);
     }
@@ -60,8 +64,12 @@ export default function TaskPage() {
       setConfirmDelete(true); // first tap asks, second tap deletes
       return;
     }
-    await deleteTask(token!, id);
-    router.dismissTo('/maintenance');
+    try {
+      await deleteTask(token!, id);
+      router.dismissTo('/maintenance');
+    } catch (err) {
+      toast.showError(err);
+    }
   }
 
   if (error) {

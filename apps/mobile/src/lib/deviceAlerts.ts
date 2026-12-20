@@ -75,6 +75,15 @@ export async function scheduleDeviceAlerts(plan: PlannedAlert[]): Promise<number
   }
 }
 
+/** Removes every alert planned on this phone (on log out, so the next person doesn't get them). */
+export async function cancelDeviceAlerts(): Promise<void> {
+  try {
+    await Notifications.cancelAllScheduledNotificationsAsync();
+  } catch {
+    // Nothing planned, or alerts not available.
+  }
+}
+
 /** Tapping an alert opens the right page in the app. */
 export function useAlertTaps() {
   useEffect(() => {

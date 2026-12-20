@@ -43,7 +43,7 @@ export async function syncNotifications(userId: string, clock: ReturnType<typeof
   const [settings, appliances, tasks, check] = await Promise.all([
     getSettings(userId),
     prisma.appliance.findMany({
-      where: { homeId: { in: homeIds }, warrantyUntil: { not: null } },
+      where: { archivedAt: null, homeId: { in: homeIds }, warrantyUntil: { not: null } },
       select: { id: true, warrantyUntil: true },
     }),
     prisma.maintenanceTask.findMany({

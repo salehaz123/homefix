@@ -19,4 +19,6 @@ export async function scheduleDeviceAlerts(_plan: PlannedAlert[]): Promise<numbe
   return 0;
 }
 
+export async function cancelDeviceAlerts(): Promise<void> {}
+
 export function useAlertTaps() {}

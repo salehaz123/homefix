@@ -13,6 +13,7 @@ import { syncDeviceAlerts } from '../lib/syncDeviceAlerts';
 import { makeStyles, useColors } from '../theme';
 import { Icon, NIGHT_ICON, ThingIcon } from '../components/Icon';
 import { IconButton } from '../components/ui';
+import { useToast } from '../components/Toast';
 
 /** The evening safety check, item by item, with the last two weeks. */
 export default function NightCheckPage() {
@@ -20,6 +21,7 @@ export default function NightCheckPage() {
   const colors = useColors();
   const { t } = useTranslation();
   const { token } = useAuth();
+  const toast = useToast();
   const [check, setCheck] = useState<NightCheck | null>(null);
   const [error, setError] = useState(false);
   const saveId = useRef(0);
@@ -36,14 +38,17 @@ export default function NightCheckPage() {
     if (!check) return;
     const items = toggleItem(check.items, item);
     const { checked, total } = progress(items, check.chosen);
+    const before = check;
     setCheck({ ...check, items, done: checked === total }); // show it right away
     const id = ++saveId.current;
     try {
       const saved = await saveNightCheck(token!, check.date, items);
       if (id === saveId.current) setCheck(saved);
       if (saved.done) syncDeviceAlerts(token!, t); // no alert tonight once it is done
-    } catch {
-      if (id === saveId.current) setError(true);
+    } catch (err) {
+      // Not saved: put the tick back as it was, and say so.
+      if (id === saveId.current) setCheck(before);
+      toast.showError(err);
     }
   }
 

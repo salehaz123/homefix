@@ -11,6 +11,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import { Chip, ChipRow, EmptyState, Grid, LoadError, SkeletonList, Spinner } from '../../components/ui';
 import { changeFeedback, listFeedback, timeAgo, type FeedbackItem, type FeedbackKind, type FeedbackStatus } from '../../lib/admin';
 import { makeStyles, useColors } from '../../theme';
+import { useToast } from '../../components/Toast';
 
 const STATUSES: FeedbackStatus[] = ['NEW', 'IN_PROGRESS', 'DONE'];
 const STATUS_TONE: Record<FeedbackStatus, Tone> = { NEW: 'danger', IN_PROGRESS: 'warn', DONE: 'ok' };
@@ -80,6 +81,7 @@ function FeedbackCard({ item: f, onChanged }: { item: FeedbackItem; onChanged: (
   const colors = useColors();
   const { t } = useTranslation();
   const { token } = useAuth();
+  const toast = useToast();
   const [note, setNote] = useState(f.adminNote ?? '');
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -87,6 +89,8 @@ function FeedbackCard({ item: f, onChanged }: { item: FeedbackItem; onChanged: (
     setBusy(key);
     try {
       onChanged(await changeFeedback(token!, f.id, update));
+    } catch (err) {
+      toast.showError(err);
     } finally {
       setBusy(null);
     }

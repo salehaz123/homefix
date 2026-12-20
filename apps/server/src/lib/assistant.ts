@@ -62,7 +62,7 @@ export type HomeContext = {
 export async function buildHomeContext(userId: string, today: string): Promise<HomeContext> {
   const homeIds = await homeIdsOf(userId);
   const [appliances, repairs, tasks] = await Promise.all([
-    prisma.appliance.findMany({ where: { homeId: { in: homeIds } }, orderBy: { createdAt: 'asc' }, take: 60 }),
+    prisma.appliance.findMany({ where: { homeId: { in: homeIds }, archivedAt: null }, orderBy: { createdAt: 'asc' }, take: 60 }),
     prisma.repair.findMany({
       where: { appliance: { homeId: { in: homeIds } } },
       include: { appliance: { select: { name: true } } },

@@ -14,6 +14,7 @@ import { syncDeviceAlerts } from '../lib/syncDeviceAlerts';
 import { completeTask, listTasks, type Task } from '../lib/tasks';
 import { makeStyles, useColors, WIDE_SCREEN } from '../theme';
 import { Skeleton } from '../components/ui';
+import { useToast } from '../components/Toast';
 
 type HomeData = { appliances: Appliance[]; tasks: Task[]; repairs: Repair[] };
 
@@ -37,6 +38,7 @@ function HomePage() {
   const colors = useColors();
   const { t } = useTranslation();
   const { user, token, logout } = useAuth();
+  const toast = useToast();
   const { width } = useWindowDimensions();
   const wide = width >= WIDE_SCREEN;
   const [data, setData] = useState<HomeData | null>(null);
@@ -60,7 +62,11 @@ function HomePage() {
   );
 
   async function markDone(taskId: string) {
-    await completeTask(token!, taskId).catch(() => {});
+    try {
+      await completeTask(token!, taskId);
+    } catch (err) {
+      toast.showError(err);
+    }
     load();
   }
 

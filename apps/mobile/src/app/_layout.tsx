@@ -17,9 +17,11 @@ import Sidebar from '../components/Sidebar';
 import TabBar from '../components/TabBar';
 import ThemeProvider from '../components/ThemeProvider';
 import ThemeToggle from '../components/ThemeToggle';
+import { ToastProvider } from '../components/Toast';
 import { IconButton } from '../components/ui';
 import { isRTL } from '../i18n';
-import { useAlertTaps } from '../lib/deviceAlerts';
+import { onDataChanged } from '../lib/dataChanged';
+import { cancelDeviceAlerts, useAlertTaps } from '../lib/deviceAlerts';
 import { hidesTabBar } from '../lib/navigation';
 import { syncDeviceAlerts } from '../lib/syncDeviceAlerts';
 import { makeStyles, useColors, WIDE_SCREEN } from '../theme';
@@ -33,7 +35,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <AuthProvider>
-          <Shell />
+          <ToastProvider>
+            <Shell />
+          </ToastProvider>
         </AuthProvider>
       </ThemeProvider>
     </SafeAreaProvider>
@@ -55,7 +59,22 @@ function Shell() {
   // Phone alerts: tapping one opens its page; the planned alerts follow the data and the language.
   useAlertTaps();
   useEffect(() => {
-    if (token && user && !isAdmin) syncDeviceAlerts(token, t);
+    if (!token || !user) return;
+    if (isAdmin) {
+      cancelDeviceAlerts(); // an admin has no home reminders
+      return;
+    }
+    syncDeviceAlerts(token, t);
+    // After any change (a task done, an appliance deleted...), plan the alerts again — once, after a short pause.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stop = onDataChanged(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => syncDeviceAlerts(token, t), 1200);
+    });
+    return () => {
+      clearTimeout(timer);
+      stop();
+    };
   }, [token, user, isAdmin, t]);
 
   // On the web, also set the page direction and language for the browser.

@@ -13,6 +13,7 @@ import { todayYmd } from '../../../lib/schedule';
 import { makeStyles, useColors } from '../../../theme';
 import { HeaderButton, IconLabel, SkeletonList } from '../../../components/ui';
 import { CATEGORY_ICON } from '../../../components/Icon';
+import { useToast } from '../../../components/Toast';
 
 const ltr = (s: string) => `⁦${s}⁩`;
 
@@ -23,6 +24,7 @@ export default function RepairPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
   const { token } = useAuth();
+  const toast = useToast();
 
   const [repair, setRepair] = useState<Repair | null>(null);
   const [error, setError] = useState(false);
@@ -44,6 +46,8 @@ export default function RepairPage() {
       const today = todayYmd();
       const fixedAt = today >= repair.reportedAt.slice(0, 10) ? today : repair.reportedAt.slice(0, 10);
       setRepair(await updateRepair(token!, id, { ...toInput(repair), status: 'FIXED', fixedAt }));
+    } catch (err) {
+      toast.showError(err);
     } finally {
       setBusy(false);
     }
@@ -54,7 +58,12 @@ export default function RepairPage() {
       setConfirmDelete(true); // first tap asks, second tap deletes
       return;
     }
-    await deleteRepair(token!, id);
+    try {
+      await deleteRepair(token!, id);
+    } catch (err) {
+      toast.showError(err);
+      return;
+    }
     if (router.canGoBack()) router.back();
     else router.replace('/repairs');
   }

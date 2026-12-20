@@ -40,7 +40,7 @@ async function ownTask(userId: string, id: string) {
 /** An appliance id is only accepted if it is in the user's own home. */
 async function applianceInHome(homeId: string, applianceId: string | null | undefined) {
   if (!applianceId) return true;
-  return Boolean(await prisma.appliance.findFirst({ where: { id: applianceId, homeId } }));
+  return Boolean(await prisma.appliance.findFirst({ where: { id: applianceId, homeId, archivedAt: null } }));
 }
 
 // GET /api/tasks?applianceId=... — tasks, the soonest due first
@@ -124,21 +124,39 @@ tasksRouter.post('/:id/complete', async (req, res) => {
     return;
   }
   const doneOn = parsed.data.doneOn ?? startOfToday();
-  const nextDueAt = addDays(doneOn, existing.intervalDays ?? 30);
-
-  // Both changes succeed together or not at all.
-  const [, task] = await prisma.$transaction([
-    prisma.maintenanceLog.create({
-      data: { taskId: existing.id, doneById: req.userId!, doneAt: doneOn, notes: parsed.data.notes },
-    }),
-    prisma.maintenanceTask.update({
-      where: { id: existing.id },
-      data: { lastDoneAt: doneOn, nextDueAt },
-      include: taskInclude,
-    }),
-  ]);
+  // A day ahead is allowed for time zones; anything later hasn't happened yet.
+  if (doneOn > addDays(startOfToday(), 1)) {
+    res.status(400).json({ error: 'DATE_IN_FUTURE' });
+    return;
+  }
+  const task = await completeOnce(existing, doneOn, req.userId!, parsed.data.notes);
   res.json({ task });
 });
+
+type TaskRow = NonNullable<Awaited<ReturnType<typeof ownTask>>>;
+
+/**
+ * Saves "done" once. If the same request arrives twice (a double tap, or the phone resending it),
+ * the second one finds the task already done that day and changes nothing.
+ * The next date counts from the latest time it was done: logging an older, forgotten time
+ * adds it to the history but doesn't move the schedule back.
+ */
+export async function completeOnce(existing: TaskRow, doneOn: Date, userId: string, notes?: string | null) {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'task:' + existing.id}))`;
+    const current = await tx.maintenanceTask.findUniqueOrThrow({ where: { id: existing.id } });
+    const sameDay = await tx.maintenanceLog.findFirst({ where: { taskId: current.id, doneAt: doneOn } });
+    if (!sameDay) {
+      await tx.maintenanceLog.create({ data: { taskId: current.id, doneById: userId, doneAt: doneOn, notes } });
+    }
+    const latest = current.lastDoneAt && current.lastDoneAt > doneOn ? current.lastDoneAt : doneOn;
+    return tx.maintenanceTask.update({
+      where: { id: current.id },
+      data: { lastDoneAt: latest, nextDueAt: addDays(latest, current.intervalDays ?? 30) },
+      include: taskInclude,
+    });
+  });
+}
 
 // DELETE /api/tasks/:id — remove a task (and its history)
 tasksRouter.delete('/:id', async (req, res) => {

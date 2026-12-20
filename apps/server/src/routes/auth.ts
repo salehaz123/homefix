@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 
 import { checkPassword, createToken, hashPassword } from '../lib/auth.js';
+import { getOrCreateHome } from '../lib/homes.js';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 
@@ -41,6 +42,7 @@ authRouter.post('/register', async (req, res) => {
     data: { name, email, passwordHash: await hashPassword(password), language },
     select: publicUser,
   });
+  await getOrCreateHome(user.id); // every new user starts with their own home
 
   res.status(201).json({ user, token: createToken(user.id) });
 });

@@ -12,7 +12,7 @@ import { IconLabel } from './ui';
 const ltr = (s: string) => `⁦${s}⁩`;
 
 /** On an appliance page: its repair history and how much the repairs cost in total. */
-export default function RepairsSection({ applianceId }: { applianceId: string }) {
+export default function RepairsSection({ applianceId, readOnly = false }: { applianceId: string; readOnly?: boolean }) {
   const styles = useStyles();
   const colors = useColors();
   const { t } = useTranslation();
@@ -44,13 +44,15 @@ export default function RepairsSection({ applianceId }: { applianceId: string })
         repairs.map((r) => <RepairCard key={r.id} repair={r} showAppliance={false} />)
       )}
 
-      <Pressable
-        style={styles.add}
-        onPress={() => router.push({ pathname: '/repairs/new', params: { applianceId } })}
-        accessibilityRole="button"
-      >
-        <Text style={styles.addText}>+ {t('repairs.report')}</Text>
-      </Pressable>
+      {!readOnly && (
+        <Pressable
+          style={styles.add}
+          onPress={() => router.push({ pathname: '/repairs/new', params: { applianceId } })}
+          accessibilityRole="button"
+        >
+          <Text style={styles.addText}>+ {t('repairs.report')}</Text>
+        </Pressable>
+      )}
     </View>
   );
 }

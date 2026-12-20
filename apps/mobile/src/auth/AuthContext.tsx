@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 
 import { api, ApiError, onAccountDisabled } from '../lib/api';
 import { clearToken, loadToken, saveToken } from '../lib/tokenStorage';
+import { cancelDeviceAlerts } from '../lib/deviceAlerts';
 
 export type User = {
   id: string;
@@ -85,6 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function logout() {
+    await cancelDeviceAlerts(); // this person's reminders must not keep coming after they leave
     await clearToken();
     setToken(null);
     setUser(null);

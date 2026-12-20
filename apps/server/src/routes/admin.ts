@@ -118,8 +118,8 @@ adminRouter.get('/overview', async (_req, res) => {
     prisma.user.count({ where: { lastActiveAt: { gte: since(1) } } }),
     prisma.user.count({ where: { lastActiveAt: { gte: since(7) } } }),
     prisma.home.count(),
-    prisma.appliance.count(),
-    prisma.appliance.groupBy({ by: ['category'], _count: { _all: true } }),
+    prisma.appliance.count({ where: { archivedAt: null } }),
+    prisma.appliance.groupBy({ by: ['category'], where: { archivedAt: null }, _count: { _all: true } }),
     prisma.maintenanceTask.count({ where: { isActive: true } }),
     prisma.maintenanceTask.count({ where: { isActive: true, nextDueAt: { lt: startOfTodayUtc() } } }),
     prisma.repair.groupBy({ by: ['status'], _count: { _all: true } }),
@@ -229,7 +229,7 @@ adminRouter.get('/users', async (req, res) => {
   const users = await Promise.all(
     rows.map(async (u) => {
       const [appliances, repairs, aiRequests] = await Promise.all([
-        prisma.appliance.count({ where: inHomesOf(u.id) }),
+        prisma.appliance.count({ where: { ...inHomesOf(u.id), archivedAt: null } }),
         prisma.repair.count({ where: { appliance: inHomesOf(u.id) } }),
         prisma.aiUsage.count({ where: { userId: u.id } }),
       ]);
@@ -253,7 +253,7 @@ adminRouter.get('/users/export', async (req, res) => {
   const rows = await Promise.all(
     users.map(async (u) => {
       const [appliances, repairs, aiRequests] = await Promise.all([
-        prisma.appliance.count({ where: inHomesOf(u.id) }),
+        prisma.appliance.count({ where: { ...inHomesOf(u.id), archivedAt: null } }),
         prisma.repair.count({ where: { appliance: inHomesOf(u.id) } }),
         prisma.aiUsage.count({ where: { userId: u.id } }),
       ]);
@@ -292,7 +292,7 @@ adminRouter.get('/users/:id', async (req, res) => {
   const [homes, appliances, rooms, tasks, overdue, repairs, openRepairs, documents, aiRequests, ai30, chatMessages, nightChecks, feedback, log] =
     await Promise.all([
       prisma.homeMember.count({ where: { userId: id } }),
-      prisma.appliance.count({ where: inHomesOf(id) }),
+      prisma.appliance.count({ where: { ...inHomesOf(id), archivedAt: null } }),
       prisma.appliance.findMany({ where: { ...inHomesOf(id), room: { not: null } }, select: { room: true }, distinct: ['room'] }),
       prisma.maintenanceTask.count({ where: { ...inHomesOf(id), isActive: true } }),
       prisma.maintenanceTask.count({ where: { ...inHomesOf(id), isActive: true, nextDueAt: { lt: today } } }),

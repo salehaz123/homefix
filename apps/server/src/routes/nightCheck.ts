@@ -30,19 +30,33 @@ export function streak(doneDays: Set<string>, today: string): number {
   return count;
 }
 
-/** Today's check, the chosen items, and the last two weeks. */
+/**
+ * Was a night's check complete? Each night is judged by the items the user had chosen that night,
+ * so changing the settings later doesn't change old results. Today (still open) uses the current choice,
+ * and so do nights saved before we kept the choice.
+ */
+export function nightDone(check: { items: string[]; required: string[] }, chosen: string[], isToday: boolean) {
+  const required = isToday || check.required.length === 0 ? chosen : check.required;
+  return isNightCheckDone(check.items, required);
+}
+
+/** Today's check, the chosen items, the last two weeks, and the streak. */
 async function summary(userId: string, date: Date) {
   const today = date.toISOString().slice(0, 10);
   const [settings, checks] = await Promise.all([
     getSettings(userId),
+    // All nights (one small row per night), so a long streak is counted in full.
     prisma.nightCheck.findMany({
-      where: { userId, date: { gte: addDays(date, -(HISTORY_DAYS * 4)), lte: date } },
+      where: { userId, date: { lte: date } },
+      select: { date: true, items: true, required: true },
       orderBy: { date: 'desc' },
     }),
   ]);
   const chosen = settings.nightItems;
   const doneDays = new Set(
-    checks.filter((c) => isNightCheckDone(c.items, chosen)).map((c) => c.date.toISOString().slice(0, 10)),
+    checks
+      .filter((c) => nightDone(c, chosen, c.date.toISOString().slice(0, 10) === today))
+      .map((c) => c.date.toISOString().slice(0, 10)),
   );
   const todays = checks.find((c) => c.date.toISOString().slice(0, 10) === today);
 
@@ -80,10 +94,11 @@ nightCheckRouter.put('/', async (req, res) => {
   }
   const userId = req.userId!;
   const { date, items } = parsed.data;
+  const required = (await getSettings(userId)).nightItems; // what counted as "all done" that night
   await prisma.nightCheck.upsert({
     where: { userId_date: { userId, date } },
-    create: { userId, date, items },
-    update: { items },
+    create: { userId, date, items, required },
+    update: { items, required },
   });
   res.json(await summary(userId, date));
 });

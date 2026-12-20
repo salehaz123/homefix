@@ -14,6 +14,7 @@ import { listUsers, timeAgo, type AdminUser, type UserFilter } from '../../../li
 import { exportUsers } from '../../../lib/adminTools';
 import { isRTL } from '../../../i18n';
 import { makeStyles, textDir, useColors } from '../../../theme';
+import { useToast } from '../../../components/Toast';
 
 const FILTERS: UserFilter[] = ['all', 'new', 'admins', 'disabled', 'inactive'];
 
@@ -22,6 +23,7 @@ export default function AdminUsers() {
   const styles = useStyles();
   const { t } = useTranslation();
   const { token } = useAuth();
+  const toast = useToast();
   const { width } = useWindowDimensions();
   const [q, setQ] = useState('');
   const params = useLocalSearchParams<{ filter?: string }>();
@@ -80,6 +82,8 @@ export default function AdminUsers() {
       setUsers((list) => [...(list ?? []), ...r.users]);
       setPage(page + 1);
       setMore((users?.length ?? 0) + r.users.length < r.total);
+    } catch (err) {
+      toast.showError(err);
     } finally {
       setLoadingMore(false);
     }
