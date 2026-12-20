@@ -16,6 +16,7 @@ import { applianceStatus, groupRooms, roomKey, type RoomStatus } from '../../lib
 import { listTasks, type Task } from '../../lib/tasks';
 import { warrantySortKey } from '../../lib/warranty';
 import { makeStyles, textDir, useColors, useStatusColors } from '../../theme';
+import { useHome } from '../../components/HomeProvider';
 
 type Data = { appliances: Appliance[]; tasks: Task[]; repairs: Repair[] };
 
@@ -25,6 +26,7 @@ const ORDER: RoomStatus[] = ['alert', 'warn', 'ok'];
 export default function AppliancesPage() {
   const styles = useStyles();
   const { t, i18n } = useTranslation();
+  const { canEdit } = useHome();
   const { token } = useAuth();
   const { width } = useWindowDimensions();
 
@@ -68,7 +70,7 @@ export default function AppliancesPage() {
     <Screen wide>
       <ScreenHeader
         title={t('tabs.appliances')}
-        right={<HeaderButton label={t('appliances.add')} icon="add" onPress={add} />}
+        right={canEdit ? <HeaderButton label={t('appliances.add')} icon="add" onPress={add} /> : undefined}
         root
       />
 
@@ -77,7 +79,7 @@ export default function AppliancesPage() {
       ) : !data ? (
         <SkeletonList />
       ) : data.appliances.length === 0 ? (
-        <EmptyState icon="tv-outline" title={t('appliances.emptyTitle')} text={t('appliances.empty')} action={t('appliances.add')} onAction={add} />
+        <EmptyState icon="tv-outline" title={t('appliances.emptyTitle')} text={t('appliances.empty')} action={canEdit ? t('appliances.add') : undefined} onAction={canEdit ? add : undefined} />
       ) : (
         <View style={styles.list}>
           <SearchBox value={search} onChange={setSearch} placeholder={t('appliances.search')} />

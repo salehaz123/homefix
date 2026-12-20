@@ -15,6 +15,7 @@ import { completeTask, listTasks, type Task } from '../lib/tasks';
 import { makeStyles, useColors, WIDE_SCREEN } from '../theme';
 import { Skeleton } from '../components/ui';
 import { useToast } from '../components/Toast';
+import { useHome } from '../components/HomeProvider';
 
 type HomeData = { appliances: Appliance[]; tasks: Task[]; repairs: Repair[] };
 
@@ -39,6 +40,7 @@ function HomePage() {
   const { t } = useTranslation();
   const { user, token, logout } = useAuth();
   const toast = useToast();
+  const { canEdit } = useHome();
   const { width } = useWindowDimensions();
   const wide = width >= WIDE_SCREEN;
   const [data, setData] = useState<HomeData | null>(null);
@@ -118,7 +120,11 @@ function HomePage() {
 
   const roomsSection = (
     <View style={styles.gap10}>
-      <SectionTitle title={t('dash.rooms')} action={`+ ${t('dash.addAppliance')}`} onAction={() => router.push('/appliances/new')} />
+      <SectionTitle
+        title={t('dash.rooms')}
+        action={canEdit ? `+ ${t('dash.addAppliance')}` : undefined}
+        onAction={canEdit ? () => router.push('/appliances/new') : undefined}
+      />
       <View style={styles.rooms}>
         {rooms.map((room) => (
           <RoomTile key={room.key || '-'} room={room} />
@@ -142,6 +148,12 @@ function HomePage() {
   return (
     <ScrollView style={styles.page} contentContainerStyle={[styles.content, wide && styles.contentWide]}>
       <Text style={styles.hello}>{greeting}</Text>
+      {!canEdit && (
+        <View style={styles.viewer}>
+          <Icon name="eye-outline" size={18} color={colors.text2} />
+          <Text style={styles.viewerText}>{t('household.viewerNote')}</Text>
+        </View>
+      )}
 
       {wide ? (
         <>
@@ -180,6 +192,14 @@ function HomePage() {
             </>
           )}
           <View style={styles.bottomLinks}>
+            <Pressable style={styles.logout} onPress={() => router.push('/household')} accessibilityRole="link">
+              <Icon name="people-outline" size={18} color={colors.text2} />
+              <Text style={styles.logoutText}>{t('tabs.household')}</Text>
+            </Pressable>
+            <Pressable style={styles.logout} onPress={() => router.push('/report')} accessibilityRole="link">
+              <Icon name="document-text-outline" size={18} color={colors.text2} />
+              <Text style={styles.logoutText}>{t('tabs.report')}</Text>
+            </Pressable>
             <Pressable style={styles.logout} onPress={() => router.push({ pathname: '/feedback', params: { from: '/' } })} accessibilityRole="button">
               <Icon name="bug-outline" size={18} color={colors.text2} />
               <Text style={styles.logoutText}>{t('feedback.menu')}</Text>
@@ -250,6 +270,8 @@ const useStyles = makeStyles((c) => ({
     marginTop: 4,
   },
   primaryText: { color: c.onPrimary, fontWeight: '700', fontSize: 15 },
+  viewer: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 14, backgroundColor: c.card2, borderWidth: 1, borderColor: c.line },
+  viewerText: { flex: 1, fontSize: 13.5, color: c.text2 },
   bottomLinks: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', columnGap: 20 },
   logout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 14 },
   logoutText: { color: c.text2, fontSize: 14 },

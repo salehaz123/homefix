@@ -7,7 +7,9 @@ import { appliancesRouter } from './routes/appliances.js';
 import { authRouter } from './routes/auth.js';
 import { assistantRouter } from './routes/assistant.js';
 import { documentsRouter } from './routes/documents.js';
+import { exportRouter } from './routes/export.js';
 import { feedbackRouter } from './routes/feedback.js';
+import { homeRouter } from './routes/home.js';
 import { knowledgeRouter } from './routes/knowledge.js';
 import { nightCheckRouter } from './routes/nightCheck.js';
 import { notificationsRouter } from './routes/notifications.js';
@@ -18,7 +20,7 @@ import { tasksRouter } from './routes/tasks.js';
 export function createApp() {
   const app = express();
   app.use(cors());
-  app.use(express.json());
+  app.use(express.json({ limit: '5mb' })); // a home backup can be a few hundred KB
 
   // Health check — confirms the server is running.
   app.get('/api/health', (_req, res) => {
@@ -35,6 +37,8 @@ export function createApp() {
   app.use('/api/assistant', assistantRouter);
   app.use('/api/feedback', feedbackRouter);
   app.use('/api/admin', adminRouter);
+  app.use('/api/home', homeRouter);
+  app.use('/api/export', exportRouter);
   app.use('/api', documentsRouter);
 
   // Unknown routes

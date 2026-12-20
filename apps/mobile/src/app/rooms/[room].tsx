@@ -11,7 +11,7 @@ import { listAppliances, type Appliance } from '../../lib/appliances';
 import { formatShekel, listRepairs, type Repair } from '../../lib/repairs';
 import { applianceStatus, roomIcon, roomKey, type RoomStatus } from '../../lib/rooms';
 import { dueStatus } from '../../lib/schedule';
-import { listTasks, taskTitle, type Task } from '../../lib/tasks';
+import { byDue, listTasks, taskEvery, taskTitle, type Task } from '../../lib/tasks';
 import { warrantyStatus } from '../../lib/warranty';
 import { isRTL } from '../../i18n';
 import { makeStyles, textDir, useColors, useStatusColors } from '../../theme';
@@ -50,7 +50,7 @@ export default function RoomPage() {
   const name = key ? (appliances[0]?.room ?? room ?? '').trim() : t('dash.noRoom');
   const tasks = data.tasks
     .filter((task) => task.appliance && ids.has(task.appliance.id))
-    .sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt))
+    .sort(byDue)
     .slice(0, 5);
   const repairs = data.repairs.filter((r) => ids.has(r.appliance.id)).slice(0, 5);
 
@@ -105,7 +105,7 @@ export default function RoomPage() {
                   </View>
                   <View style={styles.flex}>
                     <Text style={[styles.title, dir]}>{taskTitle(task, t)}</Text>
-                    <Text style={[styles.sub, dir, { color: statusColors[tone].fg }]}>{task.nextDueAt.slice(0, 10)}</Text>
+                    <Text style={[styles.sub, dir, { color: statusColors[tone].fg }]}>{task.nextDueAt ? task.nextDueAt.slice(0, 10) : taskEvery(task, t)}</Text>
                   </View>
                 </Pressable>
               );

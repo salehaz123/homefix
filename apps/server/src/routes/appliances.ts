@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { ApplianceCategory } from '../generated/prisma/enums.js';
 import { aiEnabled } from '../lib/assistant.js';
-import { getOrCreateHome, homeIdsOf } from '../lib/homes.js';
+import { canEdit, getOrCreateHome, homeIdsOf } from '../lib/homes.js';
 import { imageUpload, prepareImage } from '../lib/images.js';
 import { readLabel } from '../lib/labelScan.js';
 import { prisma } from '../lib/prisma.js';
@@ -111,6 +111,7 @@ appliancesRouter.post('/', async (req, res) => {
     return;
   }
   const home = await getOrCreateHome(req.userId!);
+  if (!(await canEdit(res, req.userId!, home.id))) return;
   const appliance = await prisma.appliance.create({ data: { ...parsed.data, homeId: home.id } });
   res.status(201).json({ appliance });
 });
@@ -127,6 +128,7 @@ appliancesRouter.put('/:id', async (req, res) => {
     res.status(400).json({ error: 'INVALID_INPUT', details: parsed.error.issues });
     return;
   }
+  if (!(await canEdit(res, req.userId!, existing.homeId))) return;
   const appliance = await prisma.appliance.update({ where: { id: existing.id }, data: parsed.data });
   res.json({ appliance });
 });
@@ -138,6 +140,7 @@ appliancesRouter.delete('/:id', async (req, res) => {
     res.status(404).json({ error: 'NOT_FOUND' });
     return;
   }
+  if (!(await canEdit(res, req.userId!, existing.homeId))) return;
   // An appliance with repairs is archived, not deleted: it disappears from the lists,
   // but its repairs, their costs and invoices stay in the repair log. Its maintenance stops.
   if ((await prisma.repair.count({ where: { applianceId: existing.id } })) > 0) {

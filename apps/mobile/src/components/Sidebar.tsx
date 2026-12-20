@@ -12,6 +12,7 @@ import { Icon } from './Icon';
 import LanguageSwitcher from './LanguageSwitcher';
 import { CountBadge } from './NotificationBell';
 import ThemeToggle from './ThemeToggle';
+import { useHome } from './HomeProvider';
 
 /**
  * Side menu on wide screens (computer): every section always in view.
@@ -22,6 +23,7 @@ export default function Sidebar({ onPlus }: { onPlus: () => void }) {
   const colors = useColors();
   const { t } = useTranslation();
   const { user, token, logout, isAdmin } = useAuth();
+  const { canEdit } = useHome();
   const path = usePathname();
   const unread = useUnreadCount(!isAdmin);
   const newReports = useNewReports(token, isAdmin, path);
@@ -52,12 +54,12 @@ export default function Sidebar({ onPlus }: { onPlus: () => void }) {
           <Icon name="shield-checkmark" size={16} color={colors.onPrimary} />
           <Text style={styles.consoleText}>{t('admin.console')}</Text>
         </View>
-      ) : (
+      ) : canEdit ? (
         <Pressable style={styles.plus} onPress={onPlus} accessibilityRole="button" accessibilityLabel={t('quick.open')}>
           <Icon name="add" size={20} color={colors.onPrimary} />
           <Text style={styles.plusText}>{t('quick.new')}</Text>
         </Pressable>
-      )}
+      ) : null}
 
       {isAdmin
         ? ADMIN_ITEMS.map((item) => link(item, item.key === 'adminFeedback' ? newReports : 0))

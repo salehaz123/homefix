@@ -17,6 +17,7 @@ import Sidebar from '../components/Sidebar';
 import TabBar from '../components/TabBar';
 import ThemeProvider from '../components/ThemeProvider';
 import ThemeToggle from '../components/ThemeToggle';
+import { HomeProvider } from '../components/HomeProvider';
 import { ToastProvider } from '../components/Toast';
 import { IconButton } from '../components/ui';
 import { isRTL } from '../i18n';
@@ -35,9 +36,11 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <AuthProvider>
-          <ToastProvider>
-            <Shell />
-          </ToastProvider>
+          <HomeProvider>
+            <ToastProvider>
+              <Shell />
+            </ToastProvider>
+          </HomeProvider>
         </AuthProvider>
       </ThemeProvider>
     </SafeAreaProvider>
@@ -135,6 +138,8 @@ function Shell() {
                 <Stack.Screen name="repairs/new" />
                 <Stack.Screen name="repairs/[id]/index" />
                 <Stack.Screen name="repairs/[id]/edit" />
+                <Stack.Screen name="household" />
+                <Stack.Screen name="report" />
                 <Stack.Screen name="notifications/index" />
                 <Stack.Screen name="notifications/settings" />
                 <Stack.Screen name="night-check" />

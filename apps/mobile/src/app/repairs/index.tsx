@@ -11,6 +11,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import { Chip, ChipRow, EmptyState, Grid, HeaderButton, LoadError, SkeletonList } from '../../components/ui';
 import { costInYear, formatShekel, listRepairs, totalCost, type Repair } from '../../lib/repairs';
 import { makeStyles, useColors } from '../../theme';
+import { useHome } from '../../components/HomeProvider';
 
 const FILTERS = ['ALL', 'NOT_FIXED', 'FIXED'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -23,6 +24,7 @@ export default function RepairsPage() {
   const styles = useStyles();
   const colors = useColors();
   const { t } = useTranslation();
+  const { canEdit } = useHome();
   const { token } = useAuth();
   const { width } = useWindowDimensions();
   const [repairs, setRepairs] = useState<Repair[] | null>(null);
@@ -55,7 +57,7 @@ export default function RepairsPage() {
     <Screen wide={twoColumns}>
       <ScreenHeader
         title={t('repairs.sectionTitle')}
-        right={<HeaderButton label={t('repairs.reportShort')} icon="construct-outline" tone="danger" onPress={report} />}
+        right={canEdit ? <HeaderButton label={t('repairs.reportShort')} icon="construct-outline" tone="danger" onPress={report} /> : undefined}
         root
       />
 

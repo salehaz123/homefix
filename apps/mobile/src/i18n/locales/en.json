@@ -243,7 +243,32 @@
       "TITLE_REQUIRED": "Please write what needs to be done.",
       "INTERVAL_INVALID": "How often must be between 1 and 3650 days."
     },
-    "emptyTitle": "No maintenance yet"
+    "emptyTitle": "No maintenance yet",
+    "kindTime": "By time",
+    "kindUsage": "By use",
+    "unitChoice": {
+      "CYCLES": "Runs (washes, cycles)",
+      "HOURS": "Hours of use",
+      "USES": "Times used"
+    },
+    "unit": {
+      "CYCLES": "runs",
+      "HOURS": "hours",
+      "USES": "uses"
+    },
+    "everyUsage": "Every {{count}} {{unit}}",
+    "usageCount": "{{count}} of {{total}} {{unit}}",
+    "usageInterval": "How often?",
+    "currentUsage": "Count now",
+    "usageHelp": "After each use tap +1, or type the number the appliance shows.",
+    "usageReached": "Count reached — time for maintenance",
+    "addUse": "+1",
+    "addUseLabel": "Add one use",
+    "setCounter": "Update count",
+    "assignee": "Who usually does it?",
+    "anyone": "Anyone",
+    "assignedTo": "For: {{name}}",
+    "usageExamples": "E.g. clean the washing machine every 30 washes."
   },
   "templates": {
     "AC_FILTER": {
@@ -811,7 +836,9 @@
     "adminDashboard": "Dashboard",
     "adminUsers": "Users",
     "adminFeedback": "Reports",
-    "adminLog": "Activity log"
+    "adminLog": "Activity log",
+    "household": "Home members",
+    "report": "Report & backup"
   },
   "quick": {
     "open": "Quick actions",
@@ -1056,6 +1083,82 @@
     "NETWORK_ERROR": "Couldn't reach the server. Check your connection and try again.",
     "DATE_IN_FUTURE": "That date hasn't happened yet.",
     "NOT_FOUND": "This item no longer exists. Refresh the page.",
-    "INVALID_INPUT": "Some details aren't valid. Check and try again."
+    "INVALID_INPUT": "Some details aren't valid. Check and try again.",
+    "READ_ONLY": "You can only look at this home (viewer).",
+    "OWNERS_ONLY": "Only the home's owner can do this.",
+    "LAST_OWNER": "The home needs at least one owner. Make someone else an owner first.",
+    "INVALID_CODE": "This code is wrong, used or expired.",
+    "ALREADY_MEMBER": "You are already in this home.",
+    "TOO_MANY_INVITES": "Too many open codes. Cancel some first.",
+    "INVALID_BACKUP": "This file is not a HomeFix backup."
+  },
+  "household": {
+    "title": "Home members",
+    "defaultName": "My home",
+    "homeName": "Home name",
+    "rename": "Rename the home",
+    "peopleCount": "People: {{count}}",
+    "you": "you",
+    "roles": {
+      "OWNER": "Owner",
+      "MEMBER": "Member",
+      "VIEWER": "Viewer"
+    },
+    "roleHelp": {
+      "OWNER": "Everything, and adds or removes people",
+      "MEMBER": "Adds appliances and faults, does tasks",
+      "VIEWER": "Can only look (good for children)"
+    },
+    "members": "Who lives here",
+    "lastActivity": "Last active {{when}}",
+    "remove": "Remove",
+    "confirmRemove": "Tap again to remove",
+    "invite": "Add someone to the home",
+    "inviteHelp": "Make a code and send it. They sign up with their own email and password, then enter the code.",
+    "makeCode": "Make a code",
+    "codeFor": "Code for a {{role}}",
+    "validWeek": "Works once, for 7 days",
+    "copy": "Copy",
+    "share": "Share",
+    "copied": "Copied — paste it in a message",
+    "inviteMessage": "Join our home \"{{home}}\" on HomeFix. Sign up, open \"Home members\" and enter this code:",
+    "openCodes": "Codes not used yet",
+    "cancelCode": "Cancel the code",
+    "activity": "What happened lately",
+    "noActivity": "Nothing yet. Done tasks and reported faults will show here.",
+    "someone": "Someone",
+    "did": "did:",
+    "reported": "reported:",
+    "join": "Have a code?",
+    "joinHelp": "Enter the code you got to join a home and see its appliances.",
+    "codeLabel": "Join code",
+    "joinButton": "Join",
+    "joined": "You joined \"{{home}}\".",
+    "myHomes": "My homes",
+    "leave": "Leave this home",
+    "confirmLeave": "Tap again to leave",
+    "viewerNote": "You can look at this home but not change it (viewer).",
+    "today": "Today",
+    "yesterday": "Yesterday"
+  },
+  "report": {
+    "title": "Report & backup",
+    "intro": "Take your home's records with you: print them, open them in Excel, or keep a backup.",
+    "reportTitle": "Maintenance history report",
+    "reportText": "Appliances, everything done, repairs and costs — print it or save as PDF. Useful when selling or renting out the home.",
+    "reportButton": "Open the report",
+    "csvTitle": "Excel file (CSV)",
+    "csvText": "The same history as a table you can sort and filter.",
+    "csvButton": "Download CSV",
+    "backupSection": "Backup",
+    "backupTitle": "Back up my home",
+    "backupText": "One file with all appliances, tasks and repairs. Keep it somewhere safe.",
+    "backupButton": "Download backup",
+    "restoreTitle": "Load a backup",
+    "restoreText": "Adds what is in a backup file to this home. Nothing here is deleted.",
+    "restoreButton": "Choose a backup file",
+    "restored": "Loaded {{appliances}} appliances, {{tasks}} tasks and {{repairs}} repairs.",
+    "notBackup": "This file is not a HomeFix backup.",
+    "linkNote": "Links work for 10 minutes. Photos and invoice files are not in the backup."
   }
 }
